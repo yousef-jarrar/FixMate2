@@ -1,30 +1,33 @@
+import { useAdminLocale } from './adminLocale'
+import AdminIconAction from './shared/AdminIconAction'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { api } from '../api'
 import AdminDialog from './shared/AdminDialog'
-import AdminIcon from './shared/AdminIcon'
 import AdminTable from './shared/AdminTable'
 import { label } from './shared/adminDisplay'
 
 function ActivityEntries({ type, entries }) {
-  if (!entries.length) return <p>No {type} recorded.</p>
+  const { t } = useAdminLocale()
+  if (!entries.length) return <p>{t(type === 'reviews' ? 'No reviews recorded.' : 'No refunds recorded.')}</p>
 
   return entries.map(entry => (
     <article className="admin-feed-item" key={entry.id}>
       <div className="admin-feed-top">
-        <strong>{type === 'reviews' ? entry.name || 'Reviewer' : `Request #${entry.id}`}</strong>
+        <strong>{type === 'reviews' ? entry.name || t('Reviewer') : t('Request #{id}', { id: entry.id })}</strong>
         <span className="admin-status" data-status={type === 'reviews' ? 'pending' : entry.status}>
-          {type === 'reviews' ? `★ ${entry.rating}/5` : label(entry.status)}
+          {type === 'reviews' ? `★ ${entry.rating}/5` : t(label(entry.status))}
         </span>
       </div>
-      <p dir="auto">{entry.comment || entry.reason || 'No comment provided.'}</p>
+      <p dir="auto">{entry.comment || entry.reason || t('No comment provided.')}</p>
       <small>{type === 'reviews' ? entry.reviewed_name : entry.name} {entry.date}</small>
-      {entry.booking_id && <> · <Link to={`/admin/bookings/${entry.booking_id}`}>Booking #{entry.booking_id}</Link></>}
+      {entry.booking_id && <> · <Link to={`/admin/bookings/${entry.booking_id}`}>{t('Booking #{id}', { id: entry.booking_id })}</Link></>}
     </article>
   ))
 }
 
 function ActivityFeed({ type, title, preview, onSessionExpired }) {
+  const { t } = useAdminLocale()
   const [more, setMore] = useState([])
   const [next, setNext] = useState(preview.has_more ? 1 : null)
   const [loading, setLoading] = useState(false)
@@ -39,7 +42,7 @@ function ActivityFeed({ type, title, preview, onSessionExpired }) {
       setNext(data.next_page)
     } catch (failure) {
       if (failure.response?.status === 401) onSessionExpired()
-      else setError('Could not load more activity. Try again.')
+      else setError(t('Could not load more activity. Try again.'))
     } finally {
       setLoading(false)
     }
@@ -52,14 +55,14 @@ function ActivityFeed({ type, title, preview, onSessionExpired }) {
       <div className="admin-section-heading">
         <h2>{title}</h2>
         {preview.has_more && (
-          <AdminDialog label={`More ${type}`} title={title} icon="more">
+          <AdminDialog label={t(type === 'reviews' ? 'More reviews' : 'More refunds')} title={title} icon="more">
             {close => (
               <>
                 <ActivityEntries type={type} entries={entries} />
                 {error && <p role="alert">{error}</p>}
                 <div className="admin-record-actions">
-                  <button type="button" onClick={close}>Close</button>
-                  {next !== null && <button type="button" onClick={loadMore} disabled={loading}>{loading ? 'Loading…' : 'Load more'}</button>}
+                  <AdminIconAction icon="close" label="Close" onClick={close} />
+                  {next !== null && <AdminIconAction icon="plus" label={loading ? 'Loading…' : 'Load more'} onClick={loadMore} disabled={loading} />}
                 </div>
               </>
             )}
@@ -72,6 +75,7 @@ function ActivityFeed({ type, title, preview, onSessionExpired }) {
 }
 
 export default function DashboardActivity({ data, onSessionExpired }) {
+  const { t } = useAdminLocale()
   const section = useRef(null)
   const { hash } = useLocation()
   useEffect(() => {
@@ -81,31 +85,31 @@ export default function DashboardActivity({ data, onSessionExpired }) {
   return (
     <>
       <div ref={section} className="admin-feed-grid" id="overview-activity">
-        <ActivityFeed type="reviews" title="Latest reviews" preview={data.activity.reviews} onSessionExpired={onSessionExpired} />
-        <ActivityFeed type="refunds" title="Latest refund requests" preview={data.activity.refunds} onSessionExpired={onSessionExpired} />
+        <ActivityFeed type="reviews" title={t('Latest reviews')} preview={data.activity.reviews} onSessionExpired={onSessionExpired} />
+        <ActivityFeed type="refunds" title={t('Latest refund requests')} preview={data.activity.refunds} onSessionExpired={onSessionExpired} />
       </div>
       <section className="dashboard-panel">
         <div className="admin-section-heading">
-          <h2>Recent users</h2>
-          <Link className="admin-section-link" to="/admin/Users"><AdminIcon name="users" /> View users</Link>
+          <h2>{t('Recent users')}</h2>
+          <AdminIconAction icon="users" label="View users" to="/admin/Users" />
         </div>
-        <AdminTable label="Recent users" rows={data.recent_users} columns={[
-          ['Name', user => <Link to={`/admin/Users/${user.id}`}>{user.name}</Link>],
-          ['Email', user => <bdi>{user.email}</bdi>],
-          ['Role', user => label(user.role)],
-          ['Joined', user => user.created_at],
+        <AdminTable label={t('Recent users')} rows={data.recent_users} columns={[
+          [t('Name'), user => <Link to={`/admin/Users/${user.id}`}>{user.name}</Link>],
+          [t('Email'), user => <bdi>{user.email}</bdi>],
+          [t('Role'), user => t(label(user.role))],
+          [t('Joined'), user => user.created_at],
         ]} />
       </section>
       <section className="dashboard-panel">
         <div className="admin-section-heading">
-          <h2>Recent technician applications</h2>
-          <Link className="admin-section-link" to="/admin/admin-applications"><AdminIcon name="view" /> View applications</Link>
+          <h2>{t('Recent technician applications')}</h2>
+          <AdminIconAction icon="applications" label="View applications" to="/admin/admin-applications" />
         </div>
-        <AdminTable label="Recent technician applications" rows={data.recent_applications} columns={[
-          ['Applicant', application => <Link to={`/admin/admin-applications/${application.id}`}>{application.name}</Link>],
-          ['Work type', application => application.work_type],
-          ['Status', application => label(application.status)],
-          ['Applied', application => application.applied_at],
+        <AdminTable label={t('Recent technician applications')} rows={data.recent_applications} columns={[
+          [t('Applicant'), application => <Link to={`/admin/admin-applications/${application.id}`}>{application.name}</Link>],
+          [t('Work type'), application => application.work_type],
+          [t('Status'), application => t(label(application.status))],
+          [t('Applied'), application => application.applied_at],
         ]} />
       </section>
     </>

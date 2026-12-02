@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom'
+import { useAdminLocale } from '../adminLocale'
+import AdminIconAction from '../shared/AdminIconAction'
 import AdminListing from '../shared/AdminListing'
 import AdminTable from '../shared/AdminTable'
 import { label, recordLink } from '../shared/adminDisplay'
@@ -10,15 +11,16 @@ const fields = [
 ]
 
 export default function ApplicationsPage({ onSessionExpired }) {
+  const { t } = useAdminLocale()
   return (
-    <AdminListing title="Technician applications" endpoint="/api/admin/applications" fields={fields} onSessionExpired={onSessionExpired}>
+    <AdminListing title={t('Technician applications')} endpoint="/api/admin/applications" fields={fields} onSessionExpired={onSessionExpired}>
       {({ data, search }) => (
-        <AdminTable label="Technician applications" rows={data.data} columns={[
-          ['Applicant', application => application.name],
-          ['Work type', application => application.work_type],
-          ['Applied', application => application.applied_at],
-          ['Status', application => label(application.status)],
-          ['Details', application => <Link to={recordLink(`/admin/admin-applications/${application.id}`, search)}>View application</Link>],
+        <AdminTable label={t('Technician applications')} rows={data.data} columns={[
+          [t('Applicant'), application => application.name],
+          [t('Work type'), application => application.work_type],
+          [t('Applied'), application => application.applied_at],
+          [t('Status'), application => t(label(application.status))],
+          [t('Details'), application => <AdminIconAction icon="view" label="View application" to={recordLink(`/admin/admin-applications/${application.id}`, search)} />],
         ]} />
       )}
     </AdminListing>

@@ -1,3 +1,4 @@
+import { useAdminLocale } from '../adminLocale'
 import AdminListing from '../shared/AdminListing'
 import AdminSummary from '../shared/AdminSummary'
 import AdminTable from '../shared/AdminTable'
@@ -10,18 +11,19 @@ const fields = [
 ]
 
 export default function RefundsPage({ onSessionExpired }) {
+  const { t } = useAdminLocale()
   return (
-    <AdminListing title="Refunds" endpoint="/api/admin/refunds" fields={fields} onSessionExpired={onSessionExpired}
+    <AdminListing title={t('Refunds')} endpoint="/api/admin/refunds" fields={fields} onSessionExpired={onSessionExpired}
       summary={({ stats }) => <AdminSummary items={[
-        ['Total requests', stats.total], ['Pending', stats.pending], ['Accepted', stats.accepted], ['Rejected', stats.rejected],
+        [t('Total requests'), stats.total], [t('Pending'), stats.pending], [t('Accepted'), stats.accepted], [t('Rejected'), stats.rejected],
       ]} />}>
       {({ data, retry }) => (
-        <AdminTable label="Refunds" rows={data.data} columns={[
-          ['Request', refund => `#${refund.id}`], ['Customer', refund => refund.customer_name],
-          ['Service', refund => refund.service_name], ['Technician', refund => refund.technician_name],
-          ['Original price', refund => amount(refund.original_price)], ['Requested at', refund => refund.created_at],
-          ['Status', refund => label(refund.status)],
-          ['Details', refund => <RefundDetails refund={refund} retry={retry} onSessionExpired={onSessionExpired} />],
+        <AdminTable label={t('Refunds')} rows={data.data} columns={[
+          [t('Request'), refund => `#${refund.id}`], [t('Customer'), refund => refund.customer_name],
+          [t('Service'), refund => refund.service_name], [t('Technician'), refund => refund.technician_name],
+          [t('Original price'), refund => amount(refund.original_price)], [t('Requested at'), refund => refund.created_at],
+          [t('Status'), refund => t(label(refund.status))],
+          [t('Details'), refund => <RefundDetails refund={refund} retry={retry} onSessionExpired={onSessionExpired} />],
         ]} />
       )}
     </AdminListing>

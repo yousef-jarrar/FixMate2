@@ -1,3 +1,5 @@
+import { useAdminLocale } from '../adminLocale'
+import AdminIconAction from '../shared/AdminIconAction'
 import { Link } from 'react-router-dom'
 import AdminAction from '../shared/AdminAction'
 import AdminDialog from '../shared/AdminDialog'
@@ -6,40 +8,41 @@ import AdminFields from '../shared/AdminFields'
 import { amount, label } from '../shared/adminDisplay'
 
 export default function RefundDetails({ refund, retry, onSessionExpired }) {
+  const { t } = useAdminLocale()
   const settlement = refund.settlement
   const url = `/api/admin/refunds/${refund.id}`
 
   return (
-    <AdminDialog label="View refund" title={`Refund #${refund.id}`}>
+    <AdminDialog label={t('View refund')} title={t('Refund #{id}', { id: refund.id })}>
       {close => (
         <>
-          <AdminFields title={refund.service_name || 'Refund details'} fields={[
-            ['Booking', <Link to={`/admin/bookings/${refund.booking_id}`}>#{refund.booking_id}</Link>],
-            ['Customer', refund.customer_name], ['Technician', refund.technician_name],
-            ['Status', label(refund.status)], ['Request date', refund.created_at], ['Completed at', refund.completed_at],
-            ['Reason', refund.reason], ['Review date', refund.reviewed_at],
-            ['Refund amount', amount(refund.refund_amount)], ['Type', refund.is_no_show ? 'No-show' : 'Standard'],
-            ['Evidence', refund.evidence_url && (
-              <AdminDownload label="Download evidence" url={refund.evidence_url} fallbackName="refund-evidence" onSessionExpired={onSessionExpired} />
+          <AdminFields title={refund.service_name || t('Refund details')} fields={[
+            [t('Booking'), <Link to={`/admin/bookings/${refund.booking_id}`}>#{refund.booking_id}</Link>],
+            [t('Customer'), refund.customer_name], [t('Technician'), refund.technician_name],
+            [t('Status'), t(label(refund.status))], [t('Request date'), refund.created_at], [t('Completed at'), refund.completed_at],
+            [t('Reason'), refund.reason], [t('Review date'), refund.reviewed_at],
+            [t('Refund amount'), amount(refund.refund_amount)], [t('Type'), refund.is_no_show ? t('No-show') : t('Standard')],
+            [t('Evidence'), refund.evidence_url && (
+              <AdminDownload label={t('Download evidence')} url={refund.evidence_url} fallbackName="refund-evidence" onSessionExpired={onSessionExpired} />
             )],
           ]} />
           {settlement && (
-            <AdminFields title="Estimated settlement" fields={[
-              ['Base amount', amount(settlement.base)], ['Customer refund if approved', amount(settlement.customer)],
+            <AdminFields title={t('Estimated settlement')} fields={[
+              [t('Base amount'), amount(settlement.base)], [t('Customer refund if approved'), amount(settlement.customer)],
               ...(!refund.is_no_show ? [
-                ['Technician share if approved', amount(settlement.technician_on_approval)],
-                ['Technician payout if rejected', amount(settlement.technician_on_rejection)],
-                ['Platform share', amount(settlement.platform)],
+                [t('Technician share if approved'), amount(settlement.technician_on_approval)],
+                [t('Technician payout if rejected'), amount(settlement.technician_on_rejection)],
+                [t('Platform share'), amount(settlement.platform)],
               ] : []),
             ]} />
           )}
           <div className="admin-record-actions">
-            <button type="button" onClick={close}>Close</button>
+            <AdminIconAction icon="close" label="Close" onClick={close} />
             {refund.status === 'pending' && (
               <>
-                <AdminAction label="Approve refund" title="Approve refund?" method="patch" url={url}
+                <AdminAction label={t('Approve refund')} title={t('Approve refund?')} method="patch" url={url}
                   data={{ decision: 'accepted' }} onComplete={retry} onSessionExpired={onSessionExpired} />
-                <AdminAction label="Reject refund" title="Reject refund?" method="patch" url={url}
+                <AdminAction icon="close" label={t('Reject refund')} title={t('Reject refund?')} method="patch" url={url}
                   data={{ decision: 'rejected' }} danger onComplete={retry} onSessionExpired={onSessionExpired} />
               </>
             )}

@@ -1,3 +1,4 @@
+import { useAdminLocale } from '../adminLocale'
 import { Link } from 'react-router-dom'
 import AdminListing from '../shared/AdminListing'
 import AdminSummary from '../shared/AdminSummary'
@@ -13,21 +14,22 @@ const fields = [
 ]
 
 export default function PaymentsPage({ onSessionExpired }) {
+  const { t } = useAdminLocale()
   return (
-    <AdminListing title="Payments" endpoint="/api/admin/payments" fields={fields}
+    <AdminListing title={t('Payments')} endpoint="/api/admin/payments" fields={fields}
       onSessionExpired={onSessionExpired} summary={data => <AdminSummary items={[
-        ['Paid total', amount(data.paidTotal)], ['Paid payments', data.paidCount],
-        ['Pending', data.pendingCount], ['Refunded total', amount(data.refundedTotal)],
+        [t('Paid total'), amount(data.paidTotal)], [t('Paid payments'), data.paidCount],
+        [t('Pending'), data.pendingCount], [t('Refunded total'), amount(data.refundedTotal)],
       ]} />}>
       {({ data, search }) => (
-        <AdminTable label="Payments" rows={data.data} columns={[
-          ['Payment', payment => <Link to={recordLink(`/admin/payments/${payment.id}`, search)}>#{payment.id}</Link>],
-          ['Service and booking', payment => (
+        <AdminTable label={t('Payments')} rows={data.data} columns={[
+          [t('Payment'), payment => <Link to={recordLink(`/admin/payments/${payment.id}`, search)}>#{payment.id}</Link>],
+          [t('Service and booking'), payment => (
             <>{payment.service_name || '-'} <Link to={`/admin/bookings/${payment.booking_id}`}>#{payment.booking_id}</Link>{payment.booking_archived && ' (Archived)'}</>
           )],
-          ['Customer', payment => payment.customer_name], ['Amount', payment => amount(payment.amount)],
-          ['Method', payment => label(payment.payment_method)], ['Paid at', payment => payment.paid_at],
-          ['Status', payment => <span className="admin-status" data-status={payment.status}>{label(payment.status)}</span>],
+          [t('Customer'), payment => payment.customer_name], [t('Amount'), payment => amount(payment.amount)],
+          [t('Method'), payment => t(label(payment.payment_method))], [t('Paid at'), payment => payment.paid_at],
+          [t('Status'), payment => <span className="admin-status" data-status={payment.status}>{t(label(payment.status))}</span>],
         ]} />
       )}
     </AdminListing>

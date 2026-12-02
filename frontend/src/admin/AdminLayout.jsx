@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { Link, Outlet } from 'react-router-dom'
 import useAuth from '../useAuth'
+import { AdminLocale, getAdminLanguage, saveAdminLanguage, useAdminLocale } from './adminLocale'
 import AdminSidebar from './AdminSidebar'
-import AdminIcon from './shared/AdminIcon'
+import AdminIconAction from './shared/AdminIconAction'
 import brandIcon from './brand-icon.svg'
 import './admin.css'
 import './shared/records.css'
@@ -10,7 +11,24 @@ import './shared/records.css'
 const themeKey = 'fixmate-admin-theme'
 
 export default function AdminLayout() {
+  const [language, setLanguage] = useState(getAdminLanguage)
+
+  function toggleLanguage() {
+    const next = language === 'en' ? 'ar' : 'en'
+    saveAdminLanguage(next)
+    setLanguage(next)
+  }
+
+  return (
+    <AdminLocale value={language}>
+      <AdminShell onToggleLanguage={toggleLanguage} />
+    </AdminLocale>
+  )
+}
+
+function AdminShell({ onToggleLanguage }) {
   const { user, busy: signingOut, error: signOutError, handleSignOut } = useAuth()
+  const { language, t } = useAdminLocale()
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [dark, setDark] = useState(() => localStorage.getItem(themeKey) === 'dark')
 
@@ -20,8 +38,8 @@ export default function AdminLayout() {
   }
 
   return (
-    <div className="dashboard-layout" data-theme={dark ? 'dark' : 'light'}>
-      <a className="dashboard-skip" href="#dashboard-content">Skip to main content</a>
+    <div className="dashboard-layout" lang={language} dir={language === 'ar' ? 'rtl' : 'ltr'} data-theme={dark ? 'dark' : 'light'}>
+      <a className="dashboard-skip" href="#dashboard-content">{t('Skip to main content')}</a>
       <header className="admin-topbar">
         <div className="admin-topbar-inner">
           <Link className="admin-brand" to="/admin/dashboard">
@@ -29,27 +47,24 @@ export default function AdminLayout() {
             FixMate
           </Link>
           <div className="admin-topbar-actions">
-            <button className="admin-topbar-control" type="button" onClick={toggleTheme}
-              aria-label="Dark mode" aria-pressed={dark} title="Dark mode">
-              <AdminIcon name={dark ? 'sun' : 'moon'} />
-            </button>
+            <AdminIconAction icon="language" label={language === 'en' ? 'العربية' : 'English'}
+              lang={language === 'en' ? 'ar' : 'en'} onClick={onToggleLanguage} />
+            <AdminIconAction icon={dark ? 'sun' : 'moon'} label="Dark mode" aria-pressed={dark} onClick={toggleTheme} />
             <div className="admin-account">
               <span className="admin-avatar" aria-hidden="true">{user.first_name?.[0]}</span>
               <span className="admin-account-name" dir="auto">{user.first_name} {user.last_name}</span>
-              <button className="admin-topbar-control" type="button" disabled={signingOut} onClick={handleSignOut}
-                aria-label={signingOut ? 'Signing out' : 'Sign out'} title="Sign out">
-                <AdminIcon name="logout" />
-              </button>
+              <AdminIconAction icon="logout" label={signingOut ? 'Signing out' : 'Sign out'} directional
+                disabled={signingOut} onClick={handleSignOut} />
             </div>
           </div>
         </div>
       </header>
 
       <div className="admin-shell">
-        <button className="admin-sidebar-toggle" type="button" aria-controls="admin-sidebar"
-          aria-expanded={sidebarOpen} onClick={() => setSidebarOpen(!sidebarOpen)}>
-          <AdminIcon name="menu" /> Admin sections
-        </button>
+        <div className="admin-sidebar-toggle">
+          <AdminIconAction icon="menu" label="Admin sections" aria-controls="admin-sidebar"
+            aria-expanded={sidebarOpen} onClick={() => setSidebarOpen(!sidebarOpen)} />
+        </div>
         <AdminSidebar onNavigate={() => setSidebarOpen(false)} />
 
         <main id="dashboard-content" className="dashboard-main" tabIndex={-1}>

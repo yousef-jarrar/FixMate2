@@ -1,9 +1,12 @@
-import { Link, useSearchParams } from 'react-router-dom'
+import { useAdminLocale } from '../adminLocale'
+import AdminIconAction from './AdminIconAction'
+import { useSearchParams } from 'react-router-dom'
 import useAdminQuery from '../useAdminQuery'
 import AdminFilters from './AdminFilters'
 import AdminRequestStatus from './AdminRequestStatus'
 
 function AdminPagination({ pagination, filters }) {
+  const { t } = useAdminLocale()
   const { current_page: current, last_page: last } = pagination
 
   function pageLink(page) {
@@ -12,19 +15,20 @@ function AdminPagination({ pagination, filters }) {
     return { search: params.toString() }
   }
 
-  if (current > last) return <Link className="admin-record-button" to={pageLink(last)}>Go to last page</Link>
+  if (current > last) return <AdminIconAction icon="last" label="Go to last page" directional to={pageLink(last)} />
   if (last <= 1) return null
 
   return (
-    <nav className="admin-record-actions admin-record-pagination" aria-label="Pagination">
-      {current > 1 && <Link className="admin-record-button" to={pageLink(current - 1)} rel="prev">Previous</Link>}
-      <span>Page {current} of {last}</span>
-      {current < last && <Link className="admin-record-button" to={pageLink(current + 1)} rel="next">Next</Link>}
+    <nav className="admin-record-actions admin-record-pagination" aria-label={t('Pagination')}>
+      {current > 1 && <AdminIconAction icon="back" label="Previous" directional to={pageLink(current - 1)} rel="prev" />}
+      <span>{t('Page {current} of {last}', { current, last })}</span>
+      {current < last && <AdminIconAction icon="next" label="Next" directional to={pageLink(current + 1)} rel="next" />}
     </nav>
   )
 }
 
 export default function AdminListing({ title, endpoint, fields = [], onSessionExpired, headerAction, summary, children }) {
+  const { t } = useAdminLocale()
   const [search, setSearch] = useSearchParams()
   const filters = new URLSearchParams()
   for (const field of fields) {
@@ -56,7 +60,7 @@ export default function AdminListing({ title, endpoint, fields = [], onSessionEx
         <>
           {summary?.(data)}
           <section className="dashboard-panel admin-record-results" aria-label={`${title} results`}>
-            <p>{data.pagination.total} {data.pagination.total === 1 ? 'result' : 'results'}</p>
+            <p>{data.pagination.total} {data.pagination.total === 1 ? t('result') : t('results')}</p>
             {children({ data, retry, search: search.toString() })}
             <AdminPagination pagination={data.pagination} filters={filters} />
           </section>

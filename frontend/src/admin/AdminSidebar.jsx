@@ -1,3 +1,4 @@
+import { useAdminLocale } from './adminLocale'
 import { NavLink } from 'react-router-dom'
 import AdminIcon from './shared/AdminIcon'
 
@@ -30,15 +31,16 @@ const navigation = [
 ]
 
 export default function AdminSidebar({ onNavigate }) {
+  const { t } = useAdminLocale()
   return (
-    <nav id="admin-sidebar" className="dashboard-sidebar" aria-label="Admin navigation">
+    <nav id="admin-sidebar" className="dashboard-sidebar" aria-label={t('Admin navigation')}>
       {navigation.map(([title, links]) => (
         <div className="dashboard-nav-group" key={title}>
-          {title && <p>{title}</p>}
+          {title && <p>{t(title)}</p>}
           {links.map(([label, path, icon]) => (
             <NavLink key={path} to={path} onClick={onNavigate}>
               <AdminIcon name={icon} size={18} />
-              {label}
+              {t(label)}
             </NavLink>
           ))}
         </div>

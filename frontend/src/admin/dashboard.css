@@ -45,22 +45,14 @@
     overflow-wrap: anywhere;
 }
 
-.dashboard-layout .admin-revenue-link {
-    display: inline-flex;
-    gap: .4rem;
-    align-items: center;
-    background: #d5f3df;
-    color: #173425;
-    white-space: nowrap;
-}
-
-.dashboard-layout .admin-revenue-link:hover { background: var(--fm-accent); }
+.dashboard-layout .admin-revenue .admin-icon-button { color: #e4faeb; }
+.dashboard-layout .admin-revenue .admin-icon-button:hover { color: #fff; }
 
 .admin-overview-metrics {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1rem;
-    margin-block-end: 1rem;
+    gap: var(--admin-gap);
+    margin-block-end: var(--admin-gap);
 }
 
 .admin-tile-icon {
@@ -69,12 +61,10 @@
     place-items: center;
     inline-size: 2.5rem;
     block-size: 2.5rem;
-    border-radius: .75rem;
-    background: var(--admin-highlight);
     color: var(--admin-link);
 }
 
-.admin-revenue .admin-tile-icon { background: #456654; color: #e4faeb; }
+.admin-revenue .admin-tile-icon { color: #e4faeb; }
 
 .dashboard-layout .admin-metric-card {
     display: flex;

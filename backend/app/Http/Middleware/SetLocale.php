@@ -10,7 +10,13 @@ class SetLocale
 {
     public function handle(Request $request, Closure $next): Response
     {
-        app()->setLocale($request->hasSession() && $request->session()->get('locale') === 'en' ? 'en' : 'ar');
+        $locale = $request->is('api/admin/*') ? $request->header('Accept-Language') : null;
+
+        if (! in_array($locale, ['ar', 'en'], true)) {
+            $locale = $request->hasSession() && $request->session()->get('locale') === 'en' ? 'en' : 'ar';
+        }
+
+        app()->setLocale($locale);
 
         return $next($request);
     }

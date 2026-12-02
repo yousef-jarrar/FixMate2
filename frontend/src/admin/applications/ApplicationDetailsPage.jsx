@@ -1,3 +1,4 @@
+import { useAdminLocale } from '../adminLocale'
 import { useParams } from 'react-router-dom'
 import AdminAction from '../shared/AdminAction'
 import AdminDownload from '../shared/AdminDownload'
@@ -6,37 +7,38 @@ import AdminRecordPage from '../shared/AdminRecordPage'
 import { label } from '../shared/adminDisplay'
 
 export default function ApplicationDetailsPage({ onSessionExpired }) {
+  const { t } = useAdminLocale()
   const { recordId } = useParams()
   const endpoint = `/api/admin/applications/${encodeURIComponent(recordId)}`
 
   return (
-    <AdminRecordPage title="Technician application" endpoint={endpoint} back="/admin/admin-applications"
-      backLabel="Back to applications" onSessionExpired={onSessionExpired}>
+    <AdminRecordPage title={t('Technician application')} endpoint={endpoint} back="/admin/admin-applications"
+      backLabel={t('Back to applications')} onSessionExpired={onSessionExpired}>
       {(application, retry) => {
         const jordanian = application.nationality === 'jordanian'
         const documentFields = jordanian
-          ? [['National number', application.national_number]]
+          ? [[t('National number'), application.national_number]]
           : [
-              ['Permit expiry', application.permit_expiry_date],
-              ['Work permit', application.permit_url && (
-                <AdminDownload label="Download permit" url={application.permit_url} fallbackName="work-permit" onSessionExpired={onSessionExpired} />
+              [t('Permit expiry'), application.permit_expiry_date],
+              [t('Work permit'), application.permit_url && (
+                <AdminDownload label={t('Download permit')} url={application.permit_url} fallbackName="work-permit" onSessionExpired={onSessionExpired} />
               )],
             ]
 
         return (
-          <AdminFields title={application.name || 'Applicant'} fields={[
-            ['Status', label(application.status)], ['Work type', application.work_type], ['Experience (years)', application.experience_years],
-            ['Applied', application.applied_at], ['About', application.bio], ['Nationality', label(application.nationality)],
+          <AdminFields title={application.name || t('Applicant')} fields={[
+            [t('Status'), t(label(application.status))], [t('Work type'), application.work_type], [t('Experience (years)'), application.experience_years],
+            [t('Applied'), application.applied_at], [t('About'), application.bio], [t('Nationality'), t(label(application.nationality))],
             ...documentFields,
           ]}>
             {application.status === 'pending' && (
               <div className="admin-record-actions">
-                <AdminAction label="Approve" title="Approve application?" method="put" url={`${endpoint}/approve`}
+                <AdminAction label={t('Approve')} title={t('Approve application?')} method="put" url={`${endpoint}/approve`}
                   formData={form => ({ permit_reviewed: form.has('permit_reviewed') })}
                   onComplete={retry} onSessionExpired={onSessionExpired}>
-                  <label><input type="checkbox" name="permit_reviewed" required /> I reviewed the applicant’s identity or work permit.</label>
+                  <label><input type="checkbox" name="permit_reviewed" required /> {t('I reviewed the applicant’s identity or work permit.')}</label>
                 </AdminAction>
-                <AdminAction label="Reject" title="Reject application?" method="put" url={`${endpoint}/reject`}
+                <AdminAction icon="close" label={t('Reject')} title={t('Reject application?')} method="put" url={`${endpoint}/reject`}
                   danger onComplete={retry} onSessionExpired={onSessionExpired} />
               </div>
             )}

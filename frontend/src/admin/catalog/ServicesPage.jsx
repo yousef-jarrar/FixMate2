@@ -1,3 +1,4 @@
+import { useAdminLocale } from '../adminLocale'
 import AdminAction from '../shared/AdminAction'
 import AdminListing from '../shared/AdminListing'
 import AdminTable from '../shared/AdminTable'
@@ -10,19 +11,20 @@ const fields = [
 ]
 
 export default function ServicesPage({ onSessionExpired }) {
+  const { t } = useAdminLocale()
   return (
-    <AdminListing title="Services" endpoint="/api/admin/services" fields={fields}
+    <AdminListing title={t('Services')} endpoint="/api/admin/services" fields={fields}
       onSessionExpired={onSessionExpired} headerAction={(data, retry) => (
         <CatalogEditor type="service" categories={data.categories} onComplete={retry} onSessionExpired={onSessionExpired} />
       )}>
       {({ data, retry }) => (
-        <AdminTable label="Services" rows={data.data} columns={[
-          ['Image', service => service.image_url && <img className="admin-record-photo" src={service.image_url} alt="" loading="lazy" referrerPolicy="strict-origin" />],
-          ['Name', service => service.name_label],
-          ['Category', service => service.category_name],
-          ['Description', service => <span dir="auto">{service.description_label}</span>],
-          ['Status', service => service.is_active ? 'Active' : 'Inactive'],
-          ['Actions', service => {
+        <AdminTable label={t('Services')} rows={data.data} columns={[
+          [t('Image'), service => service.image_url && <img className="admin-record-photo" src={service.image_url} alt="" loading="lazy" referrerPolicy="strict-origin" />],
+          [t('Name'), service => service.name_label],
+          [t('Category'), service => service.category_name],
+          [t('Description'), service => <span dir="auto">{service.description_label}</span>],
+          [t('Status'), service => service.is_active ? t('Active') : t('Inactive')],
+          [t('Actions'), service => {
             const url = `/api/admin/services/${service.id}`
             const action = service.is_active ? 'Deactivate' : 'Activate'
 
@@ -30,9 +32,9 @@ export default function ServicesPage({ onSessionExpired }) {
               <div className="admin-record-actions">
                 <CatalogEditor type="service" record={service} categories={data.categories}
                   onComplete={retry} onSessionExpired={onSessionExpired} />
-                <AdminAction label={action} title={`${action} ${service.name_label}?`} method="put" url={`${url}/status`}
+                <AdminAction icon="power" label={t(action)} title={t('{action} {name}?', { action: t(action), name: service.name_label })} method="put" url={`${url}/status`}
                   data={{ is_active: !service.is_active }} onComplete={retry} onSessionExpired={onSessionExpired} />
-                <AdminAction label="Archive" title={`Archive ${service.name_label}?`} method="delete" url={url}
+                <AdminAction icon="archive" label={t('Archive')} title={t('Archive {name}?', { name: service.name_label })} method="delete" url={url}
                   danger onComplete={retry} onSessionExpired={onSessionExpired} />
               </div>
             )

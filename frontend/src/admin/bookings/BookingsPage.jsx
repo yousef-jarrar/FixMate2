@@ -1,3 +1,5 @@
+import { useAdminLocale } from '../adminLocale'
+import AdminIconAction from '../shared/AdminIconAction'
 import { Link, useSearchParams } from 'react-router-dom'
 import BookingDepositSettings from './BookingDepositSettings'
 import BookingFilters from './BookingFilters'
@@ -18,22 +20,24 @@ function bookingSearch(filters, view, page = 1) {
 }
 
 function Pagination({ pagination, pageLink }) {
+  const { t } = useAdminLocale()
   const { current_page: current, last_page: last } = pagination
   if (current > last) {
-    return <Link className="bookings-button" to={pageLink(last)}>Go to last page</Link>
+    return <AdminIconAction icon="last" label="Go to last page" directional to={pageLink(last)} />
   }
   if (last <= 1) return null
 
   return (
-    <nav aria-label="Bookings pagination" className="bookings-pagination">
-      {current > 1 && <Link className="bookings-button" to={pageLink(current - 1)} rel="prev">Previous</Link>}
-      <span>Page {current} of {last}</span>
-      {current < last && <Link className="bookings-button" to={pageLink(current + 1)} rel="next">Next</Link>}
+    <nav aria-label={t('Bookings pagination')} className="bookings-pagination">
+      {current > 1 && <AdminIconAction icon="back" label="Previous" directional to={pageLink(current - 1)} rel="prev" />}
+      <span>{t('Page {current} of {last}', { current, last })}</span>
+      {current < last && <AdminIconAction icon="next" label="Next" directional to={pageLink(current + 1)} rel="next" />}
     </nav>
   )
 }
 
 export default function BookingsPage({ onSessionExpired }) {
+  const { t } = useAdminLocale()
   const [search, setSearch] = useSearchParams()
   const filters = new URLSearchParams()
   for (const key of filterKeys) {
@@ -69,21 +73,21 @@ export default function BookingsPage({ onSessionExpired }) {
   return (
     <>
       <header className="dashboard-heading">
-        <h1>Bookings</h1>
+        <h1>{t('Bookings')}</h1>
       </header>
 
-      <nav aria-label="Booking history" className="bookings-views">
+      <nav aria-label={t('Booking history')} className="bookings-views">
         {[
-          ['recent', 'Recent bookings'],
-          ['full', 'Full history'],
-          ['archived', 'Archived'],
+          ['recent', t('Recent bookings')],
+          ['full', t('Full history')],
+          ['archived', t('Archived')],
         ].map(([value, label]) => (
           <Link
             key={value}
             to={{ search: bookingSearch(filters, value).toString() }}
             aria-current={value === view ? 'page' : undefined}
           >
-            {label}
+            {t(label)}
           </Link>
         ))}
       </nav>
@@ -100,8 +104,8 @@ export default function BookingsPage({ onSessionExpired }) {
         onSubmit={applyFilters}
       />
 
-      {status === 'loading' && <p className="dashboard-message" role="status">Loading bookings.</p>}
-      {status === 'forbidden' && <p className="dashboard-message" role="alert">Administrator access is required.</p>}
+      {status === 'loading' && <p className="dashboard-message" role="status">{t('Loading bookings.')}</p>}
+      {status === 'forbidden' && <p className="dashboard-message" role="alert">{t('Administrator access is required.')}</p>}
       {status === 'error' && (
         <div className="dashboard-message">
           {errors ? (
@@ -110,8 +114,8 @@ export default function BookingsPage({ onSessionExpired }) {
             </ul>
           ) : (
             <>
-              <p role="alert">The bookings could not be loaded.</p>
-              <button type="button" onClick={retry}>Try again</button>
+              <p role="alert">{t('The bookings could not be loaded.')}</p>
+              <AdminIconAction icon="retry" label="Try again" onClick={retry} />
             </>
           )}
         </div>
@@ -119,8 +123,8 @@ export default function BookingsPage({ onSessionExpired }) {
       {status === 'ready' && (
         <section className="dashboard-panel bookings-results" aria-labelledby="bookings-results-heading">
           <div className="dashboard-panel-heading">
-            <h2 id="bookings-results-heading">Booking list</h2>
-            <span>{data.pagination.total.toLocaleString('en-JO')} {data.pagination.total === 1 ? 'result' : 'results'}</span>
+            <h2 id="bookings-results-heading">{t('Booking list')}</h2>
+            <span>{data.pagination.total.toLocaleString('en-JO')} {data.pagination.total === 1 ? t('result') : t('results')}</span>
           </div>
           <BookingTable bookings={data.data} listSearch={bookingSearch(filters, view, page).toString()} />
           <Pagination pagination={data.pagination} pageLink={pageLink} />

@@ -1,7 +1,10 @@
+import { useAdminLocale } from '../adminLocale'
+import AdminIconAction from './AdminIconAction'
 import { useId, useState } from 'react'
 import { label } from './adminDisplay'
 
 export default function AdminFilters({ fields, filters, data, onApply }) {
+  const { t } = useAdminLocale()
   const id = useId()
   const [draft, setDraft] = useState(Object.fromEntries(filters))
 
@@ -16,7 +19,7 @@ export default function AdminFilters({ fields, filters, data, onApply }) {
   }
 
   return (
-    <form className="dashboard-panel admin-record-filters" role="search" aria-label="Filters" onSubmit={submit}>
+    <form className="dashboard-panel admin-record-filters" role="search" aria-label={t('Filters')} onSubmit={submit}>
       {fields.map(field => {
         const { name, type = 'search', min, maxLength, options, placeholder } = field
         const value = draft[name] ?? ''
@@ -28,11 +31,11 @@ export default function AdminFilters({ fields, filters, data, onApply }) {
             <label htmlFor={input.id}>{field.label}</label>
             {choices ? (
               <select {...input}>
-                <option value="">All</option>
+                <option value="">{t('All')}</option>
                 {value && !choices.some(choice => String(choice.value ?? choice) === value) && <option value={value}>{value}</option>}
                 {choices.map(choice => {
                   const option = choice.value ?? choice
-                  return <option key={option} value={option}>{choice.label ?? label(choice)}</option>
+                  return <option key={option} value={option}>{choice.label ?? t(label(choice))}</option>
                 })}
               </select>
             ) : <input {...input} type={type} min={min} maxLength={maxLength} placeholder={placeholder} />}
@@ -40,11 +43,11 @@ export default function AdminFilters({ fields, filters, data, onApply }) {
         )
       })}
       <div className="admin-record-actions">
-        <button className="dashboard-primary" type="submit">Apply filters</button>
-        <button type="button" onClick={() => {
+        <AdminIconAction icon="filter" label="Apply filters" type="submit" />
+        <AdminIconAction icon="clear" label="Clear" onClick={() => {
           setDraft({})
           onApply(new URLSearchParams())
-        }}>Clear</button>
+        }} />
       </div>
     </form>
   )

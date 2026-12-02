@@ -1,7 +1,9 @@
+import { useAdminLocale } from './adminLocale'
 import { useState } from 'react'
 import { api } from '../api'
 
 export default function useAdminMutation(onSessionExpired) {
+  const { t } = useAdminLocale()
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
 
@@ -18,7 +20,7 @@ export default function useAdminMutation(onSessionExpired) {
       if (response?.status === 401) {
         onSessionExpired()
       } else if (response?.status === 403) {
-        setError('Administrator access is required.')
+        setError(t('Administrator access is required.'))
       } else {
         const validation = response?.status === 422 ? response.data : null
         const fieldError = field ? validation?.errors?.[field]?.[0] : Object.values(validation?.errors ?? {}).flat()[0]

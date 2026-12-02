@@ -1,3 +1,5 @@
+import { useAdminLocale } from '../adminLocale'
+import AdminIconAction from './AdminIconAction'
 import { useState } from 'react'
 import { api } from '../../api'
 
@@ -7,6 +9,7 @@ function filenameFrom(header, fallback) {
 }
 
 export default function AdminDownload({ label, url, fallbackName, onSessionExpired }) {
+  const { t } = useAdminLocale()
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
 
@@ -24,7 +27,7 @@ export default function AdminDownload({ label, url, fallbackName, onSessionExpir
     } catch (failure) {
       const status = failure.response?.status
       if (status === 401) onSessionExpired()
-      else setError(status === 403 ? 'You do not have access to this file.' : 'Could not download the file. Try again.')
+      else setError(status === 403 ? t('You do not have access to this file.') : t('Could not download the file. Try again.'))
     } finally {
       setPending(false)
     }
@@ -32,7 +35,7 @@ export default function AdminDownload({ label, url, fallbackName, onSessionExpir
 
   return (
     <>
-      <button type="button" disabled={pending} onClick={download}>{pending ? 'Downloading…' : label}</button>
+      <AdminIconAction icon="download" label={pending ? "Downloading." : label} disabled={pending} onClick={download} />
       {error && <p role="alert">{error}</p>}
     </>
   )

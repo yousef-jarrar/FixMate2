@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import AdminIcon from './AdminIcon'
+import AdminIconAction from './AdminIconAction'
 
-export default function AdminDialog({ label, title, icon, pending, onOpen, children }) {
+export default function AdminDialog({ label, title, icon = 'view', danger, pending, onOpen, children }) {
   const ref = useRef(null)
   const id = useId()
   const [opened, setOpened] = useState(false)
@@ -19,10 +19,7 @@ export default function AdminDialog({ label, title, icon, pending, onOpen, child
 
   return (
     <>
-      <button type="button" onClick={open} aria-haspopup="dialog" aria-label={icon ? label : undefined}
-        title={icon ? label : undefined} className={icon ? 'admin-icon-button' : undefined}>
-        {icon ? <AdminIcon name={icon} /> : label}
-      </button>
+      <AdminIconAction icon={icon} label={label} danger={danger} onClick={open} aria-haspopup="dialog" />
       <dialog
         className="admin-record-dialog"
         ref={ref}
