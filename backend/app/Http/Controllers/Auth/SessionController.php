@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -17,30 +18,52 @@ class SessionController extends Controller
         return view('auth.login');
     }
 
-    public function store(LoginRequest $request): RedirectResponse
+    public function store(LoginRequest $request): JsonResponse|RedirectResponse
     {
         $guard = Auth::guard('web');
-        if (! $guard->attempt($request->safe()->only(['email', 'password']) + ['status' => 'active'], $request->boolean('remember'))) {
-            throw ValidationException::withMessages(['email' => __('البريد الإلكتروني أو كلمة المرور غير صحيحة.')]);
+
+        if (! $guard->attempt(
+            $request->safe()->only(['email', 'password']) + ['status' => 'active'],
+            $request->boolean('remember')
+        )) {
+            throw ValidationException::withMessages([
+                'email' => __('البريد الإلكتروني أو كلمة المرور غير صحيحة.'),
+            ]);
         }
 
         $request->session()->regenerate();
+        $request->session()->forget('url.intended');
 
-        if ($guard->user()->role === 'admin') {
-            $request->session()->forget('url.intended');
-
-            return redirect()->route('admin.dashboard');
+        if (! $request->expectsJson()) {
+            return $guard->user()->role === 'admin'
+                ? redirect()->away(config('app.frontend_url').'/admin/dashboard')
+                : redirect()->route('home');
         }
 
-        return redirect()->route('home');
+        return response()->json([
+            'message' => 'Login successful',
+        ]);
     }
 
-    public function destroy(Request $request): RedirectResponse
+    public function destroy(Request $request): JsonResponse|RedirectResponse
     {
         Auth::guard('web')->logout();
+
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('home');
+        if (! $request->expectsJson()) {
+            return redirect()->route('home');
+        }
+
+        return response()->json([
+            'message' => 'Logout successful',
+        ]);
+    }
+
+    public function user(Request $request): JsonResponse
+    {
+        return response()->json($request->user()->only(['id', 'first_name', 'last_name', 'email', 'role']))
+            ->header('Cache-Control', 'no-store, private');
     }
 }

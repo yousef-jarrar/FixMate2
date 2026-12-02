@@ -19,17 +19,18 @@ class AdminBookingListTest extends TestCase
         $this->booking(['service_name' => 'Panel wrong date', 'booking_date' => '2026-12-08']);
         $this->booking(['service_name' => 'Panel wrong status', 'status' => 'rejected']);
 
-        $this->actingAs($admin)->get(route('admin.bookings.index', [
+        $this->actingAs($admin)->getJson(route('api.admin.bookings.index', [
             'q' => 'Panel', 'status' => 'pending', 'from' => '2026-12-07', 'to' => '2026-12-07',
-        ]))->assertOk()->assertSee('<b>Panel maintenance</b>')->assertDontSee('<b>Panel maintenance</b>', false)
-            ->assertDontSee('Panel wrong date')->assertDontSee('Panel wrong status');
+        ]))->assertOk()->assertJsonPath('data.0.service_name', '<b>Panel maintenance</b>')
+            ->assertJsonCount(1, 'data');
 
         foreach ([(string) $booking->id, $booking->customer->first_name, $booking->vendorService->vendor->last_name] as $search) {
-            $this->get(route('admin.bookings.index', ['q' => $search]))->assertOk()->assertSee('Panel maintenance');
+            $this->getJson(route('api.admin.bookings.index', ['q' => $search]))->assertOk()
+                ->assertJsonFragment(['id' => $booking->id]);
         }
 
-        $this->from(route('admin.bookings.index'))->get(route('admin.bookings.index', ['from' => '2026-12-08', 'to' => '2026-12-07']))
-            ->assertRedirect(route('admin.bookings.index'))->assertSessionHasErrors('to');
+        $this->getJson(route('api.admin.bookings.index', ['from' => '2026-12-08', 'to' => '2026-12-07']))
+            ->assertUnprocessable()->assertJsonValidationErrors('to');
     }
 
     public function test_recent_bookings_are_capped_at_two_pages_and_full_history_keeps_the_filters(): void
@@ -45,13 +46,14 @@ class AdminBookingListTest extends TestCase
         }, $rows);
         DB::table('bookings')->insert($rows);
 
-        $this->get(route('admin.bookings.index', ['q' => 'Panel', 'page' => 2]))->assertOk()
-            ->assertViewHas('bookings', fn ($bookings) => $bookings->total() === 30 && $bookings->count() === 15 && $bookings->lastPage() === 2)
+        $this->getJson(route('api.admin.bookings.index', ['q' => 'Panel', 'page' => 2]))->assertOk()
+            ->assertJsonPath('pagination.total', 30)->assertJsonPath('pagination.last_page', 2)->assertJsonCount(15, 'data')
             ->assertDontSee('Panel oldest');
 
-        $this->get(route('admin.bookings.index', ['q' => 'Panel', 'full' => 1, 'page' => 3]))->assertOk()
-            ->assertViewHas('bookings', fn ($bookings) => $bookings->total() === 31 && $bookings->sole()->is($oldest))
-            ->assertSee('q=Panel&amp;full=1&amp;page=2', false);
+        $this->getJson(route('api.admin.bookings.index', ['q' => 'Panel', 'full' => 1, 'page' => 3]))
+            ->assertOk()->assertJsonPath('pagination.current_page', 3)
+            ->assertJsonPath('pagination.total', 31)->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $oldest->id)->assertJsonPath('data.0.service_name', 'Panel oldest');
     }
 
     public function test_booking_details_and_archive_keep_the_payment_and_status(): void
@@ -60,38 +62,91 @@ class AdminBookingListTest extends TestCase
         $booking = $this->booking(['status' => 'paid']);
         DB::table('payments')->insert(['booking_id' => $booking->id, 'status' => 'paid', 'amount' => '10.05']);
 
-        $this->get(route('admin.bookings.show', $booking))->assertOk()->assertSee('10.05')->assertSee('data-archive-action', false);
-        $this->delete(route('admin.bookings.destroy', $booking))->assertRedirect(route('admin.bookings.index'));
+        $details = route('api.admin.bookings.show', $booking);
+        $archive = route('api.admin.bookings.destroy', $booking);
+        $this->getJson($details)->assertOk()->assertJsonPath('data.payment.amount', '10.05')->assertJsonPath('data.archived_at', null);
+        $this->deleteJson($archive)->assertOk();
         $this->assertSoftDeleted($booking);
         $this->assertDatabaseHas('bookings', ['id' => $booking->id, 'status' => 'paid']);
         $this->assertDatabaseHas('payments', ['booking_id' => $booking->id, 'amount' => '10.05']);
 
-        $this->get(route('admin.bookings.index'))->assertOk()->assertDontSee($booking->service_name);
-        $this->get(route('admin.bookings.index', ['archived' => 1]))->assertOk()->assertSee($booking->service_name)->assertDontSee('deposit-percentage', false);
-        $this->get(route('admin.bookings.show', $booking))->assertOk()->assertSee('10.05')->assertDontSee('data-archive-action', false);
-        $this->delete(route('admin.bookings.destroy', $booking))->assertNotFound();
-        $this->get(route('admin.bookings.show', PHP_INT_MAX))->assertNotFound();
+        $this->getJson(route('api.admin.bookings.index'))->assertOk()->assertJsonCount(0, 'data');
+        $this->getJson(route('api.admin.bookings.index', ['archived' => 1]))->assertOk()
+            ->assertJsonPath('data.0.id', $booking->id)->assertJsonPath('depositPercentage', null);
+        $this->getJson($details)->assertOk()->assertJsonPath('data.payment.amount', '10.05')
+            ->assertJsonPath('data.archived_at', $booking->fresh()->deleted_at->toIso8601String());
+        $this->deleteJson($archive)->assertNotFound();
+        $this->getJson(route('api.admin.bookings.show', PHP_INT_MAX))->assertNotFound();
     }
 
-    public function test_the_web_and_api_require_an_active_admin(): void
+    public function test_react_booking_details_preserve_financial_records_after_archive(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'admin'])->refresh());
+        $booking = $this->booking([
+            'status' => 'cancelled',
+            'created_at' => '2026-12-03 08:00:00',
+            'approved_at' => '2026-12-04 09:00:00',
+            'cancelled_at' => '2026-12-05 10:00:00',
+            'cancellation_refund_amount' => '7.00',
+            'cancellation_platform_share' => '1.00',
+            'visit_notes' => 'private booking notes',
+        ]);
+        $paymentId = DB::table('payments')->insertGetId([
+            'booking_id' => $booking->id, 'status' => 'paid', 'amount' => '10.05', 'paid_at' => '2026-12-04 10:00:00',
+        ]);
+        DB::table('refund_requests')->insert([
+            'booking_id' => $booking->id, 'customer_id' => $booking->customer_id, 'status' => 'accepted',
+            'reason' => 'Customer requested a refund.', 'refund_amount' => '7.00', 'evidence_path' => 'private/example.pdf',
+        ]);
+        DB::table('wallet_transactions')->insert([
+            'booking_id' => $booking->id, 'vendor_id' => $booking->vendorService->vendor_id,
+            'transaction_type' => 'refund_share', 'amount' => '2.05',
+        ]);
+        $url = route('api.admin.bookings.show', ['booking' => $booking]);
+
+        $details = $this->getJson($url)->assertOk()->assertHeader('Cache-Control', 'no-store, private')
+            ->assertJsonMissingPath('html')->assertJsonPath('data.archived_at', null)
+            ->assertJsonPath('data.customer_email', $booking->customer->email)
+            ->assertJsonPath('data.technician_email', $booking->vendorService->vendor->email)
+            ->assertJsonPath('data.payment', [
+                'id' => $paymentId, 'status' => 'paid', 'amount' => '10.05', 'paid_at' => '2026-12-04T10:00:00+00:00',
+            ])
+            ->assertJsonPath('data.refund.refund_amount', '7.00')
+            ->assertJsonPath('data.cancellation', ['refund_amount' => '7.00', 'platform_share' => '1.00', 'vendor_share' => '2.05'])
+            ->assertJsonPath('data.timeline.2', ['event' => 'cancelled', 'at' => '2026-12-05T10:00:00+00:00'])
+            ->assertJsonMissingPath('data.refund.evidence_path')
+            ->assertJsonMissingPath('data.visit_notes')
+            ->json('data');
+
+        $this->deleteJson(route('api.admin.bookings.destroy', $booking))->assertOk();
+        $this->assertSoftDeleted($booking);
+        $this->getJson($url)->assertOk()->assertJsonPath('data.status', 'cancelled')
+            ->assertJsonPath('data.archived_at', $booking->fresh()->deleted_at->toIso8601String())
+            ->assertJsonPath('data.payment', $details['payment'])
+            ->assertJsonPath('data.refund', $details['refund']);
+        $this->deleteJson(route('api.admin.bookings.destroy', $booking))->assertNotFound();
+    }
+
+    public function test_the_booking_api_requires_an_active_admin(): void
     {
         $booking = $this->booking();
-        $this->get(route('admin.bookings.index'))->assertRedirect(route('login'));
         $this->getJson(route('api.admin.bookings.index'))->assertUnauthorized();
+        $details = route('api.admin.bookings.show', ['booking' => $booking]);
+        $this->getJson($details)->assertUnauthorized();
+        $this->deleteJson(route('api.admin.bookings.destroy', $booking))->assertUnauthorized();
 
         foreach ([['role' => 'customer'], ['role' => 'vendor'], ['role' => 'admin', 'status' => 'suspended']] as $attributes) {
             $this->actingAs(User::factory()->create($attributes)->refresh());
-            $this->get(route('admin.bookings.index'))->assertForbidden();
             $this->getJson(route('api.admin.bookings.index'))->assertForbidden();
-            $this->delete(route('admin.bookings.destroy', $booking))->assertForbidden();
-            $this->get(route('admin.bookings.show', PHP_INT_MAX))->assertForbidden();
+            $this->getJson($details)->assertForbidden();
+            $this->deleteJson(route('api.admin.bookings.destroy', $booking))->assertForbidden();
             $this->putJson(route('api.admin.booking-settings.deposit'), ['deposit_percentage' => 25])->assertForbidden();
         }
 
         $this->assertNotSoftDeleted($booking);
     }
 
-    public function test_api_returns_the_original_contract_and_rejects_invalid_filters(): void
+    public function test_booking_list_returns_json_and_rejects_invalid_filters(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
         $token = $admin->createToken('booking-test')->plainTextToken;
@@ -99,15 +154,26 @@ class AdminBookingListTest extends TestCase
 
         $this->withToken($token)->getJson(route('api.admin.bookings.index', ['q' => $booking->id]))
             ->assertOk()->assertHeader('Cache-Control', 'no-store, private')
-            ->assertJsonStructure(['html', 'activeCount', 'archivedCount', 'depositPercentage', 'data', 'pagination'])
+            ->assertJsonStructure(['activeCount', 'archivedCount', 'depositPercentage', 'data', 'pagination'])
             ->assertJsonPath('data.0.id', $booking->id)->assertJsonPath('pagination.total', 1)
             ->assertJsonPath('pagination.per_page', 15)->assertJsonMissingPath('data.0.visit_notes')
-            ->assertDontSee('private contact instructions');
+            ->assertJsonMissingPath('html')->assertJsonPath('statuses.0', 'pending')
+            ->assertJsonPath('data.0', [
+                'id' => $booking->id,
+                'service_name' => $booking->service_name,
+                'customer_name' => $booking->customer->first_name.' '.$booking->customer->last_name,
+                'technician_name' => $booking->vendorService->vendor->first_name.' '.$booking->vendorService->vendor->last_name,
+                'booking_date' => '2026-12-07',
+                'start_time' => substr($booking->start_time, 0, 5),
+                'end_time' => substr($booking->end_time, 0, 5),
+                'original_price' => $booking->fresh()->original_price,
+                'status' => $booking->status,
+            ])->assertDontSee('private contact instructions');
 
         $this->getJson(route('api.admin.bookings.show', $booking))->assertOk()->assertJsonPath('data.id', $booking->id);
         $this->getJson(route('api.admin.bookings.index', ['status' => 'invalid', 'from' => '2026-12-08', 'to' => '2026-12-07']))
             ->assertUnprocessable()->assertJsonValidationErrors(['status', 'to']);
-        $this->deleteJson(route('api.admin.bookings.destroy', $booking))->assertOk()->assertJsonPath('location', route('admin.bookings.index'));
+        $this->deleteJson(route('api.admin.bookings.destroy', $booking))->assertOk()->assertJsonStructure(['message']);
         $this->assertSoftDeleted($booking);
     }
 
@@ -117,16 +183,19 @@ class AdminBookingListTest extends TestCase
         $admin = User::factory()->create(['role' => 'admin', 'password' => $password]);
         $booking = $this->booking(['deposit_amount' => '10.05']);
 
-        $this->post(route('login'), ['email' => strtoupper($admin->email), 'password' => $password, 'remember' => '1'])
-            ->assertRedirect(route('admin.dashboard'));
+        $this->postJson(route('login'), ['email' => strtoupper($admin->email), 'password' => $password, 'remember' => '1'])
+            ->assertOk();
         $this->assertAuthenticatedAs($admin);
-        $this->post(route('admin.booking-settings.deposit'), ['deposit_percentage' => 35])->assertRedirect(route('admin.bookings.index'));
+        $this->putJson(route('api.admin.booking-settings.deposit'), ['deposit_percentage' => 35])->assertOk();
         $this->putJson(route('api.admin.booking-settings.deposit'), ['deposit_percentage' => 101])->assertUnprocessable();
         $this->assertDatabaseHas('booking_settings', ['id' => 1, 'deposit_percentage' => 35]);
         $this->putJson(route('api.admin.booking-settings.deposit'), ['deposit_percentage' => 40])->assertOk();
         $this->assertDatabaseHas('booking_settings', ['id' => 1, 'deposit_percentage' => 40]);
+        $this->getJson(route('api.admin.bookings.index'))->assertOk()->assertJsonPath('depositPercentage', 40);
+        $this->getJson(route('api.admin.bookings.index', ['archived' => 1]))->assertOk()
+            ->assertJsonPath('depositPercentage', null);
         $this->assertDatabaseHas('bookings', ['id' => $booking->id, 'deposit_amount' => '10.05']);
-        $this->post(route('logout'))->assertRedirect(route('home'));
+        $this->postJson(route('logout'))->assertOk();
         $this->assertGuest('web');
     }
 

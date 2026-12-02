@@ -1,8 +1,6 @@
 # FixMate
 
-FixMate is a Laravel 12 home maintenance booking application with Arabic and English Blade screens.
-
-The replacement is in development. [Feature parity](docs/feature-parity.md) lists the original workflows and their verification status.
+FixMate is a home maintenance booking application with a Laravel 12 backend and an admin workspace built with React and JavaScript.
 
 ## Local setup
 
@@ -14,13 +12,21 @@ The replacement is in development. [Feature parity](docs/feature-parity.md) list
 
 Install PHP dependencies with `composer install`. The setup scripts leave database migration explicit so the connection can be checked before any schema writes.
 
+## Open the React app
+
+Run Laravel from `backend` with `php artisan serve --host=127.0.0.1 --port=8000`. From `frontend`, install dependencies with `npm install` and run `npm run dev -- --host 127.0.0.1 --port 5173 --strictPort`. Open `http://127.0.0.1:5173`.
+
+An active administrator lands at `/admin/dashboard` in React. The sidebar opens the dashboard, bookings, users, technician applications, categories, services, service requests, payments, wallet, cancellations, refunds, reviews, and messages. The admin endpoints return JSON for data and serve protected images and attachments through the authenticated API. The Laravel addresses `/admin/dashboard` and `/AdminDashboard` redirect to the React dashboard.
+
+For a different frontend origin, update `FRONTEND_URL` and include its host and port in `SANCTUM_STATEFUL_DOMAINS` alongside the Laravel host and port. Set `VITE_BACKEND_URL` in the frontend environment if Laravel uses a different URL. Use the same host name for both local servers so the browser can share cookies across the two ports.
+
 ## Open the admin dashboard
 
-If the development database has no administrator, create one with `php artisan fixmate:make-admin admin.seed@servicehub.example`. The command prompts for a password. Start the app with `php artisan serve --host=127.0.0.1`, then sign in at `/admin/dashboard` on the address printed by Artisan. The dashboard uses `fixmat2_dev`. The sidebar links to all 13 Admin pages.
+If the development database has no administrator, run `php artisan fixmate:make-admin admin.seed@servicehub.example` from `backend`. The command prompts for a password. Start both servers and sign in on the React address. The dashboard uses `fixmat2_dev`.
 
 ## Seed the Admin walkthrough
 
-From the FixMat2 project directory, run:
+From `backend`, run the walkthrough seeder.
 
 ```powershell
 php artisan db:seed --class=AdminWalkthroughSeeder --no-interaction

@@ -15,41 +15,43 @@ class AdminCategoryManagementTest extends TestCase
 {
     use DatabaseTransactions;
 
-    public function test_list_preserves_search_count_and_pagination_contract(): void
+    public function test_list_preserves_search_counts_and_pagination(): void
     {
-        $first = $this->category('سباكة');
-        $this->category('كهرباء');
-        $this->category('قسم مؤرشف', true);
+        $first = $this->category('Fixture plumbing');
+        $this->category('Fixture electrical');
+        $this->category('Archived plumbing', true);
         foreach ([[false, true], [false, false], [true, true]] as [$deleted, $active]) {
             DB::table('services')->insert(['category_id' => $first->id, 'name' => 'Fixture service', 'description' => 'Fixture',
                 'image' => 'fixture.jpg', 'approval_status' => 'approved', 'is_deleted' => $deleted, 'is_active' => $active]);
         }
+
         $this->actingAs(User::factory()->create(['role' => 'admin'])->refresh(), 'web');
-        $this->get(route('admin.categories'))->assertOk()->assertSee('سباكة')->assertSee('كهرباء')->assertDontSee('قسم مؤرشف');
-        $list = $this->getJson(route('api.admin.categories.index', ['q' => 'سباك']))->assertOk()
-            ->assertJsonPath('total', 1)->assertJsonPath('per_page', 10)->assertJsonPath('data.0.services_count', 1)
-            ->assertJsonMissingPath('data.0.active_name')->assertJsonStructure(['html', 'links', 'current_page', 'last_page']);
-        $this->assertStringNotContainsString('<!doctype', $list->json('html'));
+        $this->getJson(route('api.admin.categories.index', ['q' => 'plumbing']))->assertOk()
+            ->assertJsonPath('pagination.total', 1)->assertJsonPath('pagination.per_page', 10)
+            ->assertJsonPath('total_categories', 2)->assertJsonPath('data.0.id', $first->id)
+            ->assertJsonPath('data.0.services_count', 1)->assertJsonMissingPath('data.0.active_name')
+            ->assertJsonMissingPath('html');
     }
 
-    public function test_web_writes_and_replaces_image_and_api_archives_without_removing_services(): void
+    public function test_api_uploads_replaces_and_archives_without_removing_services(): void
     {
         config(['cloudinary.image_driver' => 'local']);
         Storage::fake('public');
         $this->actingAs(User::factory()->create(['role' => 'admin'])->refresh(), 'web');
-        $this->get(route('admin.categories.create'))->assertOk()->assertSee('multipart/form-data', false);
-        $this->post(route('admin.categories.store'), ['name' => 'تكييف', 'description' => 'صيانة', 'image' => $this->image()])
-            ->assertRedirect(route('admin.categories'))->assertSessionHas('success');
-        $category = Category::where('name', 'تكييف')->sole();
+        $this->post(route('api.admin.categories.store'), [
+            'name' => 'Plumbing', 'description' => 'Fixture', 'image' => $this->image(),
+        ], ['Accept' => 'application/json'])->assertCreated();
+
+        $category = Category::where('name', 'Plumbing')->sole();
         $previous = $category->image;
         Storage::disk('public')->assertExists($previous);
         $this->get(route('category.image.show', $category))->assertOk()->assertHeader('Content-Type', 'image/png');
-        $this->get(route('admin.categories.edit', $category))->assertOk()->assertSee('تكييف');
 
-        $this->put(route('admin.categories.update', $category), ['name' => 'تكييف وتبريد', 'description' => 'وصف جديد', 'image' => $this->image()])
-            ->assertRedirect(route('admin.categories'));
+        $update = route('api.admin.categories.update', $category);
+        $this->post($update, [
+            '_method' => 'PUT', 'name' => 'Plumbing updated', 'description' => 'Updated fixture', 'image' => $this->image(),
+        ], ['Accept' => 'application/json'])->assertOk()->assertJsonPath('data.name', 'Plumbing updated');
         $category->refresh();
-        $this->assertSame('تكييف وتبريد', $category->name);
         Storage::disk('public')->assertExists($category->image);
         Storage::disk('public')->assertMissing($previous);
 
@@ -58,7 +60,7 @@ class AdminCategoryManagementTest extends TestCase
         $this->assertTrue($category->refresh()->is_deleted);
         $this->assertDatabaseHas('services', ['id' => $service, 'category_id' => $category->id]);
         Storage::disk('public')->assertExists($category->image);
-        $this->get(route('admin.categories.edit', $category))->assertNotFound();
+        $this->putJson($update)->assertNotFound();
         $this->get(route('category.image.show', $category))->assertNotFound();
         $this->post(route('api.admin.categories.store'), ['name' => $category->name, 'description' => 'Reuse', 'image' => $this->image()], ['Accept' => 'application/json'])
             ->assertCreated()->assertJsonPath('data.name', $category->name);
@@ -66,22 +68,22 @@ class AdminCategoryManagementTest extends TestCase
 
     public function test_active_name_constraint_and_upload_validation(): void
     {
-        $this->category('نجارة');
+        $this->category('Plumbing');
         $this->actingAs(User::factory()->create(['role' => 'admin'])->refresh(), 'web');
-        $this->post(route('admin.categories.store'), ['name' => 'نجارة', 'description' => '', 'image' => UploadedFile::fake()->create('invalid.pdf', 100, 'application/pdf')])
-            ->assertSessionHasErrors(['name', 'description', 'image']);
+        $this->post(route('api.admin.categories.store'), [
+            'name' => 'Plumbing', 'description' => '', 'image' => UploadedFile::fake()->create('invalid.pdf', 100, 'application/pdf'),
+        ], ['Accept' => 'application/json'])->assertUnprocessable()->assertJsonValidationErrors(['name', 'description', 'image']);
         $this->expectException(UniqueConstraintViolationException::class);
-        $this->category('نجارة');
+        $this->category('Plumbing');
     }
 
     public function test_non_admins_cannot_change_categories(): void
     {
         $category = $this->category('Protected category');
-        $this->get(route('admin.categories'))->assertRedirect(route('login'));
         $this->getJson(route('api.admin.categories.index'))->assertUnauthorized();
         $this->actingAs(User::factory()->create()->refresh(), 'web');
-        $this->get(route('admin.categories'))->assertForbidden();
-        $this->post(route('admin.categories.store'))->assertForbidden();
+        $this->getJson(route('api.admin.categories.index'))->assertForbidden();
+        $this->postJson(route('api.admin.categories.store'))->assertForbidden();
         $this->deleteJson(route('api.admin.categories.destroy', $category))->assertForbidden();
         $this->assertFalse($category->refresh()->is_deleted);
     }

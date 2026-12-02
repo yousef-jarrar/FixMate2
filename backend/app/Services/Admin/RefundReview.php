@@ -11,6 +11,12 @@ use Illuminate\Support\Facades\DB;
 
 class RefundReview
 {
+    private const CUSTOMER_REFUND_SHARE = 0.70;
+
+    private const TECHNICIAN_REFUND_SHARE = 0.15;
+
+    private const TECHNICIAN_PAYOUT_SHARE = 0.85;
+
     public function __construct(private PrivateDocuments $documents) {}
 
     public function pageData(array $data): array
@@ -80,6 +86,19 @@ class RefundReview
         return compact('refunds', 'stats') + ['availableEvidence' => $refunds->getCollection()->mapWithKeys(fn (RefundRequest $refund) => [$refund->id => $this->documents->exists($refund->evidence_path, 'booking-evidence')])];
     }
 
+    public function settlementPreview(RefundRequest $refund): array
+    {
+        $amount = (float) ($refund->booking?->payment?->amount ?? $refund->booking?->original_price ?? 0);
+
+        return [
+            'base' => $amount,
+            'customer' => $refund->is_no_show ? $amount : round($amount * self::CUSTOMER_REFUND_SHARE, 2),
+            'technician_on_approval' => $refund->is_no_show ? null : round($amount * self::TECHNICIAN_REFUND_SHARE, 2),
+            'technician_on_rejection' => $refund->is_no_show ? null : round($amount * self::TECHNICIAN_PAYOUT_SHARE, 2),
+            'platform' => $refund->is_no_show ? null : round($amount * (1 - self::TECHNICIAN_PAYOUT_SHARE), 2),
+        ];
+    }
+
     public function decide(RefundRequest $refund, array $data): string
     {
         DB::transaction(function () use ($refund, $data) {
@@ -146,7 +165,7 @@ class RefundReview
             $current->update([
                 'status' => $data['decision'],
                 'reviewed_at' => now(),
-                'refund_amount' => $accepted ? round($amount * 0.70, 2) : null,
+                'refund_amount' => $accepted ? round($amount * self::CUSTOMER_REFUND_SHARE, 2) : null,
             ]);
 
             if ($accepted) {
@@ -156,7 +175,7 @@ class RefundReview
                     'vendor_id' => $vendorId,
                     'booking_id' => $booking->id,
                     'transaction_type' => 'refund_share',
-                    'amount' => round($amount * 0.15, 2),
+                    'amount' => round($amount * self::TECHNICIAN_REFUND_SHARE, 2),
                     'description' => 'حصة مقدم الخدمة بعد قبول الاعتراض',
                 ]);
 
@@ -169,7 +188,7 @@ class RefundReview
                     'vendor_id' => $vendorId,
                     'booking_id' => $booking->id,
                     'transaction_type' => 'payout',
-                    'amount' => round($amount * 0.85, 2),
+                    'amount' => round($amount * self::TECHNICIAN_PAYOUT_SHARE, 2),
                     'description' => 'تحرير مستحقات مقدم الخدمة بعد رفض الاعتراض',
                 ]);
 

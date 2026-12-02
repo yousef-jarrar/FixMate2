@@ -25,8 +25,7 @@ class UserDirectory
         }
 
         return [
-            'users' => $query->latest('id')->paginate(5)->withPath(route('admin.admin.Users'))->appends($filters),
-            'filters' => $filters,
+            'users' => $query->latest('id')->paginate(5)->appends($filters),
         ];
     }
 }

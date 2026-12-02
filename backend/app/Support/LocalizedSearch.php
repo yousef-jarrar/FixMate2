@@ -11,7 +11,7 @@ final class LocalizedSearch
 
     public function __construct(private string $term)
     {
-        if ($term === '' || ! app()->isLocale('en')) {
+        if ($term === '') {
             return;
         }
 

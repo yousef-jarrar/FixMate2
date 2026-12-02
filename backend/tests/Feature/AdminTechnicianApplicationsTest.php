@@ -23,9 +23,10 @@ class AdminTechnicianApplicationsTest extends TestCase
         }
 
         $this->actingAs(User::factory()->create(['role' => 'admin'])->refresh());
-        $this->get(route('admin.admin-applications'))->assertOk()->assertHeader('Cache-Control', 'no-store, private')
-            ->assertViewHas('applications', fn ($items) => $items->total() === 6 && $items->perPage() === 5 && $items->first()->is($pending));
-        $this->get(route('admin.admin-applications', ['status' => 'reviewed']))->assertOk()->assertSee('Sami Haddad')->assertDontSee('Nora Saleh');
+        $this->getJson(route('api.admin.applications.index'))->assertOk()->assertHeader('Cache-Control', 'no-store, private')
+            ->assertJsonPath('pagination.total', 6)->assertJsonPath('pagination.per_page', 5)->assertJsonPath('data.0.id', $pending->id);
+        $this->getJson(route('api.admin.applications.index', ['status' => 'reviewed']))->assertOk()
+            ->assertJsonFragment(['name' => 'Sami Haddad'])->assertJsonMissing(['name' => 'Nora Saleh']);
         $filters = ['search' => 'Nora Saleh', 'status' => 'pending', 'work_type' => 'Plumbing', 'experience_from' => 5, 'experience_to' => 8,
             'applied_from' => '2026-11-01', 'applied_to' => '2026-11-10', 'permit_from' => '2027-03-01', 'permit_to' => '2027-03-31'];
         $this->getJson(route('api.admin.applications.index', $filters))->assertOk()
@@ -40,12 +41,16 @@ class AdminTechnicianApplicationsTest extends TestCase
         $application = $this->application(['nationality' => 'jordanian', 'national_number' => '0012345678']);
         $this->assertNotSame('0012345678', $application->getRawOriginal('national_number'));
         $admin = User::factory()->create(['role' => 'admin'])->refresh();
-        $this->actingAs($admin)->from(route('admin.admin-applications'));
-        $this->get(route('admin.admin-applications'))->assertOk()->assertSee('0012345678');
-        $this->put(route('admin.admin-applications.approved', $application))->assertSessionHasErrors('permit_reviewed');
+        $this->actingAs($admin);
+        $this->getJson(route('api.admin.applications.index'))->assertOk()
+            ->assertJsonMissingPath('html')->assertJsonMissingPath('data.0.national_number');
+        $this->getJson(route('api.admin.applications.show', $application))->assertOk()
+            ->assertJsonPath('data.national_number', '0012345678')->assertJsonMissingPath('data.work_permit_path');
+        $approval = route('api.admin.applications.approved', $application);
+        $this->putJson($approval)->assertUnprocessable()->assertJsonValidationErrors('permit_reviewed');
         $this->assertDatabaseHas('vendor_profiles', ['id' => $application->id, 'application_status' => 'pending']);
-        $this->put(route('admin.admin-applications.approved', $application), ['permit_reviewed' => '1'])->assertRedirect(route('admin.admin-applications'));
-        $this->put(route('admin.admin-applications.approved', $application))->assertNotFound();
+        $this->putJson($approval, ['permit_reviewed' => '1'])->assertOk();
+        $this->putJson($approval)->assertNotFound();
         $this->assertDatabaseHas('users', ['id' => $application->user_id, 'role' => 'vendor']);
         $this->assertDatabaseHas('vendor_profiles', ['id' => $application->id, 'application_status' => 'approved']);
         $this->assertDatabaseCount('notifications', 1);
@@ -64,18 +69,17 @@ class AdminTechnicianApplicationsTest extends TestCase
         Storage::disk('local')->put('private/test.pdf', 'Unrelated file');
 
         $this->actingAs(User::factory()->create(['role' => 'admin'])->refresh());
-        $this->get(route('admin.admin-applications'))->assertOk()->assertSee(route('admin.applications.permit', $valid))
-            ->assertDontSee(route('admin.applications.permit', $missing));
-        $this->get(route('admin.applications.permit', $valid))->assertDownload('test.pdf')->assertHeader('Cache-Control', 'no-store, private');
-        $this->get(route('api.admin.applications.permit', $valid))->assertDownload('test.pdf');
-        $this->get(route('admin.applications.permit', $missing))->assertNotFound();
-        $this->get(route('admin.applications.permit', $outside))->assertNotFound();
+        $this->getJson(route('api.admin.applications.permit', $valid))->assertDownload('test.pdf')->assertHeader('Cache-Control', 'no-store, private');
+        $this->getJson(route('api.admin.applications.show', $valid))->assertOk()
+            ->assertJsonPath('data.permit_url', route('api.admin.applications.permit', $valid, absolute: false));
+        $this->getJson(route('api.admin.applications.show', $missing))->assertOk()->assertJsonPath('data.permit_url', null);
+        $this->getJson(route('api.admin.applications.permit', $missing))->assertNotFound();
+        $this->getJson(route('api.admin.applications.permit', $outside))->assertNotFound();
         foreach ([$expired, $missing, $outside, $noNumber] as $invalid) {
             $this->putJson(route('api.admin.applications.approved', $invalid), ['permit_reviewed' => '1'])->assertUnprocessable()->assertJsonValidationErrors('permit_reviewed');
             $this->assertSame('pending', $invalid->refresh()->application_status);
         }
-        $this->putJson(route('api.admin.applications.approved', $valid), ['permit_reviewed' => '1'])->assertOk()
-            ->assertJsonPath('location', route('admin.admin-applications'));
+        $this->putJson(route('api.admin.applications.approved', $valid), ['permit_reviewed' => '1'])->assertOk();
         $this->assertSame('vendor', $valid->user->role);
         $this->assertDatabaseCount('notifications', 1);
     }
@@ -85,7 +89,7 @@ class AdminTechnicianApplicationsTest extends TestCase
         $application = $this->application();
         $this->actingAs(User::factory()->create(['role' => 'admin'])->refresh());
         $this->putJson(route('api.admin.applications.rejected', $application))->assertOk();
-        $this->put(route('admin.admin-applications.rejected', $application))->assertNotFound();
+        $this->putJson(route('api.admin.applications.rejected', $application))->assertNotFound();
         $this->assertSame('rejected', $application->refresh()->application_status);
         $this->assertSame('customer', $application->user->role);
         $this->assertDatabaseCount('notifications', 1);
@@ -94,17 +98,16 @@ class AdminTechnicianApplicationsTest extends TestCase
     public function test_only_active_admins_can_list_decide_or_download(): void
     {
         $application = $this->application();
-        $this->get(route('admin.admin-applications'))->assertRedirect(route('login'));
         $this->getJson(route('api.admin.applications.index'))->assertUnauthorized();
         $this->getJson(route('api.admin.applications.permit', $application))->assertUnauthorized();
+        $this->getJson(route('api.admin.applications.show', $application))->assertUnauthorized();
 
         foreach ([['role' => 'customer'], ['role' => 'vendor'], ['role' => 'admin', 'status' => 'suspended']] as $attributes) {
             Auth::forgetGuards();
             $this->actingAs(User::factory()->create($attributes)->refresh(), 'web');
-            $this->get(route('admin.admin-applications'))->assertForbidden();
-            $this->get(route('admin.applications.permit', $application))->assertForbidden();
             $this->getJson(route('api.admin.applications.permit', $application))->assertForbidden();
-            $this->put(route('admin.admin-applications.rejected', $application))->assertForbidden();
+            $this->getJson(route('api.admin.applications.show', $application))->assertForbidden();
+            $this->putJson(route('api.admin.applications.rejected', $application))->assertForbidden();
             $this->putJson(route('api.admin.applications.approved', $application), ['permit_reviewed' => '1'])->assertForbidden();
         }
         $this->assertSame('pending', $application->refresh()->application_status);

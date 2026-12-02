@@ -44,15 +44,16 @@ class TechnicianApplicationList
 
         $applications = $query->orderByRaw("CASE WHEN application_status = 'pending' THEN 0 ELSE 1 END")
             ->orderByRaw("CASE WHEN application_status = 'pending' THEN COALESCE(applied_at, created_at) ELSE updated_at END DESC")
-            ->latest('id')->paginate(5)->withPath(route('admin.admin-applications'))->appends($filters);
+            ->latest('id')->paginate(5)->appends($filters);
 
         return [
             'applications' => $applications,
-            'filters' => $filters,
             'workTypes' => VendorProfile::where('work_type', '!=', '')->distinct()->orderBy('work_type')->pluck('work_type'),
-            'availablePermits' => $applications->getCollection()->mapWithKeys(fn (VendorProfile $application) => [
-                $application->id => $application->nationality !== 'jordanian' && $this->permits->exists($application->work_permit_path, 'vendor-permits'),
-            ]),
         ];
+    }
+
+    public function permitAvailable(VendorProfile $application): bool
+    {
+        return $application->nationality !== 'jordanian' && $this->permits->exists($application->work_permit_path, 'vendor-permits');
     }
 }

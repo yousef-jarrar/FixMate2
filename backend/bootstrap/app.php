@@ -6,6 +6,7 @@ use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -18,10 +19,12 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
         $middleware->web(append: [SetLocale::class]);
-        $middleware->redirectUsersTo(fn ($request) => route($request->user()->role === 'admin' ? 'admin.dashboard' : 'home'));
+        $middleware->redirectUsersTo(fn ($request) => $request->user()->role === 'admin'
+            ? config('app.frontend_url').'/admin/dashboard'
+            : route('home'));
         $middleware->prependToPriorityList(SubstituteBindings::class, ActiveAdmin::class);
         $middleware->prependToPriorityList(AuthenticatesRequests::class, SetLocale::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        $exceptions->shouldRenderJsonWhen(fn (Request $request) => $request->is('api/*') || $request->expectsJson());
     })->create();

@@ -21,33 +21,24 @@ class AdminRemainingWorkflowsTest extends TestCase
 {
     use CreatesBookings, DatabaseTransactions;
 
-    public function test_remaining_pages_share_admin_access_and_render_web_and_api(): void
+    public function test_admin_lists_share_access_rules_and_return_json(): void
     {
-        $pages = [
-            'admin-services' => 'services.index',
-            'service-requests.index' => 'service-requests.index',
-            'cancellations.index' => 'cancellations.index',
-            'refunds.index' => 'refunds.index',
-            'payments.index' => 'payments.index',
-            'wallet.index' => 'wallet.index',
-            'reviews.index' => 'reviews.index',
-            'messages.index' => 'messages.index',
-        ];
-        foreach ($pages as $web => $api) {
-            $this->get(route('admin.'.$web))->assertRedirect(route('login'));
+        $pages = ['services.index', 'service-requests.index', 'cancellations.index', 'refunds.index',
+            'payments.index', 'wallet.index', 'reviews.index', 'messages.index'];
+        foreach ($pages as $api) {
             $this->getJson(route('api.admin.'.$api))->assertUnauthorized();
         }
         $this->signIn(User::factory()->create());
-        foreach ($pages as $web => $api) {
-            $this->get(route('admin.'.$web))->assertForbidden();
+        foreach ($pages as $api) {
             $this->getJson(route('api.admin.'.$api))->assertForbidden();
         }
         $this->signIn(User::factory()->create(['role' => 'admin', 'status' => 'suspended']));
         $this->getJson(route('api.admin.wallet.index'))->assertForbidden();
         $this->signIn();
-        foreach ($pages as $web => $api) {
-            $this->get(route('admin.'.$web))->assertOk()->assertSee('aria-current="page"', false);
-            $this->getJson(route('api.admin.'.$api))->assertOk()->assertHeader('Cache-Control', 'no-store, private')->assertJsonStructure(['html', 'data']);
+        foreach ($pages as $api) {
+            $this->getJson(route('api.admin.'.$api))->assertOk()
+                ->assertHeader('Cache-Control', 'no-store, private')->assertJsonMissingPath('html')
+                ->assertJsonStructure(['data', 'pagination']);
         }
     }
 
@@ -63,11 +54,15 @@ class AdminRemainingWorkflowsTest extends TestCase
         $created = $this->post($url, $fields + ['image' => $image], ['Accept' => 'application/json'])
             ->assertCreated()->json('data');
         Storage::disk('public')->assertExists($created['image']);
-        $this->get(route('admin.services.image', $created['id']))->assertOk()->assertHeader('Content-Type', 'image/png');
+        $this->get(route('api.admin.services.image', $created['id']))->assertOk()->assertHeader('Content-Type', 'image/png');
         $this->getJson(route('api.admin.services.index', ['search' => $category->name, 'status' => 'active']))
             ->assertOk()->assertJsonPath('data.0.id', $created['id']);
         $this->getJson(route('api.admin.services.index', ['search' => 'damaged fixture']))
             ->assertOk()->assertJsonPath('data.0.id', $created['id']);
+        $this->getJson(route('api.admin.services.index', ['search' => 'damaged fixture']))
+            ->assertOk()->assertJsonPath('data.0.name', 'Kitchen repair')
+            ->assertJsonPath('data.0.category_name', $category->name)
+            ->assertJsonMissingPath('data.0.image')->assertJsonMissingPath('html');
         $archived = $this->category();
         $archived->forceFill(['is_deleted' => true])->save();
         $this->putJson(route('api.admin.services.update', $created['id']), array_replace($fields, ['category_id' => $archived->id]))
@@ -83,10 +78,10 @@ class AdminRemainingWorkflowsTest extends TestCase
             'vendor_id' => $vendor->id, 'service_id' => $created['id'], 'price' => 12, 'image' => 'demo.jpg', 'status' => 'active',
         ]);
         $this->deleteJson(route('api.admin.services.destroy', $created['id']))->assertNoContent();
-        $this->getJson(route('api.admin.services.index', ['search' => 'Kitchen installation']))->assertJsonPath('total', 0);
+        $this->getJson(route('api.admin.services.index', ['search' => 'Kitchen installation']))->assertJsonPath('pagination.total', 0);
         $this->assertDatabaseHas('vendor_services', ['id' => $offer, 'service_id' => $created['id']]);
         $this->assertDatabaseHas('services', ['id' => $created['id'], 'is_deleted' => true]);
-        $this->get(route('admin.services.image', $created['id']))->assertNotFound();
+        $this->get(route('api.admin.services.image', $created['id']))->assertNotFound();
     }
 
     public function test_suggestion_approval_and_rejection_validate_linked_records_and_notify_once(): void
@@ -102,6 +97,8 @@ class AdminRemainingWorkflowsTest extends TestCase
         $offer->forceFill(['status' => 'pending'])->save();
         $filter = route('api.admin.service-requests.index', ['search' => 'Panel', 'status' => 'pending']);
         $this->getJson($filter)->assertOk()->assertJsonPath('data.0.id', $offer->id);
+        $this->getJson(route('api.admin.service-requests.index', ['search' => 'Panel']))
+            ->assertOk()->assertJsonPath('data.0.name', 'Panel')->assertJsonPath('data.0.status', 'pending');
         $service->category->forceFill(['is_deleted' => true])->save();
         $url = route('api.admin.service-requests.decide', $offer);
         $this->patchJson($url, ['decision' => 'active'])->assertConflict();
@@ -129,13 +126,14 @@ class AdminRemainingWorkflowsTest extends TestCase
         $cancelled = $this->booking(['status' => 'cancelled', 'cancelled_at' => now(), 'cancellation_penalty' => '6.50']);
         $payment = $this->payment($cancelled);
         $this->signIn();
-        $this->get(route('admin.cancellations.index'))->assertOk()->assertSee('Fixture booking')->assertSee('6.50')->assertDontSee('Cancellation test active');
+        $this->getJson(route('api.admin.cancellations.index'))->assertOk()->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $cancelled->id)->assertJsonPath('data.0.cancellation_penalty', '6.50');
         $this->deleteJson(route('api.admin.cancellations.destroy', $active))->assertNotFound();
         $this->deleteJson(route('api.admin.cancellations.destroy', $cancelled))->assertOk();
         $this->deleteJson(route('api.admin.cancellations.destroy', $cancelled))->assertNotFound();
         $this->assertSoftDeleted($cancelled);
         $this->assertDatabaseHas('payments', ['id' => $payment->id, 'booking_id' => $cancelled->id]);
-        $this->get(route('admin.bookings.show', $cancelled))->assertOk();
+        $this->getJson(route('api.admin.bookings.show', $cancelled))->assertOk();
     }
 
     public static function refundDecisions(): array
@@ -156,8 +154,8 @@ class AdminRemainingWorkflowsTest extends TestCase
         $booking = $this->booking(['status' => 'objection_pending', 'service_name' => 'Refund window fixture']);
         $payment = $this->payment($booking);
         $refund = $this->refund($booking, ['is_no_show' => $noShow]);
-        $this->get(route('admin.refunds.index', ['search' => 'Refund window fixture', 'status' => 'pending']))
-            ->assertOk()->assertSee(route('admin.refunds.decide', $refund), false);
+        $this->getJson(route('api.admin.refunds.index', ['search' => 'Refund window fixture', 'status' => 'pending']))
+            ->assertOk()->assertJsonPath('data.0.id', $refund->id)->assertJsonPath('data.0.settlement.base', 25);
         $url = route('api.admin.refunds.decide', $refund);
         $this->patchJson($url, ['decision' => 'invalid'])->assertUnprocessable();
         $this->patchJson($url, ['decision' => $decision])->assertOk();
@@ -184,11 +182,11 @@ class AdminRemainingWorkflowsTest extends TestCase
         $this->getJson(route('api.admin.refunds.evidence', $refund))->assertForbidden();
         $this->patchJson(route('api.admin.refunds.decide', $refund), ['decision' => 'accepted'])->assertForbidden();
         $this->signIn();
-        $this->get(route('admin.refunds.evidence', $refund))->assertDownload('photo.txt');
+        $this->getJson(route('api.admin.refunds.evidence', $refund))->assertDownload('photo.txt');
         $refund->update(['evidence_path' => 'vendor-permits/permit.txt']);
-        $this->get(route('admin.refunds.evidence', $refund))->assertNotFound();
+        $this->getJson(route('api.admin.refunds.evidence', $refund))->assertNotFound();
         $refund->update(['evidence_path' => 'booking-evidence/missing.txt']);
-        $this->get(route('admin.refunds.evidence', $refund))->assertNotFound();
+        $this->getJson(route('api.admin.refunds.evidence', $refund))->assertNotFound();
         $this->walletEntry($booking);
         $this->patchJson(route('api.admin.refunds.decide', $refund), ['decision' => 'accepted'])->assertConflict();
         $this->assertSame('pending', $refund->fresh()->status);
@@ -207,9 +205,11 @@ class AdminRemainingWorkflowsTest extends TestCase
         ]))->assertOk()->assertJsonPath('data.0.id', $payment->id);
         $this->getJson(route('api.admin.payments.index', ['q' => $booking->id, 'from' => '2026-12-01']))
             ->assertOk()->assertJsonPath('pagination.total', 0);
-        $this->get(route('admin.payments.show', $payment))->assertOk()->assertSee('Archived payment fixture')
-            ->assertSee(route('admin.bookings.show', $booking), false)->assertSee('25.00')->assertSee('21.25');
-        $this->getJson(route('api.admin.payments.show', $payment))->assertOk()->assertJsonPath('data.id', $payment->id);
+        $this->getJson(route('api.admin.payments.show', $payment))->assertOk()->assertJsonPath('data.id', $payment->id)
+            ->assertJsonPath('data.booking_id', $booking->id)->assertJsonPath('data.amount', '25.00')
+            ->assertJsonPath('data.service_name', 'Archived payment fixture')
+            ->assertJsonMissingPath('html')->assertJsonPath('data.booking_archived', true)
+            ->assertJsonPath('data.transactions.0.amount', '21.25');
     }
 
     public function test_wallet_lists_newest_movements_and_links_archived_bookings(): void
@@ -224,8 +224,8 @@ class AdminRemainingWorkflowsTest extends TestCase
         $this->getJson(route('api.admin.wallet.index'))->assertOk()
             ->assertJsonPath('pagination.per_page', 15)->assertJsonPath('data.0.booking_id', $booking->id);
         $this->getJson(route('api.admin.wallet.index', ['page' => 2]))->assertOk()->assertJsonPath('pagination.current_page', 2);
-        $this->get(route('admin.wallet.index'))->assertOk()->assertSee('Wallet fixture 15')->assertDontSee('Wallet fixture 0')
-            ->assertSee(route('admin.bookings.show', $booking), false);
+        $this->getJson(route('api.admin.wallet.index'))->assertOk()
+            ->assertJsonPath('data.0.description', 'Wallet fixture 15')->assertJsonPath('data.0.booking_id', $booking->id);
     }
 
     public function test_review_modification_and_confirmed_deletion_are_admin_only(): void
@@ -239,11 +239,12 @@ class AdminRemainingWorkflowsTest extends TestCase
         $this->putJson(route('api.admin.reviews.update', $review), ['is_active' => false])->assertForbidden();
         $this->deleteJson(route('api.admin.reviews.destroy', $review))->assertForbidden();
         $this->signIn();
-        $this->get(route('admin.reviews.index'))->assertOk()->assertSee('Review fixture')->assertSee('data-archive-action', false);
         for ($attempt = 0; $attempt < 2; $attempt++) {
             $this->putJson(route('api.admin.reviews.update', $review), ['is_active' => false])->assertOk();
         }
         $this->assertDatabaseHas('reviews', ['id' => $review, 'is_active' => false]);
+        $this->getJson(route('api.admin.reviews.index'))->assertOk()
+            ->assertJsonPath('data.0.is_active', false)->assertJsonPath('data.0.comment', 'Review fixture');
         $this->putJson(route('api.admin.reviews.update', $review), ['is_active' => true])->assertOk();
         $this->assertDatabaseHas('reviews', ['id' => $review, 'is_active' => true]);
         $this->deleteJson(route('api.admin.reviews.destroy', $review))->assertOk();
@@ -263,8 +264,10 @@ class AdminRemainingWorkflowsTest extends TestCase
         $this->signIn();
         $this->getJson(route('api.admin.messages.index', ['q' => $sender->email, 'status' => 'pending']))
             ->assertOk()->assertJsonPath('data.0.id', $message);
-        $this->get(route('admin.messages.show', $message))->assertOk()->assertSee('Private message fixture');
         $this->getJson(route('api.admin.messages.show', $message))->assertOk()->assertJsonPath('data.id', $message);
+        $this->getJson(route('api.admin.messages.show', ['message' => $message]))->assertOk()
+            ->assertJsonMissingPath('html')->assertJsonPath('data.message', 'Private message fixture')
+            ->assertJsonPath('data.sender_email', $sender->email);
         $this->patchJson(route('api.admin.messages.update', $message))->assertOk();
         $reviewedAt = DB::table('contact_messages')->where('id', $message)->value('reviewed_at');
         $this->assertNotNull($reviewedAt);

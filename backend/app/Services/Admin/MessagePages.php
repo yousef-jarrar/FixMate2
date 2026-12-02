@@ -6,17 +6,6 @@ use App\Models\ContactMessage;
 
 class MessagePages
 {
-    private const STATUSES = [
-        'pending' => 'بانتظار المراجعة',
-        'reviewed' => 'تمت المراجعة',
-    ];
-
-    private const ROLES = [
-        'customer' => 'عميل',
-        'vendor' => 'مزوّد',
-        'admin' => 'أدمن',
-    ];
-
     public function pageData(array $filters): array
     {
         $search = trim($filters['q'] ?? '');
@@ -42,23 +31,9 @@ class MessagePages
 
         return [
             'messages' => $messages,
-            'filters' => $filters,
-            'statuses' => self::STATUSES,
-            'roles' => self::ROLES,
             'totalCount' => ContactMessage::count(),
             'pendingCount' => ContactMessage::where('status', 'pending')->count(),
             'reviewedCount' => ContactMessage::where('status', 'reviewed')->count(),
-        ];
-    }
-
-    public function detailData(ContactMessage $message): array
-    {
-        $message->load('sender');
-
-        return [
-            'message' => $message,
-            'statusLabel' => self::STATUSES[$message->status] ?? $message->status,
-            'senderRole' => self::ROLES[$message->sender?->role] ?? $message->sender?->role,
         ];
     }
 }

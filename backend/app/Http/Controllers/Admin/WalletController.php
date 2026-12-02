@@ -3,13 +3,19 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\Admin\WalletTransactionResource;
+use App\Http\Responses\AdminPageResponse;
 use App\Services\Admin\WalletHistory;
-use Illuminate\View\View;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class WalletController extends Controller
 {
-    public function __invoke(WalletHistory $history): View
+    public function __invoke(Request $request, WalletHistory $history): JsonResponse
     {
-        return view('pages.admin.wallet.index', $history->pageData());
+        $data = $history->pageData();
+        $records = $data['transactions'];
+
+        return AdminPageResponse::listing($records, WalletTransactionResource::collection($records->getCollection())->resolve($request));
     }
 }

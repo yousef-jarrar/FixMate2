@@ -34,7 +34,7 @@ class ServiceCatalog
                 return $service;
             });
 
-        return ['services' => $services, 'categories' => Category::active()->orderBy('name')->get(['id', 'name']), 'filters' => $filters];
+        return ['services' => $services, 'categories' => Category::active()->orderBy('name')->get(['id', 'name'])];
     }
 
     public function save(array $attributes, ?Service $service = null): Service
@@ -117,7 +117,7 @@ class ServiceCatalog
         return match (true) {
             filter_var($image, FILTER_VALIDATE_URL) !== false && in_array(parse_url($image, PHP_URL_SCHEME), ['http', 'https'], true) => $image,
             str_starts_with($path, 'assets/') && ! str_contains($path, '..') && is_file(public_path($path)) => asset($path),
-            $this->storedPath($image) !== null => route('admin.services.image', $service).'?v='.substr(hash('sha256', $image), 0, 12),
+            $this->storedPath($image) !== null => route('api.admin.services.image', $service).'?v='.substr(hash('sha256', $image), 0, 12),
             default => null,
         };
     }

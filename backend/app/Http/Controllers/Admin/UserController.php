@@ -3,35 +3,54 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\UpdateUserStatusRequest;
 use App\Http\Requests\Admin\UserListRequest;
+use App\Http\Resources\Admin\UserResource;
+use App\Http\Responses\AdminPageResponse;
 use App\Models\User;
 use App\Services\Admin\UserAccountActions;
 use App\Services\Admin\UserDirectory;
-use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
 
 class UserController extends Controller
 {
-    public function index(UserListRequest $request, UserDirectory $directory): View
+    public function index(UserListRequest $request, UserDirectory $directory): JsonResponse
     {
-        return view('pages.admin.users.index', $directory->pageData($request->validated()));
+        $data = $directory->pageData($request->validated());
+        $users = $data['users'];
+
+        return AdminPageResponse::listing($users, UserResource::collection($users->getCollection())->resolve($request), [
+            'viewer_id' => $request->user()->id,
+        ]);
     }
 
-    public function updateStatus(Request $request, User $user, UserAccountActions $actions): RedirectResponse
+    public function show(Request $request, User $user): JsonResponse
     {
-        $result = $actions->updateStatus($request->user(), $user);
-
-        return back()->with($result->allowed() ? 'success' : 'error', __($result->message()));
+        return AdminPageResponse::json([
+            'data' => UserResource::make($user)->resolve($request) + $user->only(['phone', 'location']),
+        ]);
     }
 
-    public function destroy(Request $request, User $user, UserAccountActions $actions): RedirectResponse
+    public function updateStatus(UpdateUserStatusRequest $request, User $user, UserAccountActions $actions): JsonResponse
     {
-        $result = $actions->delete($request->user(), $user);
+        $result = $actions->updateStatus($request->user(), $user, $request->validated('status'));
+        $payload = ['message' => __($result->message())];
         if ($result->denied()) {
-            return back()->with('error', __($result->message()));
+            return AdminPageResponse::json($payload, 422);
         }
 
-        return redirect()->route('admin.admin.Users')->with('success', __($result->message()));
+        return AdminPageResponse::json($payload);
+    }
+
+    public function destroy(Request $request, User $user, UserAccountActions $actions): JsonResponse
+    {
+        $result = $actions->delete($request->user(), $user);
+        $payload = ['message' => __($result->message())];
+        if ($result->denied()) {
+            return AdminPageResponse::json($payload, 422);
+        }
+
+        return AdminPageResponse::json($payload);
     }
 }

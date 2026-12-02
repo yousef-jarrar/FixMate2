@@ -29,7 +29,7 @@ class ServiceSuggestions
             ->when(isset($filters['status']), fn (Builder $query) => $query->whereHas('service', fn (Builder $service) => $service->where('approval_status', $filters['status'])))
             ->orderByRaw("CASE WHEN status = 'pending' THEN 0 ELSE 1 END")->latest('updated_at')->latest('id')->paginate(6)->appends($filters);
 
-        return ['requests' => $requests, 'filters' => $filters, 'imageUrls' => $requests->getCollection()->mapWithKeys(fn (VendorService $offer) => [$offer->id => $this->imageUrl($offer)])];
+        return ['requests' => $requests, 'imageUrls' => $requests->getCollection()->mapWithKeys(fn (VendorService $offer) => [$offer->id => $this->imageUrl($offer)])];
     }
 
     public function pendingCount(): int
@@ -98,7 +98,7 @@ class ServiceSuggestions
             return asset($path);
         }
 
-        return $this->storedImage($image) ? route('admin.service-requests.image', $offer) : null;
+        return $this->storedImage($image) ? route('api.admin.service-requests.image', $offer) : null;
     }
 
     private function storedImage(?string $image): ?string

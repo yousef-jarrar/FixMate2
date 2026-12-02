@@ -5,55 +5,45 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\CategorySearchRequest;
 use App\Http\Requests\Admin\SaveCategoryRequest;
+use App\Http\Resources\Admin\CategoryResource;
+use App\Http\Responses\AdminPageResponse;
 use App\Models\Category;
 use App\Services\Admin\CategoryDirectory;
 use App\Services\Admin\SaveCategory;
-use App\Services\SiteImages;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\View\View;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Response;
 
 class CategoryController extends Controller
 {
-    public function index(CategorySearchRequest $request, CategoryDirectory $directory): View
+    public function index(CategorySearchRequest $request, CategoryDirectory $directory): JsonResponse
     {
-        return view('pages.admin.catalog.categories.index', $directory->pageData($request->validated('q')));
+        $data = $directory->pageData($request->validated('q'));
+        $categories = $data['categories'];
+        $rows = $categories->getCollection()->map(fn (Category $category) => CategoryResource::make($category)->resolve($request) + [
+            'image_url' => $data['imageUrls'][$category->id],
+        ]);
+
+        return AdminPageResponse::listing($categories, $rows, ['total_categories' => $data['totalCategories']]);
     }
 
-    public function create(): View
+    public function store(SaveCategoryRequest $request, SaveCategory $action): JsonResponse
     {
-        return view('pages.admin.catalog.categories.form', ['category' => null]);
+        $category = $action->save($request->validated())->refresh();
+
+        return AdminPageResponse::json(['data' => $category], 201);
     }
 
-    public function edit(Category $category, SiteImages $images): View
+    public function update(SaveCategoryRequest $request, Category $category, SaveCategory $action): JsonResponse
     {
-        abort_if($category->is_deleted, 404);
+        $category = $action->save($request->validated(), $category);
 
-        return view('pages.admin.catalog.categories.form', ['category' => $category, 'imageUrl' => $images->categoryUrl($category)]);
+        return AdminPageResponse::json(['data' => $category]);
     }
 
-    public function store(SaveCategoryRequest $request, SaveCategory $action): RedirectResponse
-    {
-        $action->save($request->validated());
-
-        return $this->completed(__('تمت إضافة القسم بنجاح.'));
-    }
-
-    public function update(SaveCategoryRequest $request, Category $category, SaveCategory $action): RedirectResponse
-    {
-        $action->save($request->validated(), $category);
-
-        return $this->completed(__('تم تعديل القسم بنجاح.'));
-    }
-
-    public function destroy(Category $category, SaveCategory $action): RedirectResponse
+    public function destroy(Category $category, SaveCategory $action): Response
     {
         $action->archive($category);
 
-        return $this->completed(__('تم حذف القسم :name بنجاح.', ['name' => $category->name]));
-    }
-
-    private function completed(string $message): RedirectResponse
-    {
-        return redirect()->route('admin.categories')->with('success', $message);
+        return response()->noContent();
     }
 }

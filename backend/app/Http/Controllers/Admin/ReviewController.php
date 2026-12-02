@@ -3,24 +3,30 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\ReviewVisibilityRequest;
+use App\Http\Resources\Admin\ReviewResource;
+use App\Http\Responses\AdminPageResponse;
 use App\Services\Admin\ReviewModeration;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\View\View;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class ReviewController extends Controller
 {
-    public function index(ReviewModeration $moderation): View
+    public function index(Request $request, ReviewModeration $moderation): JsonResponse
     {
-        return view('pages.admin.reviews.index', $moderation->pageData());
+        $data = $moderation->pageData();
+        $records = $data['reviews'];
+
+        return AdminPageResponse::listing($records, ReviewResource::collection($records->getCollection())->resolve($request));
     }
 
-    public function update(string $id, ReviewModeration $moderation): RedirectResponse
+    public function update(ReviewVisibilityRequest $request, string $id, ReviewModeration $moderation): JsonResponse
     {
-        return back()->with('success', $moderation->setVisibility($id));
+        return AdminPageResponse::json(['message' => $moderation->setVisibility($id, $request->boolean('is_active'))]);
     }
 
-    public function destroy(string $id, ReviewModeration $moderation): RedirectResponse
+    public function destroy(string $id, ReviewModeration $moderation): JsonResponse
     {
-        return back()->with('success', $moderation->delete($id));
+        return AdminPageResponse::json(['message' => $moderation->delete($id)]);
     }
 }

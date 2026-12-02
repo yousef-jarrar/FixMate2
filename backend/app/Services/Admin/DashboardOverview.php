@@ -17,27 +17,19 @@ class DashboardOverview
 
     private const PREVIEW_SIZE = 2;
 
-    private const STATUS_LABELS = [
-        'pending' => 'بانتظار الرد', 'approved' => 'مقبول', 'awaiting_payment' => 'بانتظار الدفع',
-        'paid' => 'مدفوع', 'confirmed' => 'مؤكد', 'in_progress' => 'قيد التنفيذ',
-        'completed' => 'مكتمل', 'cancelled' => 'ملغى', 'refunded' => 'مسترد',
-        'objection_pending' => 'اعتراض قيد المراجعة', 'rejected' => 'مرفوض', 'expired' => 'منتهي', 'closed' => 'مغلق',
-    ];
-
-    public function pageData(): array
+    public function summary(): array
     {
         $userCounts = User::query()->selectRaw('role, COUNT(*) AS total')->groupBy('role')->pluck('total', 'role');
         $statusCounts = Booking::query()->selectRaw('status, COUNT(*) AS total')
             ->groupBy('status')->orderBy('status')->pluck('total', 'status')->map(fn ($count) => (int) $count);
         $bookingChart = $this->bookingChart();
         $statusChart = ['labels' => $statusCounts->keys()->all(), 'values' => $statusCounts->values()->all()];
-        $bookingTotal = (int) $statusCounts->sum();
 
         return [
             'stats' => [
                 'users' => (int) $userCounts->sum(),
                 'vendors' => (int) ($userCounts['vendor'] ?? 0),
-                'bookings' => $bookingTotal,
+                'bookings' => (int) $statusCounts->sum(),
                 'pendingVendors' => VendorProfile::where('application_status', 'pending')->count(),
                 'pendingRefunds' => RefundRequest::where('status', 'pending')->count(),
                 'paidAmount' => Payment::where('status', 'paid')->sum('amount'),
@@ -45,13 +37,13 @@ class DashboardOverview
             'bookingChart' => $bookingChart,
             'pendingServiceRequests' => $this->suggestions->pendingCount(),
             'statusChart' => $statusChart,
-            'weekTotal' => array_sum($bookingChart['values']),
-            'bookingBars' => $this->bars($bookingChart, max(1, ...$bookingChart['values'])),
-            'statusBars' => $this->bars([
-                'labels' => array_map(fn ($status) => self::STATUS_LABELS[$status] ?? $status, $statusChart['labels']),
-                'values' => $statusChart['values'],
-            ], max(1, $bookingTotal)),
-            'latestUsers' => User::query()->latest()->latest('id')->limit(5)->get(['first_name', 'last_name', 'email', 'role', 'created_at']),
+        ];
+    }
+
+    public function pageData(): array
+    {
+        return $this->summary() + [
+            'latestUsers' => User::query()->latest()->latest('id')->limit(5)->get(['id', 'first_name', 'last_name', 'email', 'role', 'created_at']),
             'latestVendorApplications' => VendorProfile::with('user:id,first_name,last_name')
                 ->latest()->latest('id')->limit(5)->get(['id', 'user_id', 'work_type', 'application_status', 'applied_at']),
             'activity' => [
@@ -83,15 +75,6 @@ class DashboardOverview
         }
 
         return $chart;
-    }
-
-    private function bars(array $chart, int $maximum): array
-    {
-        return array_map(fn ($label, $count) => [
-            'label' => $label,
-            'count' => $count,
-            'percentage' => $count / $maximum * 100,
-        ], $chart['labels'], $chart['values']);
     }
 
     private function activityPreview(string $type): array

@@ -8,34 +8,6 @@ use Illuminate\Support\Facades\DB;
 
 class PaymentPages
 {
-    private const STATUSES = [
-        'pending' => 'بانتظار الدفع',
-        'paid' => 'مدفوعة',
-        'failed' => 'فاشلة',
-        'refunded' => 'مستردة',
-    ];
-
-    private const STATUS_COLORS = [
-        'pending' => 'yellow',
-        'paid' => 'green',
-        'failed' => 'red',
-        'refunded' => '',
-    ];
-
-    private const METHODS = [
-        'card' => 'بطاقة',
-        'cash' => 'نقداً',
-        'simulated' => 'تجريبي',
-    ];
-
-    private const TRANSACTION_TYPES = [
-        'credit' => 'إضافة لمحفظة المزوّد',
-        'payout' => 'سحب للمزوّد',
-        'penalty' => 'غرامة',
-        'refund_share' => 'حصة استرداد',
-        'adjustment' => 'تسوية',
-    ];
-
     public function pageData(array $filters): array
     {
         $search = trim($filters['q'] ?? '');
@@ -79,10 +51,6 @@ class PaymentPages
 
         return [
             'payments' => $payments,
-            'filters' => $filters,
-            'statuses' => self::STATUSES,
-            'statusColors' => self::STATUS_COLORS,
-            'methods' => self::METHODS,
             'paidTotal' => Payment::where('status', 'paid')->sum('amount'),
             'paidCount' => Payment::where('status', 'paid')->count(),
             'pendingCount' => Payment::where('status', 'pending')->count(),
@@ -105,13 +73,7 @@ class PaymentPages
         $remainingAmount = $booking ? max((float) $booking->original_price - (float) $payment->amount, 0) : null;
 
         return [
-            'payment' => $payment,
-            'booking' => $booking,
             'remainingAmount' => $remainingAmount,
-            'statusLabel' => self::STATUSES[$payment->status] ?? $payment->status,
-            'statusColor' => self::STATUS_COLORS[$payment->status] ?? '',
-            'methodLabel' => self::METHODS[$payment->payment_method] ?? '—',
-            'transactionTypes' => self::TRANSACTION_TYPES,
         ];
     }
 }

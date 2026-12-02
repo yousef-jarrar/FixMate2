@@ -3,19 +3,24 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\Admin\CancellationResource;
+use App\Http\Responses\AdminPageResponse;
 use App\Services\Admin\CancellationHistory;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\View\View;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class CancellationController extends Controller
 {
-    public function index(CancellationHistory $history): View
+    public function index(Request $request, CancellationHistory $history): JsonResponse
     {
-        return view('pages.admin.bookings.cancellations', $history->pageData());
+        $data = $history->pageData();
+        $records = $data['cancellations'];
+
+        return AdminPageResponse::listing($records, CancellationResource::collection($records->getCollection())->resolve($request));
     }
 
-    public function destroy(string $id, CancellationHistory $history): RedirectResponse
+    public function destroy(string $id, CancellationHistory $history): JsonResponse
     {
-        return redirect()->route('admin.cancellations.index')->with('success', $history->archive($id));
+        return AdminPageResponse::json(['message' => $history->archive($id)]);
     }
 }

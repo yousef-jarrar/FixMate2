@@ -8,12 +8,7 @@
         <nav class="nav-actions" aria-label="{{ __('التنقل') }}">
             @auth
                 @if (auth()->user()->role === 'admin' && auth()->user()->status === 'active')
-                    <a class="btn btn-outline btn-sm" href="{{ route('admin.dashboard') }}">{{ __('الإدارة') }}</a>
-                    @if (request()->routeIs('admin.dashboard*'))
-                        <a class="btn btn-yellow btn-sm admin-mobile-switch" href="{{ route('admin.bookings.index') }}">{{ __('الحجوزات') }}</a>
-                    @else
-                        <a class="btn btn-yellow btn-sm admin-mobile-switch" href="{{ route('admin.dashboard') }}">{{ __('نظرة عامة') }}</a>
-                    @endif
+                    <a class="btn btn-outline btn-sm" href="{{ config('app.frontend_url').'/admin/dashboard' }}">{{ __('الإدارة') }}</a>
                 @endif
             @endauth
             <x-navigation.language-toggle />

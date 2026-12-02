@@ -1,0 +1,194 @@
+.admin-record-filters,
+.admin-record-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.85rem;
+}
+
+.admin-record-filters {
+  align-items: end;
+  padding: .85rem;
+  border-radius: .8rem;
+  background: var(--admin-field);
+}
+
+.admin-record-field,
+.admin-record-form {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.admin-record-form { gap: 0.85rem; }
+.admin-record-field label { font-weight: 650; }
+
+.admin-record-field :is(input, select, textarea) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 0.55rem 0.65rem;
+  min-block-size: 2.625rem;
+  border: 1px solid var(--line-strong);
+  border-radius: .6rem;
+  background: var(--admin-field);
+  color: var(--ink);
+  font: inherit;
+}
+
+.admin-record-field textarea { resize: vertical; }
+
+.admin-record-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.admin-record-button {
+  display: inline-flex;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--panel);
+  font-weight: 650;
+}
+
+.dashboard-layout button.admin-record-danger,
+.admin-record-error {
+  color: #922e2e;
+}
+
+.admin-record-pagination,
+.admin-record-details + .admin-record-details,
+.admin-record-grid + .admin-record-details {
+  margin-top: 0.8rem;
+}
+
+.admin-record-table-wrap {
+  max-inline-size: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  background: var(--panel);
+}
+
+.admin-record-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.admin-record-table :is(th, td) {
+  padding: .65rem .75rem;
+  border-block-end: 1px solid var(--line);
+  text-align: start;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  vertical-align: middle;
+}
+
+.admin-record-table th {
+  background: var(--admin-hover);
+  color: var(--ink-2);
+  font-size: .82rem;
+  font-weight: 800;
+  letter-spacing: .01em;
+  white-space: nowrap;
+}
+.admin-record-table td { font-size: .875rem; font-variant-numeric: tabular-nums; }
+.admin-record-table tr:hover td { background: var(--admin-hover); }
+.admin-record-table tr:last-child td { border-block-end: 0; }
+.admin-record-table td.admin-table-empty { padding-block: 1.5rem; color: var(--muted); text-align: center; }
+.admin-record-table td .admin-record-actions { flex-wrap: nowrap; }
+.admin-record-table a:hover,
+.admin-record-details a { text-decoration: underline; }
+.admin-record-results > p { margin-block-end: .85rem; color: var(--muted); }
+
+.admin-record-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
+  gap: 1rem;
+  margin-block-end: 1rem;
+}
+.admin-record-summary > .dashboard-panel { margin-block-end: 0; }
+.admin-record-summary span { color: var(--muted); }
+.admin-record-summary strong { display: block; font-size: 1.35rem; overflow-wrap: anywhere; }
+
+.dashboard-layout .admin-icon-button {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 2.625rem;
+  min-block-size: 2.625rem;
+  padding: .3rem .55rem;
+  border: 1px solid var(--line-strong);
+  border-radius: .65rem;
+  background: var(--panel);
+  color: var(--ink);
+}
+.dashboard-layout .admin-icon-button:hover { background: var(--admin-hover); }
+
+.admin-status {
+  display: inline-flex;
+  padding: .2rem .65rem;
+  border-radius: 999px;
+  background: var(--admin-hover);
+  color: var(--ink);
+  font-size: .8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.admin-status:is([data-status="active"], [data-status="paid"], [data-status="accepted"], [data-status="approved"],
+  [data-status="in_progress"], [data-status="completed"], [data-status="confirmed"]) {
+  background: #dcfce7;
+  color: #166534;
+}
+.admin-status:is([data-status="inactive"], [data-status="failed"], [data-status="cancelled"],
+  [data-status="rejected"], [data-status="expired"]) {
+  background: #fee2e2;
+  color: #991b1b;
+}
+.admin-status:is([data-status="pending"], [data-status="awaiting_payment"], [data-status="objection_pending"]) {
+  background: #fff3bd;
+  color: #624b00;
+}
+
+.admin-record-dialog {
+  box-sizing: border-box;
+  width: min(calc(100% - 2rem), 34rem);
+  max-height: calc(100% - 2rem);
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 0.7rem;
+  background: var(--panel);
+  color: var(--ink);
+}
+
+.admin-record-dialog::backdrop { background: rgb(24 38 31 / 55%); }
+.admin-record-dialog > h2 { margin-bottom: 0.85rem; }
+.admin-record-dialog .admin-record-actions { margin-top: 0.8rem; }
+.admin-record-dialog dl { margin: 0; }
+
+.admin-record-details dl { margin-bottom: 0; }
+.admin-record-details dl div + div,
+.admin-record-dialog dl div + div { margin-top: 0.65rem; }
+
+.admin-record-details dt,
+.admin-record-dialog dt {
+  color: var(--muted);
+  font-weight: 650;
+}
+
+.admin-record-details dd,
+.admin-record-dialog dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.admin-record-details > .admin-record-actions { margin-top: 0.8rem; }
+.admin-record-grid { margin-bottom: 0.9rem; }
+.admin-record-grid > .admin-record-details { margin-top: 0; }
+.admin-record-photo { width: 3rem; height: 3rem; border-radius: 0.35rem; object-fit: cover; }
+
+@media (max-width: 43rem) {
+  .admin-record-table { min-width: 32rem; }
+}

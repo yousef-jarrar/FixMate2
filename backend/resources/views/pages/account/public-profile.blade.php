@@ -21,16 +21,7 @@
                     <dd>{{ __(['active' => 'فعال', 'inactive' => 'غير فعال', 'suspended' => 'معلّق'][$user->status]) }}</dd>
                     <dt>{{ __('الموقع') }}</dt>
                     <dd>{{ $user->location ?: __('غير محدد') }}</dd>
-                    @if ($showContact)
-                        <dt>{{ __('البريد الإلكتروني') }}</dt>
-                        <dd><bdi>{{ $user->email }}</bdi></dd>
-                        <dt>{{ __('رقم الهاتف') }}</dt>
-                        <dd><bdi>{{ $user->phone ?: __('غير محدد') }}</bdi></dd>
-                    @endif
                 </dl>
-                @if ($showContact)
-                    <a class="btn btn-outline" href="{{ route('admin.admin.Users') }}">{{ __('المستخدمون') }}</a>
-                @endif
             </div>
         </section>
     </main>
