@@ -22,6 +22,7 @@ const steps = [
 export default function HomeDiagnosis({ standalone = false }) {
   const { t, language } = useSiteLanguage()
   const { user, checking } = useAuth()
+  const stepNumber = new Intl.NumberFormat(language === 'ar' ? 'ar-JO' : 'en-JO')
   const Heading = standalone ? 'h1' : 'h2'
   return <section className={standalone ? 'diagnosis-section' : 'diagnosis-section diagnosis-home'} id="fixmate-diagnosis" aria-labelledby="diagnosis-title">
     <div className="site-wrap site-section diagnosis-layout">
@@ -47,7 +48,8 @@ export default function HomeDiagnosis({ standalone = false }) {
       </div>}
       {!standalone && <ol className="diagnosis-home-steps" role="list">{steps.map(([icon, label], index) => <li key={label}>
         <span className="diagnosis-icon"><AdminIcon name={icon} size={20} /></span>
-        <span><bdi aria-hidden="true">{new Intl.NumberFormat(language === 'ar' ? 'ar-JO' : 'en-JO').format(index + 1)}. </bdi>{t(label)}</span>
+        <bdi className="diagnosis-step-number" aria-hidden="true">{stepNumber.format(index + 1)}</bdi>
+        <span>{t(label)}</span>
       </li>)}</ol>}
     </div>
   </section>

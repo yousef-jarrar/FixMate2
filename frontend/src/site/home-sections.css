@@ -35,8 +35,8 @@
   padding: 0;
   list-style: none;
 }
-.diagnosis-home-steps li { display: flex; align-items: center; gap: .65rem; padding: .8rem; border: 1px solid var(--site-line); border-radius: .75rem; background: var(--site-panel); font-size: .88rem; font-weight: 700; }
-.diagnosis-home-steps bdi { color: var(--home-accent-ink); }
+.diagnosis-home-steps li { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: .6rem; padding: .8rem; border: 1px solid var(--site-line); border-radius: .75rem; background: var(--site-panel); font-size: .88rem; font-weight: 700; }
+.diagnosis-step-number { display: grid; place-items: center; inline-size: 1.55rem; aspect-ratio: 1; border: 1px solid var(--diagnosis-border); border-radius: 50%; background: var(--diagnosis-soft); color: var(--diagnosis-accent); font-size: .8rem; font-variant-numeric: tabular-nums; line-height: 1; }
 
 .site-home .site-home-urgent { padding-block-end: 1.75rem; }
 .site-home-urgent-card {
