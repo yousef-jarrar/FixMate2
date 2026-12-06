@@ -24,18 +24,12 @@ export default function DiagnosisResults({ result, headingId }) {
         <h2 id={headingId} tabIndex={-1} dir="auto">{result.problem}</h2>
         <p className="diagnosis-analysis-text" dir="auto">{result.analysis}</p>
       </div>
-      <div className="diagnosis-metrics">
-        <section className="diagnosis-estimate">
-          <h3><AdminIcon name="wallet" size={16} />{t(publishedRange && hasEstimate ? 'Price range of matching offers' : 'Initial estimated cost')}</h3>
-          {hasEstimate
-            ? <strong><bdi>{currency.format(result.cost_min)}{result.cost_min !== result.cost_max && ` – ${currency.format(result.cost_max)}`}</bdi></strong>
-            : <p>{t('An estimated cost is unavailable.')}</p>}
-        </section>
-        <section className="diagnosis-confidence">
-          <h3>{t('Diagnosis confidence')}</h3>
-          <strong>{result.confidence ? t(result.confidence) : t('Not rated')}</strong>
-        </section>
-      </div>
+      <section className="diagnosis-estimate">
+        <h3><AdminIcon name="wallet" size={16} />{t(publishedRange && hasEstimate ? 'Price range of matching offers' : 'Initial estimated cost')}</h3>
+        {hasEstimate
+          ? <strong><bdi>{currency.format(result.cost_min)}{result.cost_min !== result.cost_max && ` – ${currency.format(result.cost_max)}`}</bdi></strong>
+          : <p>{t('An estimated cost is unavailable.')}</p>}
+      </section>
     </div>
     <section className="diagnosis-plan">
       <h3><AdminIcon name="tool" size={16} />{t('Recommended repair steps')}</h3>
@@ -46,7 +40,7 @@ export default function DiagnosisResults({ result, headingId }) {
     <details className="diagnosis-reported">
       <summary>{t('Diagnosis details')}</summary>
       {result.reported_problem && <p><strong>{t('Your description')}</strong> <bdi>{result.reported_problem}</bdi></p>}
-      <p dir={result.confidence_reason ? 'auto' : undefined}>{result.confidence_reason || t('A technician visit can confirm the cause.')}</p>
+      <p>{t('A technician visit can confirm the cause.')}</p>
       {hasEstimate && <p>{t(publishedRange ? 'This range reflects published offers. The repair price depends on the inspection.'
         : 'The final cost depends on the inspection and parts required.')}</p>}
     </details>

@@ -50,26 +50,28 @@
 .diagnosis-photo-name { overflow-wrap: anywhere; margin: 0 0 .15rem; }
 .diagnosis-remove { flex-shrink: 0; }
 .site .diagnosis-submit { justify-self: start; min-height: 44px; }
-.diagnosis-form p[role='status'] { margin: 0; font-size: .82rem; }
 .diagnosis-error { margin: 0; padding: .6rem .75rem; border-radius: .55rem; background: #fff1ee; color: #9a2b23; font-size: .85rem; }
 
 .diagnosis-result { grid-column: 1 / -1; display: grid; gap: 1rem; scroll-margin-top: 7rem; }
+.diagnosis-card.diagnosis-loading { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .65rem .75rem; align-items: center; padding: .85rem 1rem; }
+.diagnosis-loading strong { display: block; font-size: .95rem; }
+.diagnosis-loading p { margin: .15rem 0 0; color: var(--site-muted); font-size: .85rem; }
+.diagnosis-loading-track { grid-column: 1 / -1; display: block; block-size: .25rem; overflow: hidden; border-radius: 1rem; background: var(--diagnosis-icon); }
+.diagnosis-loading-track::after { display: block; inline-size: 35%; block-size: 100%; background: var(--diagnosis-accent); border-radius: inherit; content: ''; animation: diagnosis-loading-sweep 1.5s ease-in-out infinite alternate; }
+@keyframes diagnosis-loading-sweep { from { margin-inline-start: 0; } to { margin-inline-start: 65%; } }
+@media (prefers-reduced-motion: reduce) { .diagnosis-loading-track::after { animation: none; margin-inline-start: 32.5%; } }
 .diagnosis-progress p { display: flex; align-items: center; gap: .45rem; margin-block: 0 .65rem; font-size: .86rem; }
-.diagnosis-progress svg { flex: none; color: var(--diagnosis-accent); }
 .diagnosis-card.diagnosis-analysis { padding: clamp(.8rem, 1.55vw, 1.15rem); border-radius: .8rem; font-size: .91rem; line-height: 1.5; }
-.diagnosis-problem, .diagnosis-metrics { display: grid; align-items: start; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
-.diagnosis-problem { gap: clamp(.65rem, 2vw, 1.3rem); }
+.diagnosis-problem { display: grid; align-items: start; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: clamp(.65rem, 2vw, 1.3rem); }
 .site .diagnosis-problem h2 { scroll-margin-top: 7rem; margin-block: .25rem; overflow-wrap: anywhere; font-size: clamp(1.2rem, 2.35vw, 1.7rem); line-height: 1.25; }
 .site .diagnosis-problem h2:focus-visible { outline-color: var(--diagnosis-border); border-radius: .2rem; }
 .diagnosis-analysis-text { margin: 0; max-inline-size: 75ch; white-space: pre-line; overflow-wrap: anywhere; }
 .diagnosis-analysis h3 { font-size: .95rem; }
-.diagnosis-metrics > section { min-width: 0; padding: .5rem .6rem; border-radius: .55rem; background: var(--diagnosis-soft); }
-.diagnosis-metrics h3, .diagnosis-plan h3 { display: flex; align-items: center; gap: .35rem; }
-.diagnosis-metrics h3 svg, .diagnosis-plan h3 svg { color: var(--diagnosis-accent); flex: none; }
-.diagnosis-metrics strong { display: inline-block; margin-block-start: .15rem; font-size: 1rem; }
-.diagnosis-metrics p { margin: .15rem 0 0; color: var(--site-muted); font-size: .82rem; line-height: 1.45; overflow-wrap: anywhere; }
-.diagnosis-estimate { border-inline-start: 2px solid var(--site-mint); }
-.diagnosis-confidence strong { color: var(--diagnosis-accent); }
+.diagnosis-estimate { min-width: 0; padding: .5rem .6rem; border-inline-start: 2px solid var(--site-mint); border-radius: .55rem; background: var(--diagnosis-soft); }
+.diagnosis-estimate h3, .diagnosis-plan h3 { display: flex; align-items: center; gap: .35rem; }
+.diagnosis-estimate h3 svg, .diagnosis-plan h3 svg { color: var(--diagnosis-accent); flex: none; }
+.diagnosis-estimate strong { display: inline-block; margin-block-start: .15rem; font-size: 1rem; }
+.diagnosis-estimate p { margin: .15rem 0 0; color: var(--site-muted); font-size: .82rem; line-height: 1.45; overflow-wrap: anywhere; }
 .diagnosis-plan { border-block-start: 1px solid var(--diagnosis-border); margin-block-start: .6rem; padding-block-start: .55rem; }
 .diagnosis-plan :is(ol, p) { margin-block: .25rem 0; }
 .diagnosis-plan ol { display: grid; gap: .15rem; padding-inline-start: 1.2rem; }

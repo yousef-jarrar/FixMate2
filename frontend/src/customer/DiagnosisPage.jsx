@@ -207,13 +207,19 @@ export default function DiagnosisPage() {
       <button className="site-button diagnosis-submit" disabled={busy || !areas.data}>
         <AdminIcon name="sparkles" size={19} />{busy ? t('Analyzing.') : t('Analyze issue')}
       </button>
-      {busy && !hasOutput && <p role="status">{t('Finding nearby technicians and analyzing the issue.')}</p>}
       {error && <p className="diagnosis-error" role="alert">{t(error)}</p>}
     </form>
-    {hasOutput && <section className="diagnosis-result" aria-label={t('Diagnosis result')} ref={resultsStart} tabIndex={-1}>
+    {(busy || hasOutput) && <section className="diagnosis-result" aria-label={t('Diagnosis result')} ref={resultsStart} tabIndex={-1}>
+      {busy && <div className="diagnosis-card diagnosis-loading" role="status">
+        <span className="diagnosis-icon" aria-hidden="true"><AdminIcon name="sparkles" size={20} /></span>
+        <div>
+          <strong>{t('Analyzing.')}</strong>
+          <p>{t(offers ? 'The AI is still analyzing your issue.' : 'Finding nearby technicians and analyzing the issue.')}</p>
+        </div>
+        <span className="diagnosis-loading-track" aria-hidden="true" />
+      </div>}
       {displayedOffers?.visit_area && <DiagnosisOffers result={displayedOffers} preliminary={!useFinalOffers || result?.analysis_source === 'catalog'} pending={busy}>
         <div className="diagnosis-progress">
-          {busy && <p role="status"><AdminIcon name="sparkles" size={19} />{t('The AI is still analyzing your issue.')}</p>}
           {analysisError && <p className="diagnosis-error" role="alert">{t(analysisError)}</p>}
           {result && <p role="status"><a className="site-text-link" href={'#' + analysisHeading}>{t(result.analysis_source === 'catalog' ? 'See preliminary review' : 'See the diagnosis')}</a></p>}
         </div>
