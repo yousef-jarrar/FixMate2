@@ -1,13 +1,7 @@
 import { useAdminLocale } from '../adminLocale'
 import { Link } from 'react-router-dom'
 import AdminTable from '../shared/AdminTable'
-import { amount, label } from '../shared/adminDisplay'
-
-const transactionColumns = [
-  ['Type', entry => label(entry.transaction_type)], ['Amount', entry => amount(entry.amount)],
-  ['Description', entry => <span dir="auto">{entry.description || '-'}</span>],
-  ['Date', entry => entry.created_at],
-]
+import { adminDate, amount, label } from '../shared/adminDisplay'
 
 export default function WalletTable({ rows, includeBookings = false }) {
   const { t } = useAdminLocale()
@@ -20,7 +14,12 @@ export default function WalletTable({ rows, includeBookings = false }) {
           <Link to={`/admin/bookings/${entry.booking_id}`}>#{entry.booking_id} {entry.service_name}</Link>
         )],
       ] : []),
-      ...transactionColumns,
+      [t('Type'), entry => t(label(entry.transaction_type))],
+      [t('Service price'), entry => amount(entry.earnings?.service_total)],
+      [t('Platform commission'), entry => amount(entry.earnings?.platform_commission)],
+      [t('Wallet movement'), entry => amount(entry.amount)],
+      [t('Description'), entry => <span dir="auto">{entry.description || '-'}</span>],
+      [t('Date'), entry => adminDate(entry.created_at)],
     ]} />
   )
 }

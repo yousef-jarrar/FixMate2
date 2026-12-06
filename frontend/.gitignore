@@ -12,6 +12,12 @@ dist
 dist-ssr
 *.local
 
+# Unused Hero video drafts
+/public/fixmate/hero.mp4
+/public/fixmate/hero-wide.mp4
+/public/fixmate/hero-poster.jpg
+/public/fixmate/hero-wide-poster.jpg
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

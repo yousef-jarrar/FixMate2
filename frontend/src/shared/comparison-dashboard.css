@@ -1,0 +1,157 @@
+.comparison-dashboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  grid-template-areas: "insights insights" "chart map" "bookings operations";
+  gap: var(--admin-gap);
+  margin-block-end: var(--admin-gap);
+  align-items: stretch;
+}
+
+.comparison-dashboard > .dashboard-panel { margin: 0; }
+.comparison-insights { grid-area: insights; }
+.comparison-chart { grid-area: chart; display: flex; flex-direction: column; }
+.comparison-map { grid-area: map; }
+.comparison-bookings { grid-area: bookings; align-self: start; }
+.comparison-operations { grid-area: operations; align-self: start; }
+.comparison-feedback { grid-column: 1 / -1; margin: 0; }
+
+.comparison-dashboard .dashboard-panel-heading { margin-block-end: 1rem; }
+.comparison-dashboard .dashboard-panel-heading p { color: var(--muted); margin-block-start: .2rem; }
+.comparison-dashboard h2 { font-size: clamp(1.2rem, 2vw, 1.55rem); }
+.comparison-dashboard .admin-record-field { font-weight: 600; font-size: .85rem; }
+.comparison-controls { display: flex; flex-wrap: wrap; gap: .65rem; }
+.comparison-wallet-link { display: inline-block; margin-block-start: .75rem; }
+
+.comparison-metrics {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: .65rem;
+  margin: 0;
+}
+
+.comparison-metrics > div {
+  padding: .75rem;
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  background: var(--admin-field);
+}
+
+.comparison-metrics > div:nth-child(2) { background: var(--overview-tint); }
+.comparison-metrics > div:nth-child(3) { background: var(--overview-stone); }
+.comparison-metrics dt, .comparison-metrics dd + dd { color: var(--muted); font-size: .8rem; }
+.comparison-metrics dd { margin: 0; }
+.comparison-metrics dd:first-of-type {
+  margin-block: .3rem;
+  font-size: clamp(1.15rem, 2.1vw, 1.85rem);
+  font-weight: 650;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.comparison-legend { display: flex; gap: .4rem .9rem; flex-wrap: wrap; color: var(--muted); font-size: .8rem; }
+.comparison-legend span::before {
+  content: "";
+  display: inline-block;
+  width: .55rem;
+  height: .55rem;
+  margin-inline-end: .35rem;
+  border-radius: 50%;
+  background: var(--overview-current);
+}
+.comparison-legend span + span::before { background: var(--overview-previous); }
+
+.comparison-plot {
+  --track-min: 12.625rem;
+  --label-height: 1.75rem;
+  flex: 1;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: .5rem;
+  min-block-size: calc(var(--track-min) + var(--label-height));
+}
+.comparison-axis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin-block-end: var(--label-height);
+  color: var(--muted);
+  font-size: .72rem;
+}
+.comparison-bars {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(2.35rem, 1fr);
+  gap: .35rem;
+  overflow: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.comparison-bars li {
+  display: grid;
+  grid-template-rows: minmax(var(--track-min), 1fr) var(--label-height);
+  min-inline-size: 0;
+  text-align: center;
+}
+.comparison-bar-track {
+  position: relative;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  gap: .16rem;
+  background: repeating-linear-gradient(to top, var(--line) 0 1px, transparent 1px 25%);
+}
+.comparison-bar-track > span { width: min(33%, 1.5rem); height: var(--bar-size); border-radius: .2rem .2rem 0 0; background: var(--overview-previous); }
+.comparison-bar-track > span:nth-child(2) { background: var(--overview-current); }
+.comparison-bar-label { padding-block-start: .25rem; color: var(--muted); font-size: .72rem; white-space: nowrap; }
+.comparison-tooltip { display: none; position: absolute; z-index: 1; inset-block-start: 1rem; width: max-content; max-width: 9rem; background: var(--admin-sidebar); color: white; font-size: .71rem; border-radius: .3rem; padding: .15rem .35rem; }
+.comparison-bars li:first-child .comparison-tooltip { inset-inline-start: 0; }
+.comparison-bars li:last-child .comparison-tooltip { inset-inline-end: 0; }
+.comparison-bars li:is(:hover, :focus-visible) .comparison-tooltip { display: block; }
+
+.comparison-map { display: flex; flex-direction: column; gap: .6rem; }
+.comparison-map-heading, .comparison-map-context, .comparison-map-summary strong {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  column-gap: .65rem;
+}
+.comparison-map-heading { margin-block-end: .15rem; row-gap: .4rem; }
+.comparison-map-heading .admin-record-field { flex: 1 1 8rem; max-inline-size: 12rem; }
+.comparison-map-canvas {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: .7rem;
+  background: repeating-linear-gradient(0deg, transparent 0 24px, var(--line) 24px 25px), repeating-linear-gradient(90deg, var(--admin-field) 0 24px, var(--line) 24px 25px);
+}
+.comparison-map-canvas svg { display: block; inline-size: 100%; block-size: clamp(12rem, 18vw, 17rem); }
+.comparison-map-canvas path { fill: var(--overview-map); stroke: var(--panel); stroke-width: 2; cursor: pointer; }
+.comparison-map-canvas path[data-has-data="true"] { fill: var(--overview-map-active); }
+.comparison-map-canvas path:is(:hover, :focus-visible) { fill: var(--overview-previous); }
+.comparison-map-canvas path[aria-pressed="true"] { fill: var(--overview-current); }
+.comparison-map-summary { display: grid; gap: .2rem; padding: .6rem .75rem; border: 1px solid var(--line); border-radius: .65rem; background: var(--admin-field); }
+.comparison-map-summary span, .comparison-map small { color: var(--muted); }
+.comparison-operations ul { list-style: none; padding: 0; margin: 0; }
+.comparison-operations li + li { border-block-start: 1px solid var(--line); }
+.comparison-operations li a { display: flex; justify-content: space-between; gap: .6rem; padding: .7rem 0; }
+
+@media (max-width: 1050px) {
+  .comparison-dashboard { grid-template-columns: minmax(0, 1fr); grid-template-areas: "insights" "chart" "map" "bookings" "operations"; }
+  .comparison-metrics { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
+}
+
+@media (max-width: 550px) {
+  .comparison-dashboard { gap: .7rem; }
+  .comparison-dashboard > .dashboard-panel { padding: .85rem; }
+  .comparison-dashboard .dashboard-panel-heading { gap: .55rem; margin-block-end: .65rem; }
+  .comparison-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; gap: .5rem; }
+  .comparison-controls select, .comparison-map-heading select { min-block-size: 2.75rem; }
+  .comparison-metrics { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .45rem; }
+  .comparison-metrics > div { grid-column: span 2; padding: .55rem; }
+  .comparison-metrics > div:nth-child(-n + 2) { grid-column: span 3; }
+  .comparison-bars { grid-auto-columns: minmax(4.5rem, 1fr); }
+  .comparison-map-canvas svg { block-size: clamp(10rem, 47vw, 13rem); }
+  .comparison-plot { --track-min: 9.375rem; }
+}

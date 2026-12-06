@@ -1,0 +1,56 @@
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap");
+
+.dashboard-theme {
+  --overview-tint: var(--mint);
+  --overview-stone: var(--page);
+  --overview-current: var(--admin-chart);
+  --overview-previous: color-mix(in srgb, var(--admin-chart) 42%, var(--panel));
+  --overview-map: var(--line);
+  --overview-map-active: var(--line-strong);
+  font-family: "IBM Plex Sans Arabic", system-ui, sans-serif;
+}
+
+.dashboard-theme:not([dir="rtl"]) :is(h1, h2) {
+  font-family: "Playfair Display", Georgia, serif;
+  font-weight: 600;
+}
+
+.dashboard-theme .dashboard-sidebar a[aria-current] {
+  background: var(--fm-accent);
+  color: var(--fm-accent-ink);
+}
+
+.dashboard-theme .dashboard-sidebar-brand .admin-brand {
+  color: #fff;
+  margin-block-end: 1.75rem;
+  font-size: 1.2rem;
+  letter-spacing: .04em;
+}
+
+.dashboard-theme .dashboard-main {
+  width: min(100%, 1440px);
+  margin-inline: auto;
+}
+
+@media (min-width: 801px) {
+  .dashboard-theme {
+    display: grid;
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  .dashboard-theme .admin-shell { display: contents; }
+  .dashboard-theme .admin-topbar { grid-area: 1 / 2; }
+  .dashboard-theme .admin-topbar-inner { justify-content: flex-end; }
+  .dashboard-theme .dashboard-mobile-brand { display: none; }
+  .dashboard-theme .dashboard-sidebar {
+    grid-area: 1 / 1 / 3;
+    inset-block-start: 0;
+    block-size: 100dvh;
+  }
+  .dashboard-theme .dashboard-main { grid-area: 2 / 2; }
+}
+
+@media (max-width: 800px) {
+  .dashboard-theme .dashboard-sidebar-brand { display: none; }
+}

@@ -51,7 +51,7 @@ class PaymentPages
 
         return [
             'payments' => $payments,
-            'paidTotal' => Payment::where('status', 'paid')->sum('amount'),
+            'paidTotal' => Payment::where('status', 'paid')->sum(DB::raw('amount + COALESCE(balance_paid_amount, 0)')),
             'paidCount' => Payment::where('status', 'paid')->count(),
             'pendingCount' => Payment::where('status', 'pending')->count(),
             'refundedTotal' => Payment::where('payments.status', 'refunded')
@@ -70,7 +70,8 @@ class PaymentPages
         ]);
 
         $booking = $payment->booking;
-        $remainingAmount = $booking ? max((float) $booking->original_price - (float) $payment->amount, 0) : null;
+        $remainingAmount = $booking?->outstandingAmount();
+        $booking?->walletTransactions->each(fn ($entry) => $entry->setRelation('booking', $booking));
 
         return [
             'remainingAmount' => $remainingAmount,

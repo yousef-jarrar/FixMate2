@@ -11,9 +11,7 @@ export const api = axios.create({
 })
 
 api.interceptors.request.use(request => {
-  if (request.url?.startsWith('/api/admin/')) {
-    request.headers.set('Accept-Language', getAdminLanguage())
-  }
+  request.headers.set('Accept-Language', getAdminLanguage())
   return request
 })
 

@@ -1,6 +1,7 @@
 import { useAdminLocale } from '../adminLocale'
+import AdminIcon from '../shared/AdminIcon'
 import AdminIconAction from '../shared/AdminIconAction'
-import { useLocation, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import useAdminQuery from '../useAdminQuery'
 import BookingArchive from './BookingArchive'
 import BookingDetails from './BookingDetails'
@@ -18,14 +19,17 @@ export default function BookingDetailsPage({ onSessionExpired }) {
   const backSearch = search || (booking?.archived_at ? '?archived=1' : '')
 
   return (
-    <>
-      <header className="dashboard-heading">
-        <div>
-          <p>{t('Booking #{id}', { id: booking?.id ?? bookingId })}</p>
-          <h1 dir="auto">{booking?.service_name || t('Booking details')}</h1>
-        </div>
-        <AdminIconAction icon="back" label="Back to bookings" directional to={{ pathname: '/admin/bookings', search: backSearch }} />
-      </header>
+    <div className="booking-detail-page">
+      <div className="booking-detail-toolbar">
+        <Link className="booking-detail-back" to={{ pathname: '/admin/bookings', search: backSearch }}>
+          <AdminIcon name="back" size={18} />
+          {t('Back to bookings')}
+        </Link>
+        {booking && !booking.archived_at && (
+          <BookingArchive bookingId={booking.id} onArchived={retry} onSessionExpired={onSessionExpired} />
+        )}
+      </div>
+      {!booking && <h1>{t('Booking details')}</h1>}
       {status === 'loading' && <p className="dashboard-message" role="status">{t('Loading booking details.')}</p>}
       {status === 'forbidden' && (
         <p className="dashboard-message" role="alert">{t('Administrator access is required.')}</p>
@@ -36,16 +40,7 @@ export default function BookingDetailsPage({ onSessionExpired }) {
           {httpStatus !== 404 && <AdminIconAction icon="retry" label="Try again" onClick={retry} />}
         </div>
       )}
-      {booking && (
-        <>
-          <BookingDetails booking={booking} />
-          {!booking.archived_at && (
-            <div className="booking-detail-actions">
-              <BookingArchive bookingId={booking.id} onArchived={retry} onSessionExpired={onSessionExpired} />
-            </div>
-          )}
-        </>
-      )}
-    </>
+      {booking && <BookingDetails booking={booking} />}
+    </div>
   )
 }

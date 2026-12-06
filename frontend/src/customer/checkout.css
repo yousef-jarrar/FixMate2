@@ -1,0 +1,39 @@
+.payment-page, .booking-invoice { max-width: 63rem; margin-inline: auto; }
+.payment-heading { margin-block: .75rem 1rem; padding-block-end: 1rem; border-bottom: 1px solid var(--site-line); }
+.payment-heading h1 { margin: 0; font-size: clamp(1.55rem, 3vw, 2rem); }
+.payment-heading p { margin: .3rem 0 0; color: var(--site-muted); }
+.payment-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 1rem; }
+.payment-grid .payment-panel { padding: clamp(1rem, 3vw, 1.5rem); background: var(--site-panel); }
+.payment-panel h2 { margin: 0 0 .8rem; font-size: 1.2rem; }
+.payment-summary, .payment-summary dd { margin: 0; }
+.payment-summary > div, .payment-amount { display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
+.payment-summary > div { padding-block: .7rem; border-bottom: 1px solid var(--site-line); }
+.payment-summary dt { color: var(--site-muted); }
+.payment-summary dd { text-align: end; font-weight: 700; overflow-wrap: anywhere; }
+.payment-amount { padding: .75rem; border-radius: .6rem; background: var(--site-mint); color: #241904; font-weight: 700; }
+.payment-amount strong { font-size: 1.25rem; white-space: nowrap; }
+.payment-form p { margin-block: .8rem 0; color: var(--site-muted); font-size: .9rem; }
+.payment-form input { width: 100%; background: var(--site-bg); }
+.site-workspace .payment-submit { justify-content: center; width: 100%; min-height: 44px; }
+.payment-deadline { text-align: center; }
+.payment-deadline bdi { font-weight: 700; }
+.booking-invoice { max-width: 57rem; }
+.invoice-actions { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; gap: .75rem; }
+.invoice-paper { overflow: hidden; border: 1px solid var(--site-line); border-radius: .6rem; background: var(--site-panel); }
+.invoice-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; padding: 1.25rem; background: #19293f; color: #fff; }
+.invoice-head :is(h1, h2) { color: inherit; margin: 0; }
+.invoice-head p { margin: .3rem 0; }
+.invoice-content { padding: clamp(.8rem, 3vw, 1.5rem); }
+.invoice-parties { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-bottom: 1rem; }
+.invoice-parties > div, .invoice-totals { padding: .85rem; border: 1px solid var(--site-line); border-radius: .6rem; }
+.invoice-parties span { display: block; color: var(--site-muted); }
+.invoice-totals { width: min(100%, 25rem); margin-block-start: 1rem; margin-inline-start: auto; }
+.invoice-note { font-size: .85rem; color: var(--site-muted); }
+@media (max-width: 700px) { .payment-grid, .invoice-parties { grid-template-columns: minmax(0, 1fr); } }
+@media print {
+  body * { visibility: hidden; }
+  .booking-invoice .invoice-paper, .booking-invoice .invoice-paper * { visibility: visible; }
+  .booking-invoice .invoice-paper { position: absolute; inset: 0; }
+  .booking-invoice .invoice-pay { display: none; }
+  .invoice-head { print-color-adjust: exact; }
+}

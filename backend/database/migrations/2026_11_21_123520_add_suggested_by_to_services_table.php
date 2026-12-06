@@ -6,23 +6,20 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    
-
-
     public function up(): void
-{
-    Schema::table('services', function (Blueprint $table) {
-        $table->foreignId('suggested_by')
-            ->nullable()
-            ->constrained('users')
-            ->restrictOnDelete();
-    });
-}
+    {
+        Schema::table('services', function (Blueprint $table) {
+            $table->foreignId('suggested_by')
+                ->nullable()
+                ->constrained('users')
+                ->restrictOnDelete();
+        });
+    }
 
-public function down(): void
-{
-    Schema::table('services', function (Blueprint $table) {
-        $table->dropConstrainedForeignId('suggested_by');
-    });
-}
+    public function down(): void
+    {
+        Schema::table('services', function (Blueprint $table) {
+            $table->dropConstrainedForeignId('suggested_by');
+        });
+    }
 };

@@ -1,47 +1,61 @@
+import useSiteLanguage from './shared/useSiteLanguage'
+import { Link, useLocation } from 'react-router-dom'
 import useAuth from './useAuth'
+import AccountEntryArtwork from './account/AccountEntryArtwork'
+import './account/account-entry.css'
 import './App.css'
 
 export default function AccountPage() {
+  const { t, direction, language } = useSiteLanguage()
   const { checking, user, busy, error, sessionAvailable, handleSignIn, handleSignOut } = useAuth()
+  const { state } = useLocation()
 
   return (
-    <div className="auth-layout">
-      <main className="auth-card" aria-busy={checking || busy}>
-        <p className="auth-brand">FixMate</p>
+    <div className={checking || user ? 'auth-layout' : 'site-wrap account-entry account-entry-login'} dir={direction} lang={language}>
+      {!checking && !user && <AccountEntryArtwork />}
+      <section className="auth-card" aria-busy={checking || busy}>
+        <Link className="auth-brand" to="/">FixMate2</Link>
         {checking ? (
-          <p role="status">Checking your session.</p>
+          <p role="status">{t('Checking your session.')}</p>
         ) : user ? (
           <>
             <h1>{user.first_name} {user.last_name}</h1>
             <p>{user.email}</p>
+            {['customer', 'vendor'].includes(user.role) && (
+              <Link className="auth-link" to="/technician-application">{t("Technician application")}</Link>
+            )}
             <button type="button" onClick={handleSignOut} disabled={busy}>
-              {busy ? 'Signing out.' : 'Sign out'}
+              {t(busy ? 'Signing out.' : 'Sign out')}
             </button>
           </>
         ) : (
           <>
-            <h1>Sign in</h1>
+            <h1>{t('Sign in')}</h1>
+            {state?.registered && <p className="account-entry-status" role="status">{t(state.technicianRequested
+              ? 'Account created and technician application submitted. Sign in to track its status.'
+              : 'Account created. Sign in to continue.')}</p>}
             {sessionAvailable && (
               <form onSubmit={handleSignIn}>
                 <label>
-                  Email
+                  {t('Email')}
                   <input name="email" type="email" autoComplete="username" required />
                 </label>
                 <label>
-                  Password
+                  {t('Password')}
                   <input name="password" type="password" autoComplete="current-password" required />
                 </label>
                 <label className="auth-remember">
                   <input name="remember" type="checkbox" />
-                  Remember me
+                  {t('Remember me')}
                 </label>
-                <button type="submit" disabled={busy}>{busy ? 'Signing in.' : 'Sign in'}</button>
+                <button type="submit" disabled={busy}>{t(busy ? 'Signing in.' : 'Sign in')}</button>
               </form>
             )}
+            <Link className="auth-link" to="/register" state={{ returnTo: state?.returnTo }}>{t('Create an account')}</Link>
           </>
         )}
-        {error && <p className="auth-error" role="alert">{error}</p>}
-      </main>
+        {error && <p className="auth-error" role="alert">{t(error)}</p>}
+      </section>
     </div>
   )
 }

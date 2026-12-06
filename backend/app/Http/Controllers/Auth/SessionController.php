@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Services\UpdateProfile;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -35,9 +36,7 @@ class SessionController extends Controller
         $request->session()->forget('url.intended');
 
         if (! $request->expectsJson()) {
-            return $guard->user()->role === 'admin'
-                ? redirect()->away(config('app.frontend_url').'/admin/dashboard')
-                : redirect()->route('home');
+            return redirect()->away(config('app.frontend_url').'/');
         }
 
         return response()->json([
@@ -63,7 +62,13 @@ class SessionController extends Controller
 
     public function user(Request $request): JsonResponse
     {
-        return response()->json($request->user()->only(['id', 'first_name', 'last_name', 'email', 'role']))
+        $user = $request->user();
+        $details = $user->only(['id', 'first_name', 'last_name', 'email', 'role']);
+        if (in_array($user->role, ['customer', 'vendor'], true)) {
+            $details['profile_photo_url'] = UpdateProfile::photoUrl($user);
+        }
+
+        return response()->json($details)
             ->header('Cache-Control', 'no-store, private');
     }
 }

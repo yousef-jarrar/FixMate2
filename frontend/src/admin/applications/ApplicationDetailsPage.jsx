@@ -4,7 +4,7 @@ import AdminAction from '../shared/AdminAction'
 import AdminDownload from '../shared/AdminDownload'
 import AdminFields from '../shared/AdminFields'
 import AdminRecordPage from '../shared/AdminRecordPage'
-import { label } from '../shared/adminDisplay'
+import { adminDate, label } from '../shared/adminDisplay'
 
 export default function ApplicationDetailsPage({ onSessionExpired }) {
   const { t } = useAdminLocale()
@@ -19,7 +19,8 @@ export default function ApplicationDetailsPage({ onSessionExpired }) {
         const documentFields = jordanian
           ? [[t('National number'), application.national_number]]
           : [
-              [t('Permit expiry'), application.permit_expiry_date],
+              [t('Country of origin'), application.country_of_origin],
+              [t('Permit expiry'), adminDate(application.permit_expiry_date)],
               [t('Work permit'), application.permit_url && (
                 <AdminDownload label={t('Download permit')} url={application.permit_url} fallbackName="work-permit" onSessionExpired={onSessionExpired} />
               )],
@@ -28,7 +29,7 @@ export default function ApplicationDetailsPage({ onSessionExpired }) {
         return (
           <AdminFields title={application.name || t('Applicant')} fields={[
             [t('Status'), t(label(application.status))], [t('Work type'), application.work_type], [t('Experience (years)'), application.experience_years],
-            [t('Applied'), application.applied_at], [t('About'), application.bio], [t('Nationality'), t(label(application.nationality))],
+            [t('Applied'), adminDate(application.applied_at)], [t('About'), application.bio], [t('Nationality'), t(label(application.nationality))],
             ...documentFields,
           ]}>
             {application.status === 'pending' && (

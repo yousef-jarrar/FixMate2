@@ -12,9 +12,10 @@ class PaymentResource extends AdminResource
 
         return $this->resource->only(['id', 'booking_id', 'status', 'amount', 'payment_method']) + [
             'customer_name' => $this->name($booking?->customer),
-            'service_name' => __($booking?->service_name ?? '', [], 'en'),
+            'service_name' => __($booking?->service_name ?? ''),
             'booking_archived' => $booking?->trashed() ?? false,
             'paid_at' => $this->paid_at?->format('Y-m-d H:i'),
+            'total_received' => $this->status === 'paid' ? round((float) $this->amount + (float) $this->balance_paid_amount, 2) : null,
         ];
     }
 }

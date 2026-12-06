@@ -7,9 +7,6 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    
-
-
     public function up(): void
     {
         Schema::create('sessions', function (Blueprint $table) {
@@ -21,9 +18,6 @@ return new class extends Migration
             $table->integer('last_activity')->index();
         });
     }
-
-    
-
 
     public function down(): void
     {

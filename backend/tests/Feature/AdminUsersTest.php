@@ -2,10 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Models\Payment;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Tests\Concerns\CreatesBookings;
 use Tests\TestCase;
 
@@ -69,8 +69,8 @@ class AdminUsersTest extends TestCase
         $booking = $this->booking();
         $offer = $booking->vendorService;
         $vendor = $offer->vendor;
-        DB::table('services')->where('id', $offer->service_id)->update(['suggested_by' => $vendor->id]);
-        DB::table('payments')->insert(['booking_id' => $booking->id, 'amount' => '27.50', 'status' => 'paid']);
+        $offer->service()->update(['suggested_by' => $vendor->id]);
+        Payment::create(['booking_id' => $booking->id, 'amount' => '27.50', 'status' => 'paid']);
         $this->actingAs($admin);
 
         $this->deleteJson(route('api.admin.users.destroy', $admin))->assertUnprocessable();

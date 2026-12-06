@@ -16,12 +16,19 @@ class BookingDetailResource extends BookingListResource
         $cancelledBy = $booking->cancelledByUser;
 
         return parent::toArray($request) + [
-            'service_description' => filled($booking->service_description) ? __($booking->service_description, [], 'en') : null,
+            'service_description' => filled($booking->service_description) ? __($booking->service_description) : null,
             'customer_email' => $booking->customer?->email,
             'technician_email' => $booking->vendorService?->vendor?->email,
+            'visit_area' => $booking->visit_area,
+            'rapid_fee' => $booking->rapid_fee,
+            'location' => $booking->visitLocation(),
+            'earnings' => $booking->walletTransactions->first()?->serviceEarnings($booking),
             'archived_at' => $booking->deleted_at?->toIso8601String(),
             'payment' => $payment ? $payment->only(['id', 'status', 'amount']) + [
                 'paid_at' => $payment->paid_at?->toIso8601String(),
+                'balance_paid_amount' => $payment->balance_paid_amount,
+                'balance_paid_at' => $payment->balance_paid_at?->toIso8601String(),
+                'remaining_amount' => $booking->outstandingAmount(),
             ] : null,
             'refund' => $refund?->only(['status', 'reason', 'refund_amount']),
             'objection_deadline' => $booking->objection_deadline?->toIso8601String(),

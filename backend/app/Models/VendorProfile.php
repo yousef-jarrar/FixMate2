@@ -8,11 +8,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class VendorProfile extends Model
 {
-    protected $hidden = ['national_number', 'work_permit_path'];
+    protected $hidden = ['national_number', 'work_permit_path', 'country_of_origin'];
 
     protected function casts(): array
     {
-        return ['applied_at' => 'datetime', 'permit_expiry_date' => 'date', 'national_number' => 'encrypted'];
+        return ['applied_at' => 'datetime', 'permit_expiry_date' => 'date', 'national_number' => 'encrypted', 'service_areas' => 'array'];
     }
 
     public function readableNationalNumber(): ?string

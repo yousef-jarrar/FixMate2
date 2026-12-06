@@ -3,11 +3,10 @@ import AdminIconAction from '../shared/AdminIconAction'
 import { Link, useSearchParams } from 'react-router-dom'
 import BookingDepositSettings from './BookingDepositSettings'
 import BookingFilters from './BookingFilters'
-import BookingTable from './BookingTable'
+import { selectedBookingFilters } from '../../shared/bookingFilters'
+import BookingList from '../../shared/BookingList'
 import useAdminQuery from '../useAdminQuery'
 import './bookings.css'
-
-const filterKeys = ['q', 'status', 'from', 'to']
 
 function bookingSearch(filters, view, page = 1) {
   const params = new URLSearchParams(filters)
@@ -37,13 +36,9 @@ function Pagination({ pagination, pageLink }) {
 }
 
 export default function BookingsPage({ onSessionExpired }) {
-  const { t } = useAdminLocale()
+  const { t, language } = useAdminLocale()
   const [search, setSearch] = useSearchParams()
-  const filters = new URLSearchParams()
-  for (const key of filterKeys) {
-    const value = search.get(key)
-    if (value) filters.set(key, value)
-  }
+  const filters = selectedBookingFilters(search)
 
   const view = search.get('archived') === '1' ? 'archived' : search.get('full') === '1' ? 'full' : 'recent'
   const requestedPage = Number(search.get('page'))
@@ -54,13 +49,7 @@ export default function BookingsPage({ onSessionExpired }) {
 
   function applyFilters(event) {
     event.preventDefault()
-    const form = new FormData(event.currentTarget)
-    const selected = new URLSearchParams()
-
-    for (const key of filterKeys) {
-      const value = form.get(key)?.trim()
-      if (value) selected.set(key, value)
-    }
+    const selected = selectedBookingFilters(new FormData(event.currentTarget))
     const next = bookingSearch(selected, view)
     if (next.toString() === search.toString()) retry()
     else setSearch(next)
@@ -71,30 +60,20 @@ export default function BookingsPage({ onSessionExpired }) {
   }
 
   return (
-    <>
-      <header className="dashboard-heading">
+    <div className="booking-list-page">
+      <header className="booking-detail-hero booking-list-hero">
         <h1>{t('Bookings')}</h1>
+        <nav aria-label={t('Booking history')} className="bookings-views">
+          {[
+            ['recent', 'Recent bookings'],
+            ['full', 'Full history'],
+            ['archived', 'Archived'],
+          ].map(([value, label]) => (
+            <Link key={value} to={{ search: bookingSearch(filters, value).toString() }}
+              aria-current={value === view ? 'page' : undefined}>{t(label)}</Link>
+          ))}
+        </nav>
       </header>
-
-      <nav aria-label={t('Booking history')} className="bookings-views">
-        {[
-          ['recent', t('Recent bookings')],
-          ['full', t('Full history')],
-          ['archived', t('Archived')],
-        ].map(([value, label]) => (
-          <Link
-            key={value}
-            to={{ search: bookingSearch(filters, value).toString() }}
-            aria-current={value === view ? 'page' : undefined}
-          >
-            {t(label)}
-          </Link>
-        ))}
-      </nav>
-
-      {status === 'ready' && view !== 'archived' && (
-        <BookingDepositSettings percentage={data.depositPercentage} onSessionExpired={onSessionExpired} />
-      )}
 
       <BookingFilters
         key={filters.toString()}
@@ -103,6 +82,12 @@ export default function BookingsPage({ onSessionExpired }) {
         clearTo={{ search: bookingSearch({}, view).toString() }}
         onSubmit={applyFilters}
       />
+      {status === 'ready' && view !== 'archived' && (
+        <details className="dashboard-panel booking-list-settings">
+          <summary>{t('Booking settings')}</summary>
+          <BookingDepositSettings percentage={data.depositPercentage} rapidFee={data.rapidFee} onSessionExpired={onSessionExpired} />
+        </details>
+      )}
 
       {status === 'loading' && <p className="dashboard-message" role="status">{t('Loading bookings.')}</p>}
       {status === 'forbidden' && <p className="dashboard-message" role="alert">{t('Administrator access is required.')}</p>}
@@ -121,15 +106,18 @@ export default function BookingsPage({ onSessionExpired }) {
         </div>
       )}
       {status === 'ready' && (
-        <section className="dashboard-panel bookings-results" aria-labelledby="bookings-results-heading">
+        <section className="bookings-results" aria-labelledby="bookings-results-heading">
           <div className="dashboard-panel-heading">
             <h2 id="bookings-results-heading">{t('Booking list')}</h2>
-            <span>{data.pagination.total.toLocaleString('en-JO')} {data.pagination.total === 1 ? t('result') : t('results')}</span>
+            <span><bdi>{data.pagination.total.toLocaleString(language === 'ar' ? 'ar-JO' : 'en-JO')}</bdi> {data.pagination.total === 1 ? t('result') : t('results')}</span>
           </div>
-          <BookingTable bookings={data.data} listSearch={bookingSearch(filters, view, page).toString()} />
+          <BookingList bookings={data.data} label="Booking list" empty="No bookings match the current view."
+            details={booking => <div><dt>{t('Technician')}</dt><dd><bdi>{booking.technician_name || '–'}</bdi></dd></div>}
+            actions={booking => <AdminIconAction icon="view" label="View booking" showLabel
+              to={{ pathname: `/admin/bookings/${booking.id}`, search: query.toString() }} />} />
           <Pagination pagination={data.pagination} pageLink={pageLink} />
         </section>
       )}
-    </>
+    </div>
   )
 }

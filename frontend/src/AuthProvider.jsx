@@ -91,7 +91,11 @@ export default function AuthProvider({ children }) {
     setError('Your session ended. Sign in again.')
   }, [])
 
-  const session = { user, checking, busy, error, sessionAvailable, handleSignIn, handleSignOut, expireSession }
+  function updateUser(fields) {
+    setUser(current => current ? { ...current, ...fields } : current)
+  }
+
+  const session = { user, checking, busy, error, sessionAvailable, handleSignIn, handleSignOut, expireSession, updateUser }
 
   return <AuthContext value={session}>{children}</AuthContext>
 }

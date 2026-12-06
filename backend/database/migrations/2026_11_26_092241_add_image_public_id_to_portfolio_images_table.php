@@ -22,7 +22,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('portfolio_images', function (Blueprint $table) {
-              $table->dropColumn('image_public_id');
+            $table->dropColumn('image_public_id');
         });
     }
 };

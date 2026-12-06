@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import AdminListing from '../shared/AdminListing'
 import AdminSummary from '../shared/AdminSummary'
 import AdminTable from '../shared/AdminTable'
-import { label, recordLink } from '../shared/adminDisplay'
+import { adminDate, label, recordLink } from '../shared/adminDisplay'
 
 const fields = [
   { name: 'q', label: 'Search messages', placeholder: 'Subject, sender, or email', maxLength: 100 },
@@ -22,7 +22,7 @@ export default function MessagesPage({ onSessionExpired }) {
           [t('Message'), message => <Link to={recordLink(`/admin/messages/${message.id}`, search)}>#{message.id} {message.subject}</Link>],
           [t('Preview'), message => <span dir="auto">{message.preview}</span>],
           [t('Sender'), message => message.sender_name], [t('Role'), message => t(label(message.sender_role))],
-          [t('Received'), message => message.created_at], [t('Status'), message => t(label(message.status))],
+          [t('Received'), message => adminDate(message.created_at)], [t('Status'), message => t(label(message.status))],
         ]} />
       )}
     </AdminListing>

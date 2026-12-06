@@ -48,14 +48,14 @@ class AdminBookingPages
             'statuses' => self::STATUSES,
             'activeCount' => Booking::count(),
             'archivedCount' => Booking::onlyTrashed()->count(),
-            'depositPercentage' => $showArchived ? null : BookingSetting::find(BookingSetting::BOOKING_POLICY_ID)?->deposit_percentage,
+            'depositPercentage' => $showArchived ? null : BookingSetting::depositPercentage(),
         ];
     }
 
     private function filteredBookings(array $filters, bool $showArchived): Builder
     {
         $search = trim($filters['q'] ?? '');
-        $query = Booking::with(['customer', 'vendorService.vendor']);
+        $query = Booking::with(['customer', 'vendorService.vendor', 'payment']);
 
         if ($showArchived) {
             $query->onlyTrashed();
@@ -96,7 +96,8 @@ class AdminBookingPages
 
     public function loadDetails(Booking $booking): void
     {
-        $booking->load(['customer', 'vendorService.vendor', 'payment', 'refundRequest', 'cancelledByUser']);
+        $booking->load(['customer', 'vendorService.vendor', 'payment', 'refundRequest', 'cancelledByUser',
+            'walletTransactions' => fn ($entries) => $entries->servicePayouts()]);
         if ($booking->cancellation_refund_amount !== null) {
             $booking->loadSum(['walletTransactions as cancellation_vendor_amount' => fn ($entries) => $entries->whereIn('transaction_type', ['penalty', 'refund_share'])], 'amount');
         }

@@ -1,0 +1,109 @@
+<?php
+
+namespace App\Services\Customer;
+
+use App\Models\Booking;
+use App\Models\BookingSetting;
+use App\Models\Notification;
+use App\Models\RapidRequest;
+use App\Models\User;
+use App\Models\VendorService;
+use App\Services\Vendor\VendorBookings;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+
+class RapidDispatch
+{
+    public const WINDOW_HOURS = 3;
+
+    public function __construct(
+        private NearbyTechnicians $technicians,
+        private CustomerSchedule $schedule,
+        private CustomerBookings $bookings,
+        private VendorBookings $decisions,
+    ) {}
+
+    public function send(User $customer, array $data): RapidRequest
+    {
+        return DB::transaction(function () use ($customer, $data) {
+            User::lockForUpdate()->findOrFail($customer->id);
+            abort_if(RapidRequest::where('customer_id', $customer->id)->whereNull('booking_id')->where('expires_at', '>', now())->exists(),
+                409, 'You already have an active quick repair request.');
+
+            $fee = BookingSetting::rapidFee();
+            abort_if((int) round((float) ($data['quoted_rapid_fee'] ?? 0) * 100) !== (int) round((float) $fee * 100),
+                409, 'The quick repair fee changed. Search again to see the new total.');
+            unset($data['quoted_rapid_fee']);
+            $offers = $this->matches($customer, $data, $fee)->pluck('offer');
+            abort_if($offers->isEmpty(), 409, __('No matching technician is available in this area for the selected budget.'));
+
+            $request = RapidRequest::forceCreate($data + [
+                'customer_id' => $customer->id, 'expires_at' => now()->addMinutes(Booking::RESPONSE_MINUTES), 'rapid_fee' => $fee,
+            ]);
+            $request->offers()->attach($offers->pluck('id')->all());
+            foreach ($offers->unique('vendor_id') as $offer) {
+                Notification::create([
+                    'user_id' => $offer->vendor_id,
+                    'type' => 'booking',
+                    'title' => 'Quick repair request #'.$request->id,
+                    'message' => 'A matching request is available under Quick repairs for '.$data['area'].'.',
+                ]);
+            }
+
+            return $request;
+        }, 3);
+    }
+
+    public function matches(User $customer, array $data, string $fee): Collection
+    {
+        return $this->technicians->offers($data['service_id'])
+            ->when(isset($data['max_price']), fn ($query) => $query->whereRaw('price + ? <= ?', [$fee, $data['max_price']]))
+            ->get()
+            ->filter(fn (VendorService $offer) => $this->technicians->covers($offer, $data['area']))
+            ->map(fn (VendorService $offer) => ['offer' => $offer, 'slot' => $this->nextSlot($customer, $offer)])
+            ->filter(fn (array $match) => $match['slot'] !== null);
+    }
+
+    public function accept(User $vendor, string $id): Booking
+    {
+        return DB::transaction(function () use ($vendor, $id) {
+            $request = RapidRequest::lockForUpdate()->findOrFail($id);
+            abort_unless($request->offers()->where('vendor_id', $vendor->id)->exists(), 404);
+            abort_if($request->booking_id || $request->expires_at->isPast(), 409, 'This request is no longer available.');
+            $offer = $this->technicians->offers($request->service_id)->where('vendor_id', $vendor->id)
+                ->whereRaw('price + ? <= ?', [$request->rapid_fee, $request->max_price])->get()
+                ->first(fn (VendorService $candidate) => $this->technicians->covers($candidate, $request->area));
+            abort_if(! $offer, 409, 'The service or coverage has changed.');
+            $slot = $this->nextSlot($request->customer, $offer);
+            abort_if(! $slot, 409, 'You have no matching time available.');
+
+            $booking = $this->bookings->store($request->customer, (string) $offer->id, $slot + [
+                'quoted_price' => $offer->price,
+                'quoted_duration' => $offer->durationMinutes(),
+                'rapid_fee' => $request->rapid_fee,
+                'visit_area' => $request->area,
+                'visit_latitude' => $request->latitude,
+                'visit_longitude' => $request->longitude,
+            ]);
+            $this->decisions->decide($vendor, (string) $booking->id, 'approved');
+            $request->forceFill(['booking_id' => $booking->id])->save();
+
+            return $booking;
+        }, 3);
+    }
+
+    private function nextSlot(User $customer, VendorService $offer): ?array
+    {
+        $now = now(Booking::SCHEDULE_TIMEZONE);
+        $deadline = $now->copy()->addHours(self::WINDOW_HOURS);
+        foreach (array_unique([$now->toDateString(), $deadline->toDateString()]) as $date) {
+            foreach ($this->schedule->slots($customer, $offer, $date) as $slot) {
+                if ($date.' '.$slot['start_time'] <= $deadline->toDateTimeString()) {
+                    return $slot + ['date' => $date];
+                }
+            }
+        }
+
+        return null;
+    }
+}

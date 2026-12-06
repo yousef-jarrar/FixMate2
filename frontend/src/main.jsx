@@ -4,13 +4,21 @@ import { BrowserRouter } from 'react-router-dom'
 import './index.css'
 import App from './App.jsx'
 import AuthProvider from './AuthProvider.jsx'
+import SiteLanguageProvider from './shared/SiteLanguageProvider.jsx'
 
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <BrowserRouter>
-      <AuthProvider>
-        <App />
-      </AuthProvider>
-    </BrowserRouter>
-  </StrictMode>,
-)
+if (import.meta.env.DEV && !import.meta.env.VITE_BACKEND_URL && window.location.hostname === 'localhost') {
+  // Use the same host as the default Laravel API for Sanctum's session cookies.
+  const address = new URL(window.location.href)
+  address.hostname = '127.0.0.1'
+  window.location.replace(address)
+} else {
+  createRoot(document.getElementById('root')).render(
+    <StrictMode>
+      <BrowserRouter>
+        <AuthProvider>
+          <SiteLanguageProvider><App /></SiteLanguageProvider>
+        </AuthProvider>
+      </BrowserRouter>
+    </StrictMode>,
+  )
+}

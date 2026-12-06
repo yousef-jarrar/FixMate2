@@ -3,9 +3,9 @@ import AdminIconAction from '../shared/AdminIconAction'
 import { useState } from 'react'
 import useAdminMutation from '../useAdminMutation'
 
-export default function BookingDepositSettings({ percentage, onSessionExpired }) {
+function PolicyField({ initial, field, endpoint, title, help, label, savedMessage, failureMessage, min, max, step, onSessionExpired }) {
   const { t } = useAdminLocale()
-  const [value, setValue] = useState(percentage ?? '')
+  const [value, setValue] = useState(initial ?? '')
   const [saved, setSaved] = useState(false)
   const { run, pending, error, clearError } = useAdminMutation(onSessionExpired)
 
@@ -14,33 +14,33 @@ export default function BookingDepositSettings({ percentage, onSessionExpired })
     setSaved(false)
     const result = await run({
       method: 'put',
-      url: '/api/admin/booking-settings/deposit',
-      data: { deposit_percentage: Number(value) },
-      failureMessage: t('Could not save the deposit percentage. Try again.'),
-      field: 'deposit_percentage',
+      url: '/api/admin/booking-settings/' + endpoint,
+      data: { [field]: Number(value) },
+      failureMessage: t(failureMessage),
+      field,
     })
     setSaved(result.ok)
   }
 
   return (
-    <section className="dashboard-panel booking-deposit" aria-labelledby="booking-deposit-title">
+    <section className="dashboard-panel booking-deposit" aria-labelledby={field + '-title'}>
       <div>
-        <h2 id="booking-deposit-title">{t('Deposit settings')}</h2>
-        <p id="booking-deposit-help">{t('Applies to new bookings.')}</p>
+        <h2 id={field + '-title'}>{t(title)}</h2>
+        <p id={field + '-help'}>{t(help)}</p>
       </div>
       <form onSubmit={save} aria-busy={pending}>
         <div className="bookings-field">
-          <label htmlFor="booking-deposit-percentage">{t('Deposit percentage (%)')}</label>
+          <label htmlFor={field}>{t(label)}</label>
           <input
-            id="booking-deposit-percentage"
+            id={field}
             type="number"
-            min="1"
-            max="100"
-            step="1"
+            min={min}
+            max={max}
+            step={step}
             required
             value={value}
             disabled={pending}
-            aria-describedby="booking-deposit-help"
+            aria-describedby={field + '-help'}
             onChange={event => {
               setValue(event.target.value)
               setSaved(false)
@@ -48,10 +48,23 @@ export default function BookingDepositSettings({ percentage, onSessionExpired })
             }}
           />
         </div>
-        <AdminIconAction icon="save" label={pending ? "Saving." : "Save deposit"} type="submit" disabled={pending} />
+        <AdminIconAction icon="save" label={pending ? 'Saving.' : field === 'rapid_fee' ? 'Save quick repair fee' : 'Save deposit'} type="submit" disabled={pending} />
       </form>
-      {saved && <p role="status">{t('Deposit percentage saved.')}</p>}
+      {saved && <p role="status">{t(savedMessage)}</p>}
       {error && <p role="alert" dir="auto">{error}</p>}
     </section>
   )
+}
+
+export default function BookingDepositSettings({ percentage, rapidFee, onSessionExpired }) {
+  return <div className="booking-policy-grid">
+    <PolicyField initial={percentage} field="deposit_percentage" endpoint="deposit"
+      title="Deposit settings" label="Deposit percentage (%)" help="Applies to all open bookings with an unpaid deposit."
+      savedMessage="Deposit percentage saved." failureMessage="Could not save the deposit percentage. Try again."
+      min="1" max="100" step="1" onSessionExpired={onSessionExpired} />
+    <PolicyField initial={rapidFee} field="rapid_fee" endpoint="rapid-fee"
+      title="Quick repair fee" label="Fee amount (JOD)" help="Added to new quick repair requests. Enter 0 to disable the fee."
+      savedMessage="Quick repair fee saved." failureMessage="Could not save the quick repair fee. Try again."
+      min="0" max="99999" step=".01" onSessionExpired={onSessionExpired} />
+  </div>
 }

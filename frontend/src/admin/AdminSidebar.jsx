@@ -30,10 +30,11 @@ const navigation = [
   ]],
 ]
 
-export default function AdminSidebar({ onNavigate }) {
+export default function AdminSidebar({ onNavigate, brand, mobileLinks }) {
   const { t } = useAdminLocale()
   return (
     <nav id="admin-sidebar" className="dashboard-sidebar" aria-label={t('Admin navigation')}>
+      {brand}
       {navigation.map(([title, links]) => (
         <div className="dashboard-nav-group" key={title}>
           {title && <p>{t(title)}</p>}
@@ -45,6 +46,7 @@ export default function AdminSidebar({ onNavigate }) {
           ))}
         </div>
       ))}
+      {mobileLinks}
     </nav>
   )
 }

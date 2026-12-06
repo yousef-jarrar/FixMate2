@@ -6,6 +6,7 @@ use App\Models\Booking;
 use App\Models\Category;
 use App\Models\ContactMessage;
 use App\Models\Payment;
+use App\Models\RecurringAvailability;
 use App\Models\RefundRequest;
 use App\Models\Review;
 use App\Models\Service;
@@ -213,8 +214,8 @@ class AdminWalkthroughSeeder extends Seeder
             'start_time' => $start,
             'end_time' => $end,
         ];
-        $slotId = DB::table('recurring_availability')->where($slot)->value('id')
-            ?? DB::table('recurring_availability')->insertGetId($slot + ['is_active' => true]);
+        $availability = RecurringAvailability::where($slot)->first()
+            ?? RecurringAvailability::forceCreate($slot + ['is_active' => true]);
 
         $created = $visit->copy()->subDays(2);
         if ($created->gte($anchor)) {
@@ -227,7 +228,7 @@ class AdminWalkthroughSeeder extends Seeder
         $cancelled = $status === 'cancelled' ? ($outcome === 'cancelled-late' ? $visit->copy()->subMinutes(30) : $created->copy()->addHours(2)) : null;
 
         $booking = Booking::create($key + [
-            'availability_id' => $slotId,
+            'availability_id' => $availability->id,
             'end_time' => $end,
             'service_name' => $offer->service->name,
             'service_description' => $offer->service->description,

@@ -3,11 +3,11 @@
 namespace Tests\Feature;
 
 use App\Models\Category;
+use App\Models\Service;
 use App\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -21,7 +21,7 @@ class AdminCategoryManagementTest extends TestCase
         $this->category('Fixture electrical');
         $this->category('Archived plumbing', true);
         foreach ([[false, true], [false, false], [true, true]] as [$deleted, $active]) {
-            DB::table('services')->insert(['category_id' => $first->id, 'name' => 'Fixture service', 'description' => 'Fixture',
+            Service::forceCreate(['category_id' => $first->id, 'name' => 'Fixture service', 'description' => 'Fixture',
                 'image' => 'fixture.jpg', 'approval_status' => 'approved', 'is_deleted' => $deleted, 'is_active' => $active]);
         }
 
@@ -55,10 +55,10 @@ class AdminCategoryManagementTest extends TestCase
         Storage::disk('public')->assertExists($category->image);
         Storage::disk('public')->assertMissing($previous);
 
-        $service = DB::table('services')->insertGetId(['category_id' => $category->id, 'name' => 'Fixture', 'description' => 'Fixture', 'image' => 'fixture.jpg', 'approval_status' => 'approved']);
+        $service = Service::forceCreate(['category_id' => $category->id, 'name' => 'Fixture', 'description' => 'Fixture', 'image' => 'fixture.jpg', 'approval_status' => 'approved']);
         $this->deleteJson(route('api.admin.categories.destroy', $category))->assertNoContent();
         $this->assertTrue($category->refresh()->is_deleted);
-        $this->assertDatabaseHas('services', ['id' => $service, 'category_id' => $category->id]);
+        $this->assertDatabaseHas('services', ['id' => $service->id, 'category_id' => $category->id]);
         Storage::disk('public')->assertExists($category->image);
         $this->putJson($update)->assertNotFound();
         $this->get(route('category.image.show', $category))->assertNotFound();

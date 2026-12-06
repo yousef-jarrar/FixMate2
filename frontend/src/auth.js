@@ -10,6 +10,11 @@ export async function signIn(credentials) {
   await api.post('/login', credentials)
 }
 
+export async function registerAccount(details) {
+  await api.get('/sanctum/csrf-cookie')
+  await api.post('/register', details)
+}
+
 export async function signOut() {
   await api.get('/sanctum/csrf-cookie')
   await api.post('/logout')

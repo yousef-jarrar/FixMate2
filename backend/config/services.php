@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    'fixmate_ai' => [
+        'url' => env('FIXMATE_OLLAMA_URL', 'http://127.0.0.1:11434'),
+        'model' => env('FIXMATE_OLLAMA_MODEL', 'gemma3:4b'),
+    ],
+
 ];

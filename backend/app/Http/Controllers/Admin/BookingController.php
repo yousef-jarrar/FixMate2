@@ -24,6 +24,7 @@ class BookingController extends Controller
             'activeCount' => $data['activeCount'],
             'archivedCount' => $data['archivedCount'],
             'depositPercentage' => $data['depositPercentage'],
+            'rapidFee' => BookingSetting::rapidFee(),
             'pagination' => AdminPageResponse::pagination($bookings),
         ];
 
@@ -44,7 +45,15 @@ class BookingController extends Controller
     {
         BookingSetting::setDepositPercentage($request->integer('deposit_percentage'));
 
-        return $this->updated(__('تم حفظ نسبة العربون للحجوزات الجديدة.'));
+        return $this->updated(__('The deposit percentage was saved for unpaid bookings.'));
+    }
+
+    public function updateRapidFee(Request $request): JsonResponse
+    {
+        $data = $request->validate(['rapid_fee' => ['required', 'numeric', 'decimal:0,2', 'between:0,99999']]);
+        BookingSetting::setRapidFee((string) $data['rapid_fee']);
+
+        return $this->updated(__('Quick repair fee saved.'));
     }
 
     public function destroy(Booking $booking): JsonResponse

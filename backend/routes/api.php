@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Account\NotificationController;
+use App\Http\Controllers\Account\ProfileController;
+use App\Http\Controllers\Account\TechnicianApplicationController as AccountTechnicianApplicationController;
 use App\Http\Controllers\Admin\BookingController;
 use App\Http\Controllers\Admin\CancellationController;
 use App\Http\Controllers\Admin\CategoryController;
@@ -14,14 +17,39 @@ use App\Http\Controllers\Admin\TechnicianApplicationController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\WalletController;
 use App\Http\Controllers\Auth\SessionController;
+use App\Http\Controllers\Customer\BookingActionController;
+use App\Http\Controllers\Customer\BookingController as CustomerBookingController;
+use App\Http\Controllers\Customer\CardCheckoutController;
+use App\Http\Controllers\Customer\DiagnosisController;
+use App\Http\Controllers\Customer\DispatchController as CustomerDispatchController;
+use App\Http\Controllers\Customer\FavoriteController;
+use App\Http\Controllers\Customer\OfferController as CustomerOfferController;
+use App\Http\Controllers\Customer\ReplacementBookingController;
+use App\Http\Controllers\DashboardComparisonController;
+use App\Http\Controllers\PublicSite\ContactController;
+use App\Http\Controllers\PublicSite\HomeController;
+use App\Http\Controllers\PublicSite\OfferController as PublicOfferController;
+use App\Http\Controllers\PublicSite\TechnicianController;
+use App\Http\Controllers\Vendor\AvailabilityController as VendorAvailabilityController;
+use App\Http\Controllers\Vendor\BookingController as VendorBookingController;
+use App\Http\Controllers\Vendor\CatalogServiceController;
+use App\Http\Controllers\Vendor\CoverageController;
+use App\Http\Controllers\Vendor\DashboardController as VendorDashboardController;
+use App\Http\Controllers\Vendor\DispatchController as VendorDispatchController;
+use App\Http\Controllers\Vendor\PortfolioController;
+use App\Http\Controllers\Vendor\VendorServiceController;
+use App\Http\Controllers\Vendor\WalletController as VendorWalletController;
 use App\Http\Middleware\ActiveAdmin;
+use App\Http\Middleware\ActiveCustomer;
 use App\Http\Middleware\ActiveUser;
+use App\Http\Middleware\ActiveVendor;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('admin')->name('api.admin.')->middleware([SetLocale::class, 'auth:sanctum', ActiveAdmin::class])->group(function () {
     Route::get('dashboard', [DashboardController::class, 'overview'])->name('dashboard');
     Route::get('dashboard/overview', [DashboardController::class, 'overview'])->name('dashboard.overview');
+    Route::get('dashboard/comparison', DashboardComparisonController::class)->name('dashboard.comparison');
     Route::get('dashboard/activity/{type}', [DashboardController::class, 'activity'])->whereIn('type', ['reviews', 'refunds'])->name('dashboard.activity');
     Route::get('users', [UserController::class, 'index'])->name('users.index');
     Route::get('users/{user}', [UserController::class, 'show'])->whereNumber('user')->name('users.show');
@@ -40,6 +68,7 @@ Route::prefix('admin')->name('api.admin.')->middleware([SetLocale::class, 'auth:
     Route::get('bookings/{booking}', [BookingController::class, 'show'])->whereNumber('booking')->withTrashed()->name('bookings.show');
     Route::delete('bookings/{booking}', [BookingController::class, 'destroy'])->whereNumber('booking')->name('bookings.destroy');
     Route::put('booking-settings/deposit', [BookingController::class, 'updateDeposit'])->name('booking-settings.deposit');
+    Route::put('booking-settings/rapid-fee', [BookingController::class, 'updateRapidFee'])->name('booking-settings.rapid-fee');
     Route::get('services', [ServiceCatalogController::class, 'index'])->name('services.index');
     Route::post('services', [ServiceCatalogController::class, 'store'])->name('services.store');
     Route::put('services/{service}', [ServiceCatalogController::class, 'update'])->whereNumber('service')->name('services.update');
@@ -67,3 +96,88 @@ Route::prefix('admin')->name('api.admin.')->middleware([SetLocale::class, 'auth:
 
 Route::get('/user', [SessionController::class, 'user'])
     ->middleware(['auth:sanctum', ActiveUser::class]);
+
+Route::prefix('site')->name('api.site.')->group(function () {
+    Route::get('home', HomeController::class)->middleware('throttle:120,1,site-browse:')->name('home');
+    Route::get('offers', [PublicOfferController::class, 'index'])->middleware('throttle:120,1,site-browse:')->name('offers.index');
+    Route::get('categories', [PublicOfferController::class, 'categories'])->middleware('throttle:120,1,site-browse:')->name('categories.index');
+    Route::get('locations', [PublicOfferController::class, 'locations'])->middleware('throttle:120,1,site-browse:')->name('locations');
+    Route::get('offers/{offer}', [PublicOfferController::class, 'show'])->whereNumber('offer')->middleware('throttle:120,1,site-browse:')->name('offers.show');
+    Route::get('offers/{offer}/image', [PublicOfferController::class, 'image'])->whereNumber('offer')->name('offers.image');
+    Route::get('technicians', [TechnicianController::class, 'index'])->middleware('throttle:120,1,site-browse:')->name('technicians.index');
+    Route::get('technician-trades', [TechnicianController::class, 'trades'])->name('technicians.trades');
+    Route::get('technicians/{technician}', [TechnicianController::class, 'show'])->whereNumber('technician')->middleware('throttle:120,1,site-browse:')->name('technicians.show');
+    Route::get('technicians/{technician}/photo', [TechnicianController::class, 'photo'])->whereNumber('technician')->middleware('throttle:120,1,site-browse:')->name('technicians.photo');
+    Route::get('portfolio/{image}/photo', [TechnicianController::class, 'image'])->whereNumber('image')->name('portfolio.image');
+    Route::post('contact', [ContactController::class, 'store'])->middleware(['auth:sanctum', ActiveUser::class, 'throttle:6,1,site-contact:'])->name('contact.store');
+});
+
+Route::prefix('customer')->name('api.customer.')->middleware(['auth:sanctum', ActiveCustomer::class])->group(function () {
+    Route::get('profile', [ProfileController::class, 'show'])->name('profile.show');
+    Route::post('profile', [ProfileController::class, 'update'])->middleware('throttle:10,1,profile-update:')->name('profile.update');
+    Route::get('profile/photo', [ProfileController::class, 'photo'])->name('profile.photo');
+    Route::get('offers', [PublicOfferController::class, 'index'])->name('offers.index');
+    Route::get('offers/{offer}', [CustomerOfferController::class, 'show'])->whereNumber('offer')->name('offers.show');
+    Route::get('offers/{offer}/availability', [CustomerOfferController::class, 'availability'])->whereNumber('offer')->name('offers.availability');
+    Route::post('offers/{offer}/bookings', [CustomerBookingController::class, 'store'])->whereNumber('offer')->middleware('throttle:10,1,customer-booking:')->name('bookings.store');
+    Route::get('bookings', [CustomerBookingController::class, 'index'])->name('bookings.index');
+    Route::get('bookings/{booking}/replacement', [ReplacementBookingController::class, 'show'])->whereNumber('booking')
+        ->middleware('throttle:30,1,booking-replacement-preview:')->name('bookings.replacement.show');
+    Route::post('bookings/{booking}/replacement/summary', [ReplacementBookingController::class, 'summary'])->whereNumber('booking')
+        ->middleware('throttle:6,1,booking-replacement-summary:')->name('bookings.replacement.summary');
+    Route::post('bookings/{booking}/replacement', [ReplacementBookingController::class, 'store'])->whereNumber('booking')
+        ->middleware('throttle:10,1,customer-booking:')->name('bookings.replacement.store');
+    Route::post('bookings/{booking}/checkout', [CardCheckoutController::class, 'store'])->whereNumber('booking')
+        ->middleware('throttle:10,1,customer-checkout:')->name('bookings.checkout');
+    Route::post('bookings/{booking}/cancel', [BookingActionController::class, 'cancel'])->whereNumber('booking')->name('bookings.cancel');
+    Route::post('bookings/{booking}/complete', [BookingActionController::class, 'complete'])->whereNumber('booking')->name('bookings.complete');
+    Route::post('bookings/{booking}/review', [BookingActionController::class, 'review'])->whereNumber('booking')->name('bookings.review');
+    Route::get('favorites', [FavoriteController::class, 'index'])->name('favorites.index');
+    Route::get('diagnosis/areas', [DiagnosisController::class, 'areas'])->name('diagnosis.areas');
+    Route::post('diagnosis', DiagnosisController::class)->middleware('throttle:3,1,customer-diagnosis:')->name('diagnosis');
+    Route::post('diagnosis/live', [DiagnosisController::class, 'live'])->middleware('throttle:3,1,customer-diagnosis:')->name('diagnosis.live');
+    Route::get('dispatch/options', [CustomerDispatchController::class, 'options'])->name('dispatch.options');
+    Route::post('dispatch/nearby', [CustomerDispatchController::class, 'nearby'])->middleware('throttle:30,1,dispatch-search:')->name('dispatch.nearby');
+    Route::get('dispatch', [CustomerDispatchController::class, 'index'])->name('dispatch.index');
+    Route::post('dispatch', [CustomerDispatchController::class, 'store'])->middleware('throttle:5,1,dispatch-create:')->name('dispatch.store');
+    Route::put('favorites/{offer}', [FavoriteController::class, 'update'])->whereNumber('offer')->name('favorites.update');
+});
+
+Route::prefix('vendor')->name('api.vendor.')->middleware(['auth:sanctum', ActiveVendor::class])->group(function () {
+    Route::get('profile', [ProfileController::class, 'show'])->name('profile.show');
+    Route::post('profile', [ProfileController::class, 'update'])->middleware('throttle:10,1,profile-update:')->name('profile.update');
+    Route::get('profile/photo', [ProfileController::class, 'photo'])->name('profile.photo');
+    Route::get('dashboard', VendorDashboardController::class)->name('dashboard');
+    Route::get('dashboard/comparison', DashboardComparisonController::class)->name('dashboard.comparison');
+    Route::get('bookings', [VendorBookingController::class, 'index'])->name('bookings.index');
+    Route::patch('bookings/{booking}', [VendorBookingController::class, 'update'])->whereNumber('booking')->name('bookings.update');
+    Route::post('bookings/{booking}/cancel', [BookingActionController::class, 'cancel'])->whereNumber('booking')->name('bookings.cancel');
+    Route::post('bookings/{booking}/complete', [BookingActionController::class, 'complete'])->whereNumber('booking')->name('bookings.complete');
+    Route::get('coverage', [CoverageController::class, 'show'])->name('coverage.show');
+    Route::put('coverage', [CoverageController::class, 'update'])->name('coverage.update');
+    Route::get('dispatch', [VendorDispatchController::class, 'index'])->name('dispatch.index');
+    Route::post('dispatch/{rapid}', [VendorDispatchController::class, 'accept'])->whereNumber('rapid')->name('dispatch.accept');
+    Route::get('portfolio', [PortfolioController::class, 'index']);
+    Route::post('portfolio', [PortfolioController::class, 'store'])->middleware('throttle:10,1,portfolio-create:');
+    Route::delete('portfolio/{project}', [PortfolioController::class, 'destroy'])->whereNumber('project');
+    Route::get('availability', [VendorAvailabilityController::class, 'index'])->name('availability.index');
+    Route::post('availability', [VendorAvailabilityController::class, 'store'])->name('availability.store');
+    Route::patch('availability/{window}', [VendorAvailabilityController::class, 'update'])->whereNumber('window')->name('availability.update');
+    Route::delete('availability/{window}', [VendorAvailabilityController::class, 'destroy'])->whereNumber('window')->name('availability.destroy');
+    Route::get('wallet', VendorWalletController::class)->name('wallet');
+    Route::get('catalog-services', [CatalogServiceController::class, 'index'])->name('catalog-services.index');
+    Route::get('services', [VendorServiceController::class, 'index'])->name('services.index');
+    Route::post('services', [VendorServiceController::class, 'store'])->name('services.store');
+    Route::post('services/suggestions', [VendorServiceController::class, 'suggest'])->name('services.suggest');
+    Route::patch('services/suggestions/{offer}', [VendorServiceController::class, 'resubmitSuggestion'])->whereNumber('offer')->name('services.suggestions.resubmit');
+    Route::get('services/{offer}/image', [VendorServiceController::class, 'image'])->whereNumber('offer')->name('services.image');
+    Route::patch('services/{offer}', [VendorServiceController::class, 'update'])->whereNumber('offer')->name('services.update');
+    Route::delete('services/{offer}', [VendorServiceController::class, 'destroy'])->whereNumber('offer')->name('services.destroy');
+});
+
+Route::middleware(['auth:sanctum', ActiveUser::class])->group(function () {
+    Route::get('notifications', [NotificationController::class, 'index']);
+    Route::patch('notifications', [NotificationController::class, 'markRead']);
+    Route::get('technician-application', [AccountTechnicianApplicationController::class, 'show']);
+    Route::post('technician-application', [AccountTechnicianApplicationController::class, 'store']);
+});

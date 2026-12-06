@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import AdminListing from '../shared/AdminListing'
 import AdminSummary from '../shared/AdminSummary'
 import AdminTable from '../shared/AdminTable'
-import { amount, label, recordLink } from '../shared/adminDisplay'
+import { adminDate, amount, label, recordLink } from '../shared/adminDisplay'
 
 const fields = [
   { name: 'q', label: 'Search payments', placeholder: 'Payment, booking, service, or customer', maxLength: 100 },
@@ -27,8 +27,8 @@ export default function PaymentsPage({ onSessionExpired }) {
           [t('Service and booking'), payment => (
             <>{payment.service_name || '-'} <Link to={`/admin/bookings/${payment.booking_id}`}>#{payment.booking_id}</Link>{payment.booking_archived && ' (Archived)'}</>
           )],
-          [t('Customer'), payment => payment.customer_name], [t('Amount'), payment => amount(payment.amount)],
-          [t('Method'), payment => t(label(payment.payment_method))], [t('Paid at'), payment => payment.paid_at],
+          [t('Customer'), payment => payment.customer_name], [t('Total received'), payment => amount(payment.total_received)],
+          [t('Method'), payment => t(label(payment.payment_method))], [t('Paid at'), payment => adminDate(payment.paid_at)],
           [t('Status'), payment => <span className="admin-status" data-status={payment.status}>{t(label(payment.status))}</span>],
         ]} />
       )}

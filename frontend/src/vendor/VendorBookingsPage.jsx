@@ -1,0 +1,118 @@
+import { useEffect } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { useAdminLocale } from '../admin/adminLocale'
+import AdminIconAction from '../admin/shared/AdminIconAction'
+import BookingFilters from '../admin/bookings/BookingFilters'
+import { amount } from '../admin/shared/adminDisplay'
+import BookingList from '../shared/BookingList'
+import BookingLocation from '../shared/BookingLocation'
+import RecordPagination from '../shared/RecordPagination'
+import { confirmCancellation } from '../shared/bookingDialogs'
+import { selectedBookingFilters } from '../shared/bookingFilters'
+import useVendorRecords from './useVendorRecords'
+import '../admin/bookings/bookings.css'
+
+const statuses = [
+  'pending', 'awaiting_payment', 'confirmed', 'paid', 'in_progress', 'awaiting_balance',
+  'completed', 'cancelled', 'rejected', 'expired', 'objection_pending', 'refunded', 'closed',
+]
+
+function VendorBookingActions({ booking, records }) {
+  const { t } = useAdminLocale()
+  if (booking.status === 'pending') {
+    return <>
+      <AdminIconAction icon="check" label="Accept booking" showLabel disabled={records.saving}
+        onClick={() => records.change('patch', booking.id, { status: 'approved' })} />
+      <AdminIconAction icon="close" danger label="Decline booking" showLabel disabled={records.saving}
+        onClick={() => records.change('patch', booking.id, { status: 'rejected' })} />
+    </>
+  }
+
+  return <>
+    {booking.can_cancel && (
+      <AdminIconAction icon="cancellations" label="Cancel booking" danger showLabel disabled={records.saving} onClick={async () => {
+        if (await confirmCancellation(t, 'Cancel this booking and return any demo deposit to the customer?')) {
+          records.change('post', booking.id + '/cancel')
+        }
+      }} />
+    )}
+    {booking.can_complete && <AdminIconAction icon="check" label="Confirm visit" showLabel disabled={records.saving}
+      onClick={() => records.change('post', booking.id + '/complete')} />}
+    {booking.earnings && <AdminIconAction icon="wallet" label="View earnings" showLabel to="/vendor/wallet" />}
+    {booking.status === 'in_progress' && booking.marked_complete && (
+      <p>{t('Waiting for customer completion confirmation.')}</p>
+    )}
+  </>
+}
+
+function VendorBookingResults({ query }) {
+  const { t, language } = useAdminLocale()
+  const records = useVendorRecords('/api/vendor/bookings', query ? '?' + query : '')
+  const { listing, reload } = records
+
+  useEffect(() => {
+    const timer = window.setInterval(reload, 30000)
+    window.addEventListener('focus', reload)
+    return () => {
+      window.clearInterval(timer)
+      window.removeEventListener('focus', reload)
+    }
+  }, [reload])
+
+  return <section className="bookings-results" aria-labelledby="vendor-booking-results" aria-busy={records.saving || listing.loading}>
+    <div className="dashboard-panel-heading">
+      <h2 id="vendor-booking-results">{t('Booking list')}</h2>
+      {listing.pagination && <span><bdi>{listing.pagination.total.toLocaleString(language === 'ar' ? 'ar-JO' : 'en-JO')}</bdi> {listing.pagination.total === 1 ? t('result') : t('results')}</span>}
+    </div>
+    {records.error && <p className="dashboard-message admin-record-error" role="alert">{t(records.error)}</p>}
+    {listing.loading && <p className="dashboard-message" role="status">{t('Loading bookings.')}</p>}
+    {listing.error && <div className="dashboard-message">
+      <p role="alert">{t(listing.error)}</p>
+      <AdminIconAction icon="retry" label="Try again" onClick={reload} />
+    </div>}
+    {listing.items && <>
+      <BookingList bookings={listing.items} label="Booking list" approvalAwaitsPayment
+        empty={query ? 'No bookings match the current view.' : 'You have no bookings yet.'}
+        details={booking => <>
+          {booking.visit_area && <div><dt>{t('Visit location')}</dt><dd dir="auto">{booking.visit_area}</dd></div>}
+          {booking.earnings && <div>
+            <dt>{t('Net earnings')}</dt>
+            <dd><bdi>{amount(booking.earnings.technician_net)}</bdi>
+              <small>{t('Platform commission')} <bdi>{amount(booking.earnings.platform_commission)}</bdi></small>
+            </dd>
+          </div>}
+        </>}
+        visit={booking => (booking.visit_notes || booking.location || booking.replacement_summary) && (
+          <div className="booking-card-visit">
+            {booking.replacement_summary && <div>
+              <strong>{t('Reviewed request summary')}</strong>
+              <p dir="auto">{booking.replacement_summary}</p>
+            </div>}
+            {booking.visit_notes && <p dir="auto">{booking.visit_notes}</p>}
+            {booking.location && <BookingLocation location={booking.location} />}
+          </div>
+        )}
+        actions={booking => <VendorBookingActions booking={booking} records={records} />} />
+      <RecordPagination pagination={listing.pagination} onPageChange={records.setPage} label="Bookings pagination" />
+    </>}
+  </section>
+}
+
+export default function VendorBookingsPage() {
+  const { t } = useAdminLocale()
+  const [search, setSearch] = useSearchParams()
+  const filters = selectedBookingFilters(search)
+  const query = filters.toString()
+
+  function applyFilters(event) {
+    event.preventDefault()
+    setSearch(selectedBookingFilters(new FormData(event.currentTarget)))
+  }
+
+  return <div className="booking-list-page">
+    <header className="booking-detail-hero booking-list-hero"><h1>{t('Bookings')}</h1></header>
+    <BookingFilters key={`filter:${query}`} filters={filters} statuses={statuses} searchHint="ID, customer, or service"
+      clearTo={{ search: '' }} onSubmit={applyFilters} />
+    <VendorBookingResults key={`results:${query}`} query={query} />
+  </div>
+}

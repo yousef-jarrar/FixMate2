@@ -51,6 +51,17 @@
   margin-block-start: var(--admin-gap);
 }
 
+.record-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  margin-block-start: .65rem;
+  color: var(--muted);
+  font-size: .85rem;
+}
+
 .admin-record-table-wrap {
   max-inline-size: 100%;
   overflow-x: auto;
@@ -83,7 +94,17 @@
   white-space: nowrap;
 }
 .admin-record-table td { font-size: .875rem; font-variant-numeric: tabular-nums; }
-.admin-record-table tr:hover td { background: var(--admin-hover); }
+.admin-record-table tr[data-record-status] td { background: color-mix(in srgb, var(--record-tone, transparent) 12%, var(--panel)); }
+.admin-record-table tr[data-record-status] td:first-child { box-shadow: inset 3px 0 var(--record-tone, transparent); }
+[dir=rtl] .admin-record-table tr[data-record-status] td:first-child { box-shadow: inset -3px 0 var(--record-tone, transparent); }
+.admin-record-table tr:hover td { background: color-mix(in srgb, var(--record-tone, transparent) 19%, var(--admin-hover)); }
+.admin-record-table :is([data-record-status="completed"], [data-record-status="active"], [data-record-status="paid"], [data-record-status="accepted"]) { --record-tone: #268855; }
+.admin-record-table :is([data-record-status="approved"], [data-record-status="confirmed"], [data-record-status="reviewed"]) { --record-tone: #437bbb; }
+.admin-record-table :is([data-record-status="pending"], [data-record-status="awaiting_payment"]) { --record-tone: #bb7b19; }
+.admin-record-table [data-record-status="in_progress"] { --record-tone: #8f57c4; }
+.admin-record-table :is([data-record-status="expired"], [data-record-status="closed"], [data-record-status="inactive"]) { --record-tone: #778196; }
+.admin-record-table :is([data-record-status="cancelled"], [data-record-status="rejected"], [data-record-status="failed"], [data-record-status="suspended"]) { --record-tone: #c75655; }
+.admin-record-table :is([data-record-status="refunded"], [data-record-status="objection_pending"]) { --record-tone: #16888b; }
 .admin-record-table tr:last-child td { border-block-end: 0; }
 .admin-record-table td.admin-table-empty { padding-block: 1.5rem; color: var(--muted); text-align: center; }
 .admin-record-table td .admin-record-actions { flex-wrap: nowrap; }
@@ -140,7 +161,7 @@
   background: #fee2e2;
   color: #991b1b;
 }
-.admin-status:is([data-status="pending"], [data-status="awaiting_payment"], [data-status="objection_pending"]) {
+.admin-status:is([data-status="pending"], [data-status="awaiting_payment"], [data-status="awaiting_balance"], [data-status="objection_pending"]) {
   background: #fff3bd;
   color: #624b00;
 }

@@ -1,0 +1,69 @@
+import useSiteLanguage from '../shared/useSiteLanguage'
+import { useEffect, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import useAdminQuery from '../admin/useAdminQuery'
+import AdminTable from '../admin/shared/AdminTable'
+import AdminIconAction from '../admin/shared/AdminIconAction'
+import useAuth from '../useAuth'
+import RecordPagination from './RecordPagination'
+import { api } from '../api'
+import CustomerBookingActions from '../customer/CustomerBookingActions'
+import './booking-actions.css'
+
+const columns = (t, language, retry) => [
+  ['Notification', item => <strong dir="auto">{item.title}</strong>],
+  ['Details', item => <>
+    <span dir="auto">{item.message}</span>
+    {(item.booking_approved || item.booking_replacement_available) && <div className="notification-booking">
+      {item.booking && <CustomerBookingActions booking={item.booking} onChanged={retry} fromNotification />}
+      <Link className="site-text-link" to={item.booking ? '/profile/bookings?booking=' + item.booking.id : '/profile/bookings'}>
+        {t(item.booking ? 'View booking' : 'My bookings')}
+      </Link>
+    </div>}
+  </>],
+  ['Received', item => item.created_at && new Date(item.created_at).toLocaleString(language === 'ar' ? 'ar-JO' : 'en-JO', { timeZone: 'Asia/Amman' })],
+].map(([heading, cell]) => [t(heading), cell])
+
+export default function NotificationsPage() {
+  const { t, language } = useSiteLanguage()
+  const [params, setParams] = useSearchParams()
+  const { expireSession } = useAuth()
+  const query = useAdminQuery('/api/notifications?page=' + encodeURIComponent(params.get('page') ?? '1'), expireSession)
+  const [error, setError] = useState('')
+  const { retry } = query
+
+  useEffect(() => {
+    const interval = window.setInterval(retry, 15000)
+    window.addEventListener('focus', retry)
+    return () => { window.clearInterval(interval); window.removeEventListener('focus', retry) }
+  }, [retry])
+
+  const inbox = query.data ?? query.latestData
+
+  async function markRead() {
+    if (!inbox?.data.length) return
+    setError('')
+    try {
+      await api.get('/sanctum/csrf-cookie')
+      await api.patch('/api/notifications', { through: inbox.data[0].id })
+      retry()
+    } catch (failure) {
+      if ([401, 419].includes(failure.response?.status)) expireSession()
+      else setError(t('Could not mark notifications as read.'))
+    }
+  }
+
+  return <>
+    <header className="dashboard-heading"><h1>{t('Notifications')}</h1></header>
+    <section className="dashboard-panel booking-actions-table">
+      {!inbox && query.status === 'loading' && <p role="status">{t('Loading notifications.')}</p>}
+      {query.status === 'error' && <div className="admin-record-actions"><p role="alert">{t('Could not load notifications.')}</p><AdminIconAction icon="retry" label="Try again" onClick={retry} /></div>}
+      {inbox && <>
+        {inbox.unread > 0 && <AdminIconAction icon="check" label="Mark notifications as read" onClick={markRead} />}
+        {error && <p role="alert">{error}</p>}
+        <AdminTable label={t('Notifications')} columns={columns(t, language, retry)} rows={inbox.data} emptyMessage={t('You have no notifications yet.')} />
+        <RecordPagination pagination={inbox} label="Notification pages" onPageChange={page => setParams({ page })} />
+      </>}
+    </section>
+  </>
+}

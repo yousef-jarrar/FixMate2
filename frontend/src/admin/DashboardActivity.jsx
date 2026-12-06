@@ -5,10 +5,12 @@ import { Link, useLocation } from 'react-router-dom'
 import { api } from '../api'
 import AdminDialog from './shared/AdminDialog'
 import AdminTable from './shared/AdminTable'
-import { label } from './shared/adminDisplay'
+import { adminDate, label } from './shared/adminDisplay'
+import useRatingScore from '../shared/useRatingScore'
 
 function ActivityEntries({ type, entries }) {
   const { t } = useAdminLocale()
+  const ratingScore = useRatingScore()
   if (!entries.length) return <p>{t(type === 'reviews' ? 'No reviews recorded.' : 'No refunds recorded.')}</p>
 
   return entries.map(entry => (
@@ -16,11 +18,11 @@ function ActivityEntries({ type, entries }) {
       <div className="admin-feed-top">
         <strong>{type === 'reviews' ? entry.name || t('Reviewer') : t('Request #{id}', { id: entry.id })}</strong>
         <span className="admin-status" data-status={type === 'reviews' ? 'pending' : entry.status}>
-          {type === 'reviews' ? `★ ${entry.rating}/5` : t(label(entry.status))}
+          {type === 'reviews' ? <bdi dir="ltr">★ {ratingScore(entry.rating)}</bdi> : t(label(entry.status))}
         </span>
       </div>
       <p dir="auto">{entry.comment || entry.reason || t('No comment provided.')}</p>
-      <small>{type === 'reviews' ? entry.reviewed_name : entry.name} {entry.date}</small>
+      <small>{type === 'reviews' ? entry.reviewed_name : entry.name} <bdi>{adminDate(entry.date)}</bdi></small>
       {entry.booking_id && <> · <Link to={`/admin/bookings/${entry.booking_id}`}>{t('Booking #{id}', { id: entry.booking_id })}</Link></>}
     </article>
   ))
@@ -97,7 +99,7 @@ export default function DashboardActivity({ data, onSessionExpired }) {
           [t('Name'), user => <Link to={`/admin/Users/${user.id}`}>{user.name}</Link>],
           [t('Email'), user => <bdi>{user.email}</bdi>],
           [t('Role'), user => t(label(user.role))],
-          [t('Joined'), user => user.created_at],
+          [t('Joined'), user => adminDate(user.created_at)],
         ]} />
       </section>
       <section className="dashboard-panel">
@@ -109,7 +111,7 @@ export default function DashboardActivity({ data, onSessionExpired }) {
           [t('Applicant'), application => <Link to={`/admin/admin-applications/${application.id}`}>{application.name}</Link>],
           [t('Work type'), application => application.work_type],
           [t('Status'), application => t(label(application.status))],
-          [t('Applied'), application => application.applied_at],
+          [t('Applied'), application => adminDate(application.applied_at)],
         ]} />
       </section>
     </>

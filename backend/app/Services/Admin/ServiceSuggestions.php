@@ -11,7 +11,7 @@ use App\Support\LocalizedSearch;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpFoundation\Response;
 
 class ServiceSuggestions
 {
@@ -76,15 +76,13 @@ class ServiceSuggestions
         return __($approved ? 'تمت الموافقة على الخدمة بنجاح.' : 'تم رفض الخدمة بنجاح.');
     }
 
-    public function image(VendorService $offer): StreamedResponse
+    public function image(VendorService $offer): Response
     {
-        $path = $this->storedImage($offer->image);
-        abort_unless($path, 404);
-        $disk = Storage::disk('public');
-        $type = $disk->mimeType($path);
-        abort_unless(in_array($type, ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'], true), 404);
+        if ($url = SiteImages::cloudinaryImageUrl($offer->image)) {
+            return redirect()->away($url);
+        }
 
-        return $disk->response($path, headers: ['Content-Type' => $type, 'Cache-Control' => 'no-store', 'X-Content-Type-Options' => 'nosniff']);
+        return $this->images->serveLocalImage($this->storedImage($offer->image), SiteImages::LEGACY_IMAGE_TYPES, 'no-store');
     }
 
     private function imageUrl(VendorService $offer): ?string
@@ -95,7 +93,7 @@ class ServiceSuggestions
         }
         $path = ltrim((string) $image, '/');
         if (str_starts_with($path, 'assets/') && ! str_contains($path, '..') && is_file(public_path($path))) {
-            return asset($path);
+            return SiteImages::staticAsset($path);
         }
 
         return $this->storedImage($image) ? route('api.admin.service-requests.image', $offer) : null;

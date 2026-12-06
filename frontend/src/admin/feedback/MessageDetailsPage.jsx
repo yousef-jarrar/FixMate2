@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom'
 import AdminAction from '../shared/AdminAction'
 import AdminFields from '../shared/AdminFields'
 import AdminRecordPage from '../shared/AdminRecordPage'
-import { label } from '../shared/adminDisplay'
+import { adminDate, label } from '../shared/adminDisplay'
 
 export default function MessageDetailsPage({ onSessionExpired }) {
   const { t } = useAdminLocale()
@@ -16,8 +16,8 @@ export default function MessageDetailsPage({ onSessionExpired }) {
       {(message, retry) => (
         <AdminFields title={message.subject} fields={[
           [t('Message'), message.message], [t('Sender'), message.sender_name], [t('Role'), t(label(message.sender_role))],
-          [t('Email'), message.sender_email], [t('Phone'), message.sender_phone], [t('Received'), message.created_at],
-          [t('Status'), t(label(message.status))], [t('Reviewed at'), message.reviewed_at],
+          [t('Email'), message.sender_email], [t('Phone'), message.sender_phone], [t('Received'), adminDate(message.created_at)],
+          [t('Status'), t(label(message.status))], [t('Reviewed at'), adminDate(message.reviewed_at)],
         ]}>
           {message.status === 'pending' && (
             <div className="admin-record-actions">

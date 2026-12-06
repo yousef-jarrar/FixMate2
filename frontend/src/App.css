@@ -27,7 +27,10 @@
 }
 
 .auth-brand {
+  color: var(--text-h);
+  width: fit-content;
   font-weight: 700;
+  text-decoration: none;
 }
 
 .auth-card form,
@@ -46,11 +49,27 @@
 }
 
 .auth-card input:not([type='checkbox']),
+.auth-card select,
+.auth-card textarea,
 .auth-card button {
   padding: 10px 12px;
   border: 1px solid var(--border);
   border-radius: 8px;
   font: inherit;
+  min-width: 0;
+}
+
+.auth-card textarea {
+  resize: vertical;
+}
+
+.auth-card--application {
+  width: min(100%, 540px);
+}
+
+.auth-link {
+  color: var(--text-h);
+  justify-self: start;
 }
 
 .auth-card button {

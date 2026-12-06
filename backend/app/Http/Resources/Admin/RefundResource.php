@@ -13,7 +13,7 @@ class RefundResource extends AdminResource
         return $this->resource->only(['id', 'booking_id', 'status', 'reason', 'refund_amount', 'is_no_show']) + [
             'customer_name' => $this->name($this->customer),
             'technician_name' => $this->name($booking?->vendorService?->vendor),
-            'service_name' => __($booking?->service_name ?? $booking?->vendorService?->service?->name ?? '', [], 'en'),
+            'service_name' => __($booking?->service_name ?? $booking?->vendorService?->service?->name ?? ''),
             'original_price' => $booking?->original_price,
             'paid_amount' => $booking?->payment?->amount,
             'completed_at' => $booking?->completed_at?->format('Y-m-d H:i'),

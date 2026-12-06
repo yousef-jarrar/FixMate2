@@ -2,7 +2,7 @@ import { useAdminLocale } from '../adminLocale'
 import AdminListing from '../shared/AdminListing'
 import AdminSummary from '../shared/AdminSummary'
 import AdminTable from '../shared/AdminTable'
-import { amount, label } from '../shared/adminDisplay'
+import { adminDate, amount, label } from '../shared/adminDisplay'
 import RefundDetails from './RefundDetails'
 
 const fields = [
@@ -21,7 +21,7 @@ export default function RefundsPage({ onSessionExpired }) {
         <AdminTable label={t('Refunds')} rows={data.data} columns={[
           [t('Request'), refund => `#${refund.id}`], [t('Customer'), refund => refund.customer_name],
           [t('Service'), refund => refund.service_name], [t('Technician'), refund => refund.technician_name],
-          [t('Original price'), refund => amount(refund.original_price)], [t('Requested at'), refund => refund.created_at],
+          [t('Original price'), refund => amount(refund.original_price)], [t('Requested at'), refund => adminDate(refund.created_at)],
           [t('Status'), refund => t(label(refund.status))],
           [t('Details'), refund => <RefundDetails refund={refund} retry={retry} onSessionExpired={onSessionExpired} />],
         ]} />

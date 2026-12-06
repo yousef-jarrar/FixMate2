@@ -1,0 +1,147 @@
+.technician-account {
+  display: grid;
+  gap: clamp(.8rem, 2vw, 1.4rem);
+  min-inline-size: 0;
+}
+
+.technician-account-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.1rem;
+  overflow: hidden;
+  padding: clamp(1.1rem, 3.5vw, 2.6rem);
+  border: 1px solid #35435f;
+  border-radius: 1.25rem;
+  background: radial-gradient(ellipse at 5% 100%, #33496c, transparent 58%), linear-gradient(125deg, #101929, #23314b);
+  color: #f4f7fd;
+}
+.technician-account-hero::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, #e4edff14 0 1px, transparent 1px 32px);
+  mask-image: linear-gradient(90deg, black, transparent 68%);
+  content: '';
+}
+.technician-account-identity { display: flex; align-items: center; gap: clamp(.75rem, 2vw, 1.25rem); min-width: 0; }
+.technician-account-names { min-width: 0; overflow-wrap: anywhere; }
+.dashboard-layout .technician-account-hero h1 {
+  color: inherit;
+  font-size: clamp(1.55rem, 3.2vw, 2.8rem);
+  margin: 0;
+  line-height: 1.25;
+}
+.technician-account-hero p { color: #d3dff3; font-size: clamp(.9rem, 1.5vw, 1.1rem); margin: .3rem 0 0; text-align: start; }
+.technician-account-avatar {
+  display: grid;
+  place-items: center;
+  inline-size: clamp(3.2rem, 7vw, 5rem);
+  aspect-ratio: 1;
+  flex: none;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: var(--mint);
+  color: var(--admin-link);
+  font-size: clamp(1.2rem, 2.5vw, 1.9rem);
+  font-weight: 800;
+}
+.technician-account-hero .technician-account-avatar { border: 2px solid #ffd67d; }
+.technician-account-avatar img { inline-size: 100%; block-size: 100%; object-fit: cover; }
+.dashboard-layout .technician-account :is(.technician-account-primary, .technician-account-secondary) {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: .5rem;
+  min-block-size: 44px;
+  padding: .55rem .85rem;
+  border: 1px solid var(--line);
+  border-radius: .7rem;
+  background: var(--panel);
+  color: var(--admin-link);
+  font-weight: 750;
+  text-decoration: none;
+  cursor: pointer;
+}
+.dashboard-layout .technician-account .technician-account-primary { border-color: transparent; background: var(--fm-accent); color: var(--fm-accent-ink); }
+.dashboard-layout .technician-account-hero .technician-account-secondary { border-color: #899ab8; background: #ffffff10; color: #f4f7fd; }
+.dashboard-layout .technician-account .technician-account-primary:hover:not(:disabled) { background: var(--fm-accent-hover); }
+.dashboard-layout .technician-account .technician-account-primary:disabled { opacity: .6; cursor: default; }
+.technician-account :is(a, button, input):focus-visible, .technician-upload:focus-within { outline: 2px solid var(--admin-chart); outline-offset: 3px; }
+.technician-account-panel {
+  min-inline-size: 0;
+  padding: clamp(.9rem, 2vw, 1.6rem);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--panel);
+}
+.technician-account-section-title { margin-block-end: .85rem; padding-block-end: .7rem; border-block-end: 1px solid var(--line); }
+.technician-account-panel h2 { margin: 0; font-size: clamp(1.05rem, 1.8vw, 1.4rem); }
+.technician-account-facts, .technician-personal-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .7rem .9rem;
+  margin: 0;
+}
+.technician-account-facts > div { padding: .65rem .85rem; border-radius: .65rem; background: var(--admin-field); overflow-wrap: anywhere; }
+.technician-account-facts dt, .technician-photo-panel small { color: var(--muted); font-size: .85rem; }
+.technician-account-facts dd { margin: .15rem 0 0; text-align: start; font-weight: 700; }
+.technician-account-shortcuts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; }
+.dashboard-layout .technician-account-shortcuts a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .65rem;
+  min-height: 4rem;
+  padding: .65rem;
+  border: 1px solid var(--line);
+  border-radius: .8rem;
+  background: var(--panel);
+  color: var(--ink);
+}
+.technician-account-shortcuts a > span {
+  display: grid;
+  place-items: center;
+  inline-size: 2.15rem;
+  aspect-ratio: 1;
+  border-radius: .55rem;
+  background: var(--mint);
+  color: var(--admin-link);
+}
+.technician-account-shortcuts a:hover { border-color: var(--admin-link); }
+[dir=rtl] .technician-account-shortcuts a > svg { transform: scaleX(-1); }
+.technician-personal-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.3fr); gap: clamp(.7rem, 2vw, 1.2rem); align-items: stretch; }
+.technician-photo-panel { display: grid; gap: .75rem; align-content: start; }
+.technician-photo-preview { display: grid; justify-items: center; padding: .85rem; border: 1px dashed var(--line-strong); border-radius: .75rem; background: var(--admin-field); }
+.technician-photo-preview .technician-account-avatar { inline-size: min(100%, 7rem); }
+.technician-photo-panel p { margin: 0; color: var(--muted); font-size: .88rem; }
+.technician-upload { position: relative; }
+.technician-upload input { position: absolute; inset: 0; opacity: 0; inline-size: 100%; cursor: pointer; }
+.technician-photo-actions, .technician-form-footer { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; }
+.technician-account .technician-photo-clear { border: 0; padding: .3rem; background: transparent; text-decoration: underline; }
+.technician-account .technician-personal-fields input { min-height: 44px; width: 100%; border-radius: .65rem; }
+.technician-account .technician-personal-fields input[aria-invalid=true] { border-color: #c35459; }
+.technician-account .technician-password-field { grid-column: 1 / -1; }
+.technician-form-footer { margin-block-start: 1.1rem; padding-block-start: .85rem; border-block-start: 1px solid var(--line); }
+.technician-account .technician-form-error { color: var(--danger, #a52f38); }
+.technician-form-success { color: var(--admin-link); font-weight: 700; }
+
+@media (max-width: 920px) {
+  .technician-personal-form { grid-template-columns: minmax(0, 1fr); }
+  .technician-photo-preview { justify-items: start; }
+}
+@media (max-width: 570px) {
+  .technician-account-shortcuts, .technician-account-facts, .technician-personal-fields { grid-template-columns: minmax(0, 1fr); }
+  .technician-account-hero > a { width: 100%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .technician-account-panel { animation: technician-panel-enter .24s ease-out both; }
+  .technician-account-shortcuts a { transition: border-color .18s ease; }
+}
+@keyframes technician-panel-enter {
+  from { opacity: .4; transform: translateY(.3rem); }
+  to { opacity: 1; transform: translateY(0); }
+}

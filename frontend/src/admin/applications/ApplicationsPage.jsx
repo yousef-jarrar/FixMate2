@@ -2,7 +2,7 @@ import { useAdminLocale } from '../adminLocale'
 import AdminIconAction from '../shared/AdminIconAction'
 import AdminListing from '../shared/AdminListing'
 import AdminTable from '../shared/AdminTable'
-import { label, recordLink } from '../shared/adminDisplay'
+import { adminDate, label, recordLink } from '../shared/adminDisplay'
 
 const fields = [
   { name: 'search', label: 'Search applications', maxLength: 100 },
@@ -18,7 +18,7 @@ export default function ApplicationsPage({ onSessionExpired }) {
         <AdminTable label={t('Technician applications')} rows={data.data} columns={[
           [t('Applicant'), application => application.name],
           [t('Work type'), application => application.work_type],
-          [t('Applied'), application => application.applied_at],
+          [t('Applied'), application => adminDate(application.applied_at)],
           [t('Status'), application => t(label(application.status))],
           [t('Details'), application => <AdminIconAction icon="view" label="View application" to={recordLink(`/admin/admin-applications/${application.id}`, search)} />],
         ]} />

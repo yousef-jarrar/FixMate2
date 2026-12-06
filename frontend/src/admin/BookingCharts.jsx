@@ -32,7 +32,7 @@ export function WeeklyBookings({ chart }) {
   )
 }
 
-export function BookingStatuses({ chart }) {
+export function BookingStatuses({ chart, bookingsUrl = '/admin/bookings' }) {
   const { t } = useAdminLocale()
   const total = chart.values.reduce((sum, value) => sum + value, 0)
 
@@ -40,7 +40,7 @@ export function BookingStatuses({ chart }) {
     <section className="dashboard-panel" aria-labelledby="booking-statuses">
       <div className="admin-section-heading">
         <h2 id="booking-statuses">{t('Bookings by status')}</h2>
-        <AdminIconAction icon="bookings" label="View bookings" to="/admin/bookings" />
+        <AdminIconAction icon="bookings" label="View bookings" to={bookingsUrl} />
       </div>
       {total === 0 ? <p>{t('No bookings yet.')}</p> : (
         <ul className="admin-status-chart">

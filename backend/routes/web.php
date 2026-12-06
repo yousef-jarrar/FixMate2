@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Account\UserProfileController;
+use App\Http\Controllers\Auth\RegistrationController;
 use App\Http\Controllers\Auth\SessionController;
 use App\Http\Controllers\CategoryImageController;
 use App\Http\Controllers\LocaleController;
@@ -13,7 +14,8 @@ Route::post('/language/{locale}', LocaleController::class)->whereIn('locale', ['
 
 Route::middleware('guest:web')->group(function () {
     Route::get('/login', [SessionController::class, 'create'])->name('login');
-    Route::post('/login', [SessionController::class, 'store'])->middleware('throttle:5,1');
+    Route::post('/login', [SessionController::class, 'store'])->middleware('throttle:5,1,account-auth:');
+    Route::post('/register', [RegistrationController::class, 'store'])->middleware('throttle:5,1,account-auth:')->name('register');
 });
 Route::post('/logout', [SessionController::class, 'destroy'])->middleware('auth:web')->name('logout');
 

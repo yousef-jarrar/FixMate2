@@ -1,0 +1,135 @@
+.account-entry {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1fr);
+  gap: clamp(.8rem, 2vw, 1.5rem);
+  padding-block: clamp(1rem, 4vw, 3.5rem);
+  max-width: 74rem;
+  align-items: stretch;
+}
+
+.account-entry-login { max-width: 64rem; }
+
+.account-entry-art {
+  position: relative;
+  display: grid;
+  align-items: end;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 22rem;
+  padding: clamp(1.1rem, 4vw, 2.6rem);
+  border-radius: 1.6rem;
+  color: #fff;
+  background: #162237;
+}
+
+.account-entry-art img, .account-entry-art::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.account-entry-art img { object-fit: cover; object-position: 28% center; z-index: -2; }
+.account-entry-art::after {
+  content: '';
+  z-index: -1;
+  background: linear-gradient(0deg, #0e182af5 4%, #0e182a6b 46%, #0e182a12 80%);
+}
+
+.account-entry-art strong { display: inline-block; font-size: clamp(2rem, 5vw, 3.8rem); line-height: 1; direction: ltr; }
+.account-entry-art strong span { color: var(--site-mint); }
+.account-entry-art p { margin: .45rem 0 0; color: #f3f5fa; font-weight: 650; }
+
+.site .account-entry .auth-card {
+  width: 100%;
+  align-content: center;
+  gap: 1rem;
+  border: 1px solid var(--site-line);
+  border-radius: 1.6rem;
+  padding: clamp(1.2rem, 3.5vw, 2.6rem);
+  background: var(--site-panel);
+  color: var(--site-ink);
+  box-shadow: 0 12px 42px #101d3310;
+}
+
+.account-entry .auth-card h1 { font-size: clamp(1.8rem, 4vw, 2.7rem); }
+.account-entry .auth-card h2, .account-entry .auth-card p { margin: 0; }
+.account-entry .auth-brand, .account-entry .auth-link { color: var(--site-ink); }
+.account-entry .auth-link { text-decoration: underline; text-underline-offset: .22em; }
+.account-entry .auth-card label { gap: .3rem; font-size: .94rem; font-weight: 650; min-width: 0; }
+.account-entry label small:not(.auth-error) { color: var(--site-muted); font-weight: 400; }
+.account-entry .auth-error { color: #ac302c; }
+.account-entry .auth-card :is(input:not([type='checkbox']), select, textarea) {
+  width: 100%;
+  min-height: 2.8rem;
+  color: var(--site-ink);
+  background: var(--site-bg);
+  border: 1px solid var(--site-line);
+  border-radius: .7rem;
+  box-sizing: border-box;
+}
+.account-entry .auth-card [aria-invalid="true"] { border-color: #c94e47; }
+.account-entry :focus-visible { outline: 2px solid #c8890f; outline-offset: 3px; }
+.account-entry .auth-card button { min-height: 2.75rem; font-weight: 750; }
+.site .account-entry .account-entry-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem 1rem; }
+.account-entry-wide, .account-entry-grid label:has(textarea), .account-entry-grid label:has(input[type="file"]) { grid-column: 1 / -1; }
+.account-entry-status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .6rem;
+  padding: .65rem .85rem;
+  border-inline-start: 3px solid var(--site-mint);
+  border-radius: .65rem;
+  background: var(--site-bg);
+}
+
+.site .account-entry .account-entry-dialog {
+  width: min(calc(100% - 1.5rem), 37rem);
+  max-height: calc(100dvh - 1.5rem);
+  overflow: auto;
+  align-content: start;
+  margin: auto;
+}
+.site .account-entry .account-entry-dialog:not([open]) { display: none; }
+.account-entry-dialog::backdrop { background: #111b2bbf; backdrop-filter: blur(5px); }
+.account-entry-dialog h2 { padding-inline-end: 2.8rem; }
+.account-entry-dialog-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: .55rem; }
+.site .account-entry .auth-card :is(.account-entry-secondary, .account-entry-close) {
+  background: var(--site-bg);
+  color: var(--site-ink);
+  border-color: var(--site-line);
+}
+.site .account-entry .account-entry-close {
+  position: absolute;
+  inset-block-start: .7rem;
+  inset-inline-end: .7rem;
+  width: 2.75rem;
+  padding: 0;
+  font-size: 1.5rem;
+}
+
+[data-home-theme="dark"] .account-entry .auth-error { color: #ffb4ab; }
+
+@media (max-width: 760px) {
+  .account-entry { grid-template-columns: minmax(0, 1fr); }
+  .account-entry-art { min-height: clamp(8rem, 29vw, 13rem); border-radius: 1.15rem; }
+  .account-entry-art img { object-position: center 47%; }
+  .site .account-entry .auth-card { border-radius: 1.15rem; }
+}
+
+@media (max-width: 420px) {
+  .site .account-entry .account-entry-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .account-entry-art, .account-entry > .auth-card, .account-entry .account-entry-dialog[open] {
+    animation: account-entry-in .45s ease-out both;
+  }
+  .account-entry > .auth-card:not(.account-entry-dialog) { animation-delay: .07s; }
+  @keyframes account-entry-in {
+    from { opacity: 0; transform: translateY(.6rem); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}

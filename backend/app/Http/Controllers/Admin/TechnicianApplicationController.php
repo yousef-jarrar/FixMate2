@@ -23,7 +23,7 @@ class TechnicianApplicationController extends Controller
         $applications = $data['applications'];
 
         return AdminPageResponse::listing($applications, TechnicianApplicationResource::collection($applications->getCollection())->resolve($request), [
-            'work_types' => $data['workTypes']->map(fn (string $value) => ['value' => $value, 'label' => __($value, [], 'en')]),
+            'work_types' => $data['workTypes'],
         ]);
     }
 
@@ -35,6 +35,7 @@ class TechnicianApplicationController extends Controller
             'bio' => $application->bio,
             'experience_years' => $application->experience_years,
             'nationality' => $application->nationality,
+            'country_of_origin' => $application->country_of_origin,
             'national_number' => $application->nationality === 'jordanian' ? $application->readableNationalNumber() : null,
             'permit_expiry_date' => $application->permit_expiry_date?->toDateString(),
             'permit_url' => $list->permitAvailable($application) ? route('api.admin.applications.permit', $application, absolute: false) : null,

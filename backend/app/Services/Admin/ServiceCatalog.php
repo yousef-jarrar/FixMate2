@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
 class ServiceCatalog
@@ -92,16 +92,14 @@ class ServiceCatalog
         abort_unless(Service::whereKey($service->id)->where('is_deleted', false)->update(['is_deleted' => true]), 404);
     }
 
-    public function image(Service $service): StreamedResponse
+    public function image(Service $service): Response
     {
         abort_if($service->is_deleted, 404);
-        $path = $this->storedPath($service->image);
-        abort_unless($path, 404);
-        $disk = Storage::disk('public');
-        $type = $disk->mimeType($path);
-        abort_unless(in_array($type, ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'], true), 404);
+        if ($url = SiteImages::cloudinaryImageUrl($service->image)) {
+            return redirect()->away($url);
+        }
 
-        return $disk->response($path, headers: ['Content-Type' => $type, 'X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'private, no-cache']);
+        return $this->images->serveLocalImage($this->storedPath($service->image), SiteImages::LEGACY_IMAGE_TYPES, 'private, no-cache');
     }
 
     private function lockedService(Service $service): Service
@@ -116,7 +114,7 @@ class ServiceCatalog
 
         return match (true) {
             filter_var($image, FILTER_VALIDATE_URL) !== false && in_array(parse_url($image, PHP_URL_SCHEME), ['http', 'https'], true) => $image,
-            str_starts_with($path, 'assets/') && ! str_contains($path, '..') && is_file(public_path($path)) => asset($path),
+            str_starts_with($path, 'assets/') && ! str_contains($path, '..') && is_file(public_path($path)) => SiteImages::staticAsset($path),
             $this->storedPath($image) !== null => route('api.admin.services.image', $service).'?v='.substr(hash('sha256', $image), 0, 12),
             default => null,
         };
@@ -124,7 +122,8 @@ class ServiceCatalog
 
     private function storedPath(string $image): ?string
     {
-        $path = $this->images->localPath($image, 'services') ?? $this->images->localPath($image, 'demo/services');
+        $path = $this->images->localPath($image, 'services') ?? $this->images->localPath($image, 'demo/services')
+            ?? $this->images->localPath($image, 'vendor-offer-images');
 
         return $path && Storage::disk('public')->fileExists($path) ? $path : null;
     }
@@ -132,10 +131,11 @@ class ServiceCatalog
     private function removeReplacedImage(string $image): void
     {
         try {
-            $local = $this->images->localPath($image, 'services');
+            $directory = str_contains($image, 'vendor-offer-images/') ? 'vendor-offer-images' : 'services';
+            $local = $this->images->localPath($image, $directory);
             $references = $local ? [$local, 'storage/'.$local, '/'.$local, '/storage/'.$local] : [$image];
             if (! Service::whereIn('image', $references)->exists() && ! VendorService::whereIn('image', $references)->exists()) {
-                $this->images->delete($image, 'services');
+                $this->images->delete($image, $directory);
             }
         } catch (Throwable $exception) {
             report($exception);

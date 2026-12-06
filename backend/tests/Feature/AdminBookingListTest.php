@@ -2,9 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Models\Payment;
+use App\Models\RefundRequest;
 use App\Models\User;
+use App\Models\WalletTransaction;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
-use Illuminate\Support\Facades\DB;
 use Tests\Concerns\CreatesBookings;
 use Tests\TestCase;
 
@@ -37,14 +39,9 @@ class AdminBookingListTest extends TestCase
     {
         $this->actingAs(User::factory()->create(['role' => 'admin'])->refresh());
         $oldest = $this->booking(['service_name' => 'Panel oldest']);
-        $rows = array_fill(0, 30, $oldest->getAttributes());
-        $rows = array_map(function (array $row): array {
-            unset($row['id']);
-            $row['service_name'] = 'Panel newer';
-
-            return $row;
-        }, $rows);
-        DB::table('bookings')->insert($rows);
+        for ($i = 0; $i < 30; $i++) {
+            $oldest->replicate()->forceFill(['service_name' => 'Panel newer'])->save();
+        }
 
         $this->getJson(route('api.admin.bookings.index', ['q' => 'Panel', 'page' => 2]))->assertOk()
             ->assertJsonPath('pagination.total', 30)->assertJsonPath('pagination.last_page', 2)->assertJsonCount(15, 'data')
@@ -60,10 +57,12 @@ class AdminBookingListTest extends TestCase
     {
         $this->actingAs(User::factory()->create(['role' => 'admin'])->refresh());
         $booking = $this->booking(['status' => 'paid']);
-        DB::table('payments')->insert(['booking_id' => $booking->id, 'status' => 'paid', 'amount' => '10.05']);
+        Payment::create(['booking_id' => $booking->id, 'status' => 'paid', 'amount' => '10.05']);
 
         $details = route('api.admin.bookings.show', $booking);
         $archive = route('api.admin.bookings.destroy', $booking);
+        $this->getJson(route('api.admin.bookings.index', ['q' => $booking->id]))->assertOk()
+            ->assertJsonPath('data.0.status', 'paid')->assertJsonPath('data.0.payment_status', 'deposit_paid');
         $this->getJson($details)->assertOk()->assertJsonPath('data.payment.amount', '10.05')->assertJsonPath('data.archived_at', null);
         $this->deleteJson($archive)->assertOk();
         $this->assertSoftDeleted($booking);
@@ -90,15 +89,17 @@ class AdminBookingListTest extends TestCase
             'cancellation_refund_amount' => '7.00',
             'cancellation_platform_share' => '1.00',
             'visit_notes' => 'private booking notes',
+            'visit_latitude' => 32.03,
+            'visit_longitude' => 35.94,
         ]);
-        $paymentId = DB::table('payments')->insertGetId([
+        $payment = Payment::create([
             'booking_id' => $booking->id, 'status' => 'paid', 'amount' => '10.05', 'paid_at' => '2026-12-04 10:00:00',
         ]);
-        DB::table('refund_requests')->insert([
+        RefundRequest::forceCreate([
             'booking_id' => $booking->id, 'customer_id' => $booking->customer_id, 'status' => 'accepted',
             'reason' => 'Customer requested a refund.', 'refund_amount' => '7.00', 'evidence_path' => 'private/example.pdf',
         ]);
-        DB::table('wallet_transactions')->insert([
+        WalletTransaction::create([
             'booking_id' => $booking->id, 'vendor_id' => $booking->vendorService->vendor_id,
             'transaction_type' => 'refund_share', 'amount' => '2.05',
         ]);
@@ -109,8 +110,10 @@ class AdminBookingListTest extends TestCase
             ->assertJsonPath('data.customer_email', $booking->customer->email)
             ->assertJsonPath('data.technician_email', $booking->vendorService->vendor->email)
             ->assertJsonPath('data.payment', [
-                'id' => $paymentId, 'status' => 'paid', 'amount' => '10.05', 'paid_at' => '2026-12-04T10:00:00+00:00',
+                'id' => $payment->id, 'status' => 'paid', 'amount' => '10.05', 'paid_at' => '2026-12-04T10:00:00+00:00',
+                'balance_paid_amount' => null, 'balance_paid_at' => null, 'remaining_amount' => 0,
             ])
+            ->assertJsonPath('data.location', ['latitude' => 32.03, 'longitude' => 35.94])
             ->assertJsonPath('data.refund.refund_amount', '7.00')
             ->assertJsonPath('data.cancellation', ['refund_amount' => '7.00', 'platform_share' => '1.00', 'vendor_share' => '2.05'])
             ->assertJsonPath('data.timeline.2', ['event' => 'cancelled', 'at' => '2026-12-05T10:00:00+00:00'])
@@ -118,6 +121,7 @@ class AdminBookingListTest extends TestCase
             ->assertJsonMissingPath('data.visit_notes')
             ->json('data');
 
+        $this->getJson('/api/admin/payments/'.$payment->id)->assertOk()->assertJsonPath('data.remaining_amount', 0);
         $this->deleteJson(route('api.admin.bookings.destroy', $booking))->assertOk();
         $this->assertSoftDeleted($booking);
         $this->getJson($url)->assertOk()->assertJsonPath('data.status', 'cancelled')
@@ -168,6 +172,8 @@ class AdminBookingListTest extends TestCase
                 'end_time' => substr($booking->end_time, 0, 5),
                 'original_price' => $booking->fresh()->original_price,
                 'status' => $booking->status,
+                'payment_status' => 'unrecorded',
+                'balance_due' => null,
             ])->assertDontSee('private contact instructions');
 
         $this->getJson(route('api.admin.bookings.show', $booking))->assertOk()->assertJsonPath('data.id', $booking->id);

@@ -34,7 +34,7 @@ class DashboardController extends Controller
         $entries = $overview->activity($type);
 
         return AdminPageResponse::json([
-            'data' => DashboardActivityResource::collection($entries->getCollection())->resolve($request),
+            'data' => DashboardActivityResource::collection($entries->items())->resolve($request),
             'next_page' => $entries->hasMorePages() ? $entries->currentPage() + 1 : null,
         ]);
     }

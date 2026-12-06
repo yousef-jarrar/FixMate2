@@ -5,7 +5,7 @@ import AdminAction from '../shared/AdminAction'
 import AdminDialog from '../shared/AdminDialog'
 import AdminDownload from '../shared/AdminDownload'
 import AdminFields from '../shared/AdminFields'
-import { amount, label } from '../shared/adminDisplay'
+import { adminDate, amount, label } from '../shared/adminDisplay'
 
 export default function RefundDetails({ refund, retry, onSessionExpired }) {
   const { t } = useAdminLocale()
@@ -19,8 +19,8 @@ export default function RefundDetails({ refund, retry, onSessionExpired }) {
           <AdminFields title={refund.service_name || t('Refund details')} fields={[
             [t('Booking'), <Link to={`/admin/bookings/${refund.booking_id}`}>#{refund.booking_id}</Link>],
             [t('Customer'), refund.customer_name], [t('Technician'), refund.technician_name],
-            [t('Status'), t(label(refund.status))], [t('Request date'), refund.created_at], [t('Completed at'), refund.completed_at],
-            [t('Reason'), refund.reason], [t('Review date'), refund.reviewed_at],
+            [t('Status'), t(label(refund.status))], [t('Request date'), adminDate(refund.created_at)], [t('Completed at'), adminDate(refund.completed_at)],
+            [t('Reason'), refund.reason], [t('Review date'), adminDate(refund.reviewed_at)],
             [t('Refund amount'), amount(refund.refund_amount)], [t('Type'), refund.is_no_show ? t('No-show') : t('Standard')],
             [t('Evidence'), refund.evidence_url && (
               <AdminDownload label={t('Download evidence')} url={refund.evidence_url} fallbackName="refund-evidence" onSessionExpired={onSessionExpired} />

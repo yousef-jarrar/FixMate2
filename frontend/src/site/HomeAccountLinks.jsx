@@ -1,0 +1,73 @@
+import { useEffect, useRef } from 'react'
+import { Link } from 'react-router-dom'
+import AdminIcon from '../admin/shared/AdminIcon'
+import useAdminQuery from '../admin/useAdminQuery'
+import useAuth from '../useAuth'
+import useSiteLanguage from '../shared/useSiteLanguage'
+
+export default function HomeAccountLinks({ destination }) {
+  const { user, handleSignOut, busy, expireSession } = useAuth()
+  const { t } = useSiteLanguage()
+  const menus = useRef(null)
+  const customer = user.role === 'customer'
+  const notifications = useAdminQuery('/api/notifications', expireSession)
+  const favorites = useAdminQuery(customer ? '/api/customer/favorites' : null, expireSession)
+  const unread = (notifications.data ?? notifications.latestData)?.unread ?? 0
+  const saved = favorites.data?.meta.total ?? 0
+
+  useEffect(() => {
+    function closeOutside(event) {
+      for (const menu of menus.current?.querySelectorAll('details[open]') ?? []) {
+        if (!menu.contains(event.target)) menu.open = false
+      }
+    }
+
+    document.addEventListener('pointerdown', closeOutside)
+    return () => document.removeEventListener('pointerdown', closeOutside)
+  }, [])
+
+  function closeMenu(event) {
+    if (event.key !== 'Escape') return
+    const menu = event.target.closest('details[open]')
+    if (!menu) return
+    menu.open = false
+    menu.querySelector('summary')?.focus()
+  }
+
+  function closeOnNavigate(event) {
+    const menu = event.target.closest('a')?.closest('details')
+    if (menu) menu.open = false
+  }
+
+  return <div className="site-home-account-links" ref={menus} onKeyDown={closeMenu} onClick={closeOnNavigate}>
+    <details className="site-account-menu site-home-notifications" onToggle={event => {
+      if (event.currentTarget.open && notifications.status !== 'loading') notifications.retry()
+    }}>
+      <summary className="site-home-icon" aria-label={t('Notifications')}><AdminIcon name="bell" />
+        {unread > 0 && <span className="site-home-counter">{unread > 99 ? '99+' : unread}</span>}
+      </summary>
+      <div className="site-account-popover">
+        <strong>{t('Notifications')}</strong>
+        {notifications.status === 'loading' && <p role="status">{t('Loading notifications.')}</p>}
+        {notifications.status === 'error' && <p role="alert">{t('Could not load notifications.')}</p>}
+        {notifications.data?.data.slice(0, 5).map(notice => <div className="site-home-notice" key={notice.id} data-unread={!notice.is_read}>
+          <strong dir="auto">{notice.title}</strong><p dir="auto">{notice.message}</p>
+        </div>)}
+        {notifications.data?.data.length === 0 && <p>{t('No notifications yet.')}</p>}
+        {(customer || user.role === 'vendor') && <Link to={customer ? '/profile/notifications' : '/vendor/notifications'}>{t('View all notifications')}</Link>}
+      </div>
+    </details>
+    {customer && <Link className="site-home-icon site-home-favorites" to="/profile/favorites" aria-label={t('Favorites')}>
+      <AdminIcon name="heart" />{saved > 0 && <span className="site-home-counter">{saved > 99 ? '99+' : saved}</span>}
+    </Link>}
+    <details className="site-account-menu">
+      <summary className="site-home-icon site-home-avatar" aria-label={t('Account menu')}>
+        {user.profile_photo_url ? <img src={user.profile_photo_url} alt="" /> : Array.from(user.first_name ?? '')[0]}
+      </summary>
+      <div className="site-account-popover">
+        <Link to={destination}>{t(customer ? 'My profile' : 'My workspace')}</Link>
+        <button type="button" onClick={handleSignOut} disabled={busy}>{t('Sign out')}</button>
+      </div>
+    </details>
+  </div>
+}

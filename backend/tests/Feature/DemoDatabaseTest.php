@@ -2,10 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Models\BookingSetting;
+use App\Models\RecurringAvailability;
 use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -45,8 +46,8 @@ class DemoDatabaseTest extends TestCase
     public function test_deposit_settings_allow_the_minimum_and_maximum(): void
     {
         foreach ([1, 100] as $percentage) {
-            DB::table('booking_settings')->updateOrInsert(['id' => 1], ['deposit_percentage' => $percentage]);
-            $this->assertSame($percentage, (int) DB::table('booking_settings')->where('id', 1)->value('deposit_percentage'));
+            BookingSetting::setDepositPercentage($percentage);
+            $this->assertSame($percentage, BookingSetting::findOrFail(BookingSetting::BOOKING_POLICY_ID)->deposit_percentage);
         }
     }
 
@@ -56,7 +57,7 @@ class DemoDatabaseTest extends TestCase
         $this->expectException(QueryException::class);
         $this->expectExceptionMessage('chk_booking_settings_deposit_percentage');
 
-        DB::table('booking_settings')->updateOrInsert(['id' => 1], ['deposit_percentage' => $percentage]);
+        BookingSetting::setDepositPercentage($percentage);
     }
 
     public static function invalidDepositPercentages(): array
@@ -66,9 +67,9 @@ class DemoDatabaseTest extends TestCase
 
     public function test_the_database_accepts_a_forward_availability_window(): void
     {
-        $id = DB::table('recurring_availability')->insertGetId($this->window('09:00:00'));
+        $availability = RecurringAvailability::forceCreate($this->window('09:00:00'));
 
-        $this->assertDatabaseHas('recurring_availability', ['id' => $id, 'end_time' => '09:00:00']);
+        $this->assertDatabaseHas('recurring_availability', ['id' => $availability->id, 'end_time' => '09:00:00']);
     }
 
     #[DataProvider('invalidEndTimes')]
@@ -79,7 +80,7 @@ class DemoDatabaseTest extends TestCase
         $this->expectException(QueryException::class);
         $this->expectExceptionMessage('chk_recurring_availability_time_order');
 
-        DB::table('recurring_availability')->insert($window);
+        RecurringAvailability::forceCreate($window);
     }
 
     public static function invalidEndTimes(): array

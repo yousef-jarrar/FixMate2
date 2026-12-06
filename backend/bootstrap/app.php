@@ -19,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
         $middleware->web(append: [SetLocale::class]);
+        $middleware->api(append: [SetLocale::class]);
         $middleware->redirectUsersTo(fn ($request) => $request->user()->role === 'admin'
             ? config('app.frontend_url').'/admin/dashboard'
             : route('home'));

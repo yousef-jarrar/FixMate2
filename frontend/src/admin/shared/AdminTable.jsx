@@ -9,7 +9,9 @@ export default function AdminTable({ label, columns, rows, emptyMessage = 'No re
           {rows.length === 0 ? (
             <tr><td className="admin-table-empty" colSpan={columns.length}>{emptyMessage}</td></tr>
           ) : rows.map((row, index) => (
-            <tr key={row.id}>{columns.map(([heading, cell]) => <td key={heading}>{cell(row, index) ?? '-'}</td>)}</tr>
+            <tr key={row.id} data-record-status={row.status ?? row.application_status ?? undefined}>
+              {columns.map(([heading, cell]) => <td key={heading} data-label={heading}>{cell(row, index) ?? '-'}</td>)}
+            </tr>
           ))}
         </tbody>
       </table>

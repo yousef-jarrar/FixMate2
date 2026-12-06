@@ -9,7 +9,7 @@ use App\Http\Responses\AdminPageResponse;
 use App\Models\VendorService;
 use App\Services\Admin\ServiceSuggestions;
 use Illuminate\Http\JsonResponse;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpFoundation\Response;
 
 class ServiceSuggestionController extends Controller
 {
@@ -29,7 +29,7 @@ class ServiceSuggestionController extends Controller
         return AdminPageResponse::json(['message' => $suggestions->decide($offer, $request->validated())]);
     }
 
-    public function image(VendorService $offer, ServiceSuggestions $suggestions): StreamedResponse
+    public function image(VendorService $offer, ServiceSuggestions $suggestions): Response
     {
         return $suggestions->image($offer);
     }

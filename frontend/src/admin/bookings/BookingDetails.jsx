@@ -1,15 +1,8 @@
 import { useAdminLocale } from '../adminLocale'
+import AdminIcon from '../shared/AdminIcon'
 import AdminIconAction from '../shared/AdminIconAction'
-import { amount, label } from '../shared/adminDisplay'
-
-const dateTime = new Intl.DateTimeFormat('en-GB', {
-  day: '2-digit',
-  month: '2-digit',
-  year: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
-  timeZone: 'UTC',
-})
+import { adminDate, amount, label } from '../shared/adminDisplay'
+import BookingLocation from '../../shared/BookingLocation'
 
 const eventLabels = {
   created: 'Booking created',
@@ -21,30 +14,51 @@ const eventLabels = {
 }
 
 function BookingTime({ value }) {
-  return <time dateTime={value}>{dateTime.format(new Date(value))}</time>
+  return value ? <time dateTime={value}>{adminDate(value)}</time> : '–'
 }
 
 function DetailField({ label, children }) {
   return <div><dt>{label}</dt><dd>{children}</dd></div>
 }
 
+function BookingSectionTitle({ icon, id, children }) {
+  return <h2 className="booking-section-title" id={id}><AdminIcon name={icon} />{children}</h2>
+}
+
 function BookingFinances({ booking }) {
   const { t } = useAdminLocale()
   const { payment, refund, cancellation, objection_deadline: deadline } = booking
+  const refundStatus = refund?.status ?? (Number(cancellation?.refund_amount) > 0 ? 'refunded' : null)
 
   return (
-    <section className="dashboard-panel" aria-labelledby="booking-finances-title">
-      <h2 id="booking-finances-title">{t('Payment and refund')}</h2>
+    <section className="dashboard-panel booking-detail-finances" aria-labelledby="booking-finances-title">
+      <BookingSectionTitle icon="payments" id="booking-finances-title">{t('Payment and refund')}</BookingSectionTitle>
+      {payment && (
+        <dl className="booking-payment-summary">
+          <DetailField label={t('Payment status')}>
+            <span className="admin-status" data-status={payment.status}>{t(label(payment.status))}</span>
+          </DetailField>
+          <DetailField label={t('Remaining amount')}><bdi>{amount(payment.remaining_amount)}</bdi></DetailField>
+        </dl>
+      )}
       <dl className="booking-detail-fields">
-        <DetailField label={t('Payment status')}>{payment ? t(label(payment.status)) : t('No payment recorded')}</DetailField>
+        {!payment && <DetailField label={t('Payment status')}>{t('No payment recorded')}</DetailField>}
         {payment && (
           <>
             <DetailField label={t('Payment ID')}>#{payment.id}</DetailField>
-            <DetailField label={t('Payment amount')}>{amount(payment.amount)}</DetailField>
+            <DetailField label={t('Initial payment')}>{amount(payment.amount)}</DetailField>
             {payment.paid_at && <DetailField label={t('Paid at')}><BookingTime value={payment.paid_at} /></DetailField>}
+            {payment.balance_paid_at && <DetailField label={t('Balance payment')}>
+              {amount(payment.balance_paid_amount)}
+              <small><BookingTime value={payment.balance_paid_at} /></small>
+            </DetailField>}
           </>
         )}
-        <DetailField label={t('Refund status')}>{refund ? t(label(refund.status)) : t('No refund request')}</DetailField>
+        {booking.earnings && <>
+          <DetailField label={t('Platform commission')}>{amount(booking.earnings.platform_commission)}</DetailField>
+          <DetailField label={t('Net technician earnings')}>{amount(booking.earnings.technician_net)}</DetailField>
+        </>}
+        <DetailField label={t('Refund status')}>{refundStatus ? t(label(refundStatus)) : t('No refund request')}</DetailField>
         {refund && (
           <DetailField label={t('Refund reason')}>
             <span dir="auto">{refund.reason || '-'}</span>{' '}
@@ -76,24 +90,28 @@ export default function BookingDetails({ booking }) {
           <strong>{t('Archived')}</strong> <BookingTime value={booking.archived_at} />
         </p>
       )}
-      <dl className="dashboard-panel booking-detail-summary">
-        <DetailField label={t('Status')}><span className="bookings-status">{t(label(booking.status))}</span></DetailField>
-        <DetailField label={t('Visit date and time')}>
-          {booking.booking_date || '-'}
-          {booking.start_time && booking.end_time && <small>{booking.start_time} &ndash; {booking.end_time}</small>}
-        </DetailField>
-        <DetailField label={t('Original price')}>{amount(booking.original_price)}</DetailField>
-      </dl>
-      {booking.service_description && (
-        <section className="dashboard-panel" aria-labelledby="booking-description-title">
-          <h2 id="booking-description-title">{t('Service description')}</h2>
-          <p className="booking-service-description" dir="auto">{booking.service_description}</p>
-        </section>
-      )}
+      <header className="booking-detail-hero">
+        <div className="booking-hero-meta">
+          <span><AdminIcon name="bookings" size={18} />{t('Booking #{id}', { id: booking.id })}</span>
+          <span className="admin-status" data-status={booking.status}>{t(label(booking.status))}</span>
+        </div>
+        <h1 dir="auto">{booking.service_name || t('Booking details')}</h1>
+        {booking.service_description && <p className="booking-service-description" dir="auto">{booking.service_description}</p>}
+        <dl className="booking-detail-summary">
+          <DetailField label={t('Visit date and time')}>
+            <BookingTime value={booking.booking_date} />
+            {booking.start_time && booking.end_time && (
+              <small><bdi dir="ltr">{booking.start_time} &ndash; {booking.end_time}</bdi> · {t('Jordan time')}</small>
+            )}
+          </DetailField>
+          <DetailField label={t('Original price')}><bdi>{amount(booking.original_price)}</bdi></DetailField>
+          {Number(booking.rapid_fee) > 0 && <DetailField label={t('Quick repair fee')}><bdi>{amount(booking.rapid_fee)}</bdi></DetailField>}
+        </dl>
+      </header>
       <div className="booking-detail-grid">
-        <section className="dashboard-panel" aria-labelledby="booking-participants-title">
-          <h2 id="booking-participants-title">{t('Participants')}</h2>
-          <dl className="booking-detail-fields">
+        <section className="dashboard-panel booking-detail-visit" aria-labelledby="booking-participants-title">
+          <BookingSectionTitle icon="users" id="booking-participants-title">{t('Participants')}</BookingSectionTitle>
+          <dl className="booking-detail-fields booking-people">
             <DetailField label={t('Customer')}>
               <bdi>{booking.customer_name || '-'}</bdi>
               {booking.customer_email && <small><bdi>{booking.customer_email}</bdi></small>}
@@ -103,22 +121,33 @@ export default function BookingDetails({ booking }) {
               {booking.technician_email && <small><bdi>{booking.technician_email}</bdi></small>}
             </DetailField>
           </dl>
+          {(booking.visit_area || booking.location) && <div className="booking-visit-location">
+            <h3><AdminIcon name="pin" size={18} />{t('Visit location')}</h3>
+            {booking.visit_area && <p dir="auto">{booking.visit_area}</p>}
+            <BookingLocation location={booking.location} />
+          </div>}
         </section>
         <BookingFinances booking={booking} />
+        <section className="dashboard-panel booking-detail-history" aria-labelledby="booking-timeline-title">
+          <BookingSectionTitle icon="refunds" id="booking-timeline-title">{t('Timeline')}</BookingSectionTitle>
+          {booking.timeline.length > 0 ? (
+            <ol className="booking-timeline">
+              {booking.timeline.map(({ event, at }) => (
+                <li key={event}>
+                  <strong>{t(eventLabels[event] ?? event)}</strong>
+                  <small><BookingTime value={at} /></small>
+                </li>
+              ))}
+            </ol>
+          ) : <p>{t('No events recorded.')}</p>}
+          {(booking.cancelled_by || booking.cancellation_penalty != null) && <dl className="booking-detail-fields">
+            {booking.cancelled_by && <DetailField label={t('Cancelled by')}><bdi>{booking.cancelled_by}</bdi></DetailField>}
+            {booking.cancellation_penalty != null && (
+              <DetailField label={t('Cancellation penalty')}>{amount(booking.cancellation_penalty)}</DetailField>
+            )}
+          </dl>}
+        </section>
       </div>
-      <section className="dashboard-panel" aria-labelledby="booking-timeline-title">
-        <h2 id="booking-timeline-title">{t('Timeline')}</h2>
-        {booking.timeline.length === 0 && <p>{t('No events recorded.')}</p>}
-        <dl className="booking-detail-fields">
-          {booking.timeline.map(({ event, at }) => (
-            <DetailField key={event} label={t(eventLabels[event] ?? event)}><BookingTime value={at} /></DetailField>
-          ))}
-          {booking.cancelled_by && <DetailField label={t('Cancelled by')}><bdi>{booking.cancelled_by}</bdi></DetailField>}
-          {booking.cancellation_penalty != null && (
-            <DetailField label={t('Cancellation penalty')}>{amount(booking.cancellation_penalty)}</DetailField>
-          )}
-        </dl>
-      </section>
     </div>
   )
 }

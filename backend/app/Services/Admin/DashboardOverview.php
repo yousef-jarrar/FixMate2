@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Models\VendorProfile;
 use Illuminate\Contracts\Pagination\Paginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 
 class DashboardOverview
 {
@@ -32,7 +33,7 @@ class DashboardOverview
                 'bookings' => (int) $statusCounts->sum(),
                 'pendingVendors' => VendorProfile::where('application_status', 'pending')->count(),
                 'pendingRefunds' => RefundRequest::where('status', 'pending')->count(),
-                'paidAmount' => Payment::where('status', 'paid')->sum('amount'),
+                'paidAmount' => Payment::where('status', 'paid')->sum(DB::raw('amount + COALESCE(balance_paid_amount, 0)')),
             ],
             'bookingChart' => $bookingChart,
             'pendingServiceRequests' => $this->suggestions->pendingCount(),

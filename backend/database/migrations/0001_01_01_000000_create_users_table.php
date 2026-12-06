@@ -6,37 +6,31 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    
-
-
     public function up(): void
     {
         Schema::create('users', function (Blueprint $table) {
-           $table->id();
-    $table->string('first_name');
-    $table->string('last_name');
+            $table->id();
+            $table->string('first_name');
+            $table->string('last_name');
 
-    $table->string('email')->unique();
-    $table->string('password');
+            $table->string('email')->unique();
+            $table->string('password');
 
-    $table->string('phone');
-    $table->string('location');
-    $table->string('gender');
-    $table->string('profile_image')->nullable();
+            $table->string('phone');
+            $table->string('location');
+            $table->string('gender');
+            $table->string('profile_image')->nullable();
 
-    $table->enum('role', ['customer', 'vendor', 'admin'])
-        ->default('customer');
+            $table->enum('role', ['customer', 'vendor', 'admin'])
+                ->default('customer');
 
-    $table->enum('status', ['active', 'inactive', 'suspended'])
-        ->default('active');
+            $table->enum('status', ['active', 'inactive', 'suspended'])
+                ->default('active');
 
-    $table->dateTime('created_at')->nullable();
+            $table->dateTime('created_at')->nullable();
             $table->dateTime('updated_at')->nullable();
         });
     }
-
-    
-
 
     public function down(): void
     {

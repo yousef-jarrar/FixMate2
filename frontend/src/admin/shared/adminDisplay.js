@@ -1,13 +1,26 @@
-const currency = new Intl.NumberFormat('en-JO', {
-  style: 'currency',
-  currency: 'JOD',
-  currencyDisplay: 'code',
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-})
+import { getAdminLanguage } from '../adminLocale'
+
+const currencies = Object.fromEntries(['ar', 'en'].map(language => [language, new Intl.NumberFormat(language + '-JO', {
+  style: 'currency', currency: 'JOD', currencyDisplay: language === 'ar' ? 'symbol' : 'code',
+  minimumFractionDigits: 2, maximumFractionDigits: 2,
+})]))
+const dates = Object.fromEntries(['ar', 'en'].map(language => [language, {
+  date: new Intl.DateTimeFormat(language + '-JO', { dateStyle: 'medium', timeZone: 'UTC' }),
+  dateTime: new Intl.DateTimeFormat(language + '-JO', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Amman' }),
+}]))
 
 export function amount(value) {
-  return value == null ? '-' : currency.format(value)
+  return value == null ? '-' : currencies[getAdminLanguage()].format(value)
+}
+
+export function adminDate(value) {
+  if (!value) return '–'
+  const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(value)
+  const databaseDate = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(:\d{2})?$/.test(value)
+  const date = new Date(databaseDate ? value.replace(' ', 'T') + 'Z' : value)
+  if (!Number.isFinite(date.getTime())) return value
+
+  return dates[getAdminLanguage()][dateOnly ? 'date' : 'dateTime'].format(date)
 }
 
 export function label(value) {

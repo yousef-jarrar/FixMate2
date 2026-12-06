@@ -2,9 +2,22 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://res.cloudinary.com" />
+    <link rel="icon" type="image/png" href="/fixmate/brand-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>FixMate</title>
+    <script>
+      if (location.pathname === '/' && matchMedia('(max-width: 760px)').matches) {
+        const hero = document.createElement('link')
+        hero.rel = 'preload'
+        hero.as = 'image'
+        hero.fetchPriority = 'high'
+        hero.imageSrcset = '/fixmate/hero-amman-mobile-480.webp 480w, /fixmate/hero-amman-mobile-720.webp 720w'
+        hero.imageSizes = '100vw'
+        if (!('imageSrcset' in HTMLLinkElement.prototype)) hero.href = '/fixmate/hero-amman-mobile-480.webp'
+        document.head.append(hero)
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

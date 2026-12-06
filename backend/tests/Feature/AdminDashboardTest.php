@@ -2,10 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Models\Payment;
+use App\Models\RefundRequest;
+use App\Models\Review;
 use App\Models\User;
+use App\Models\VendorProfile;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Tests\Concerns\CreatesBookings;
 use Tests\TestCase;
 
@@ -23,13 +26,15 @@ class AdminDashboardTest extends TestCase
         $archived = $this->booking(['status' => 'paid', 'created_at' => now()]);
         $archived->delete();
 
-        DB::table('payments')->insert([
+        foreach ([
             ['booking_id' => $first->id, 'amount' => '12.05', 'status' => 'paid'],
             ['booking_id' => $second->id, 'amount' => '20.00', 'status' => 'pending'],
             ['booking_id' => $older->id, 'amount' => '15.00', 'status' => 'refunded'],
             ['booking_id' => $archived->id, 'amount' => '30.00', 'status' => 'paid'],
-        ]);
-        DB::table('vendor_profiles')->insert([
+        ] as $payment) {
+            Payment::create($payment);
+        }
+        VendorProfile::forceCreate([
             'user_id' => $first->vendorService->vendor_id,
             'experience_years' => 4,
             'bio' => 'Dashboard fixture',
@@ -38,7 +43,7 @@ class AdminDashboardTest extends TestCase
             'applied_at' => today(),
             'created_at' => now(),
         ]);
-        DB::table('refund_requests')->insert(['booking_id' => $older->id, 'customer_id' => $older->customer_id, 'reason' => '<b>Refund note</b>', 'status' => 'pending']);
+        RefundRequest::create(['booking_id' => $older->id, 'customer_id' => $older->customer_id, 'reason' => '<b>Refund note</b>', 'status' => 'pending']);
 
         $payload = $this->actingAs($admin)->getJson(route('api.admin.dashboard'))->assertOk()
             ->assertHeader('Cache-Control', 'no-store, private')->assertJsonPath('stats.users', 9)
@@ -60,16 +65,17 @@ class AdminDashboardTest extends TestCase
     {
         $this->actingAs(User::factory()->create(['role' => 'admin'])->refresh());
         $first = $this->booking();
-        $row = $first->getAttributes();
-        unset($row['id']);
         for ($i = 1; $i <= 13; $i++) {
-            $id = $i === 1 ? $first->id : DB::table('bookings')->insertGetId($row);
-            DB::table('reviews')->insert([
-                'booking_id' => $id, 'reviewer_id' => $first->customer_id, 'reviewed_user_id' => $first->vendorService->vendor_id,
+            $booking = $i === 1 ? $first : $first->replicate();
+            if (! $booking->exists) {
+                $booking->save();
+            }
+            Review::forceCreate([
+                'booking_id' => $booking->id, 'reviewer_id' => $first->customer_id, 'reviewed_user_id' => $first->vendorService->vendor_id,
                 'rating' => 4, 'comment' => "Review record $i.", 'created_at' => today(),
             ]);
-            DB::table('refund_requests')->insert([
-                'booking_id' => $id, 'customer_id' => $first->customer_id,
+            RefundRequest::forceCreate([
+                'booking_id' => $booking->id, 'customer_id' => $first->customer_id,
                 'reason' => "Refund record $i.", 'status' => 'pending', 'created_at' => today(),
             ]);
         }

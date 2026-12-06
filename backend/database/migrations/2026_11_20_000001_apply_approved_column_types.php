@@ -53,8 +53,6 @@ return new class extends Migration
             $table->enum('type', ['booking', 'payment', 'refund', 'review', 'vendor_application', 'system', 'wallet', 'service'])->change();
         });
 
-         
-         
         Schema::table('recurring_availability', function (Blueprint $table) {
             $table->unsignedTinyInteger('day_of_week')->change();
         });

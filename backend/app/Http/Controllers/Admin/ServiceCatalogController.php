@@ -10,7 +10,7 @@ use App\Models\Service;
 use App\Services\Admin\ServiceCatalog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpFoundation\Response as ImageResponse;
 
 class ServiceCatalogController extends Controller
 {
@@ -20,7 +20,7 @@ class ServiceCatalogController extends Controller
         $services = $data['services'];
 
         return AdminPageResponse::listing($services, ServiceResource::collection($services->getCollection())->resolve($request), [
-            'categories' => $data['categories']->map(fn ($category) => ['value' => $category->id, 'label' => __($category->name, [], 'en')]),
+            'categories' => $data['categories']->map(fn ($category) => ['value' => $category->id, 'label' => __($category->name)]),
         ]);
     }
 
@@ -48,7 +48,7 @@ class ServiceCatalogController extends Controller
         return response()->noContent();
     }
 
-    public function image(Service $service, ServiceCatalog $catalog): StreamedResponse
+    public function image(Service $service, ServiceCatalog $catalog): ImageResponse
     {
         return $catalog->image($service);
     }

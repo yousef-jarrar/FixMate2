@@ -4,14 +4,17 @@ namespace Tests\Feature;
 
 use App\Models\Booking;
 use App\Models\Category;
+use App\Models\ContactMessage;
+use App\Models\Notification;
 use App\Models\Payment;
 use App\Models\RefundRequest;
+use App\Models\Review;
 use App\Models\User;
+use App\Models\VendorService;
 use App\Models\WalletTransaction;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Concerns\CreatesBookings;
@@ -74,12 +77,12 @@ class AdminRemainingWorkflowsTest extends TestCase
             $this->putJson(route('api.admin.services.status', $created['id']), ['is_active' => false])->assertOk()->assertJsonPath('data.is_active', false);
         }
         $vendor = User::factory()->create(['role' => 'vendor']);
-        $offer = DB::table('vendor_services')->insertGetId([
+        $offer = VendorService::forceCreate([
             'vendor_id' => $vendor->id, 'service_id' => $created['id'], 'price' => 12, 'image' => 'demo.jpg', 'status' => 'active',
         ]);
         $this->deleteJson(route('api.admin.services.destroy', $created['id']))->assertNoContent();
         $this->getJson(route('api.admin.services.index', ['search' => 'Kitchen installation']))->assertJsonPath('pagination.total', 0);
-        $this->assertDatabaseHas('vendor_services', ['id' => $offer, 'service_id' => $created['id']]);
+        $this->assertDatabaseHas('vendor_services', ['id' => $offer->id, 'service_id' => $created['id']]);
         $this->assertDatabaseHas('services', ['id' => $created['id'], 'is_deleted' => true]);
         $this->get(route('api.admin.services.image', $created['id']))->assertNotFound();
     }
@@ -107,7 +110,7 @@ class AdminRemainingWorkflowsTest extends TestCase
         $this->patchJson($url, ['decision' => 'active'])->assertConflict();
         $this->assertSame('active', $offer->fresh()->status);
         $this->assertSame('approved', $service->fresh()->approval_status);
-        $this->assertSame(1, DB::table('notifications')->where(['user_id' => $offer->vendor_id, 'type' => 'service'])->count());
+        $this->assertSame(1, Notification::where(['user_id' => $offer->vendor_id, 'type' => 'service'])->count());
 
         $secondOffer = $this->booking()->vendorService;
         $secondService = $secondOffer->service;
@@ -163,7 +166,7 @@ class AdminRemainingWorkflowsTest extends TestCase
         $this->assertDatabaseHas('refund_requests', ['id' => $refund->id, 'status' => $decision, 'refund_amount' => $refundAmount]);
         $this->assertSame($bookingStatus, $booking->fresh()->status);
         $this->assertSame($paymentStatus, $payment->fresh()->status);
-        $this->assertSame(2, DB::table('notifications')->where('type', 'refund')->whereIn('user_id', [$booking->customer_id, $booking->vendorService->vendor_id])->count());
+        $this->assertSame(2, Notification::where('type', 'refund')->whereIn('user_id', [$booking->customer_id, $booking->vendorService->vendor_id])->count());
         $this->assertSame($entry === null ? 0 : 1, WalletTransaction::where('booking_id', $booking->id)->count());
         if ($entry !== null) {
             $this->assertDatabaseHas('wallet_transactions', ['booking_id' => $booking->id, 'transaction_type' => $entry, 'amount' => $entryAmount]);
@@ -231,7 +234,7 @@ class AdminRemainingWorkflowsTest extends TestCase
     public function test_review_modification_and_confirmed_deletion_are_admin_only(): void
     {
         $booking = $this->booking();
-        $review = DB::table('reviews')->insertGetId([
+        $review = Review::forceCreate([
             'booking_id' => $booking->id, 'reviewer_id' => $booking->customer_id,
             'reviewed_user_id' => $booking->vendorService->vendor_id, 'rating' => 4, 'comment' => 'Review fixture', 'is_active' => true,
         ]);
@@ -242,20 +245,20 @@ class AdminRemainingWorkflowsTest extends TestCase
         for ($attempt = 0; $attempt < 2; $attempt++) {
             $this->putJson(route('api.admin.reviews.update', $review), ['is_active' => false])->assertOk();
         }
-        $this->assertDatabaseHas('reviews', ['id' => $review, 'is_active' => false]);
+        $this->assertDatabaseHas('reviews', ['id' => $review->id, 'is_active' => false]);
         $this->getJson(route('api.admin.reviews.index'))->assertOk()
             ->assertJsonPath('data.0.is_active', false)->assertJsonPath('data.0.comment', 'Review fixture');
         $this->putJson(route('api.admin.reviews.update', $review), ['is_active' => true])->assertOk();
-        $this->assertDatabaseHas('reviews', ['id' => $review, 'is_active' => true]);
+        $this->assertDatabaseHas('reviews', ['id' => $review->id, 'is_active' => true]);
         $this->deleteJson(route('api.admin.reviews.destroy', $review))->assertOk();
-        $this->assertDatabaseMissing('reviews', ['id' => $review]);
+        $this->assertModelMissing($review);
         $this->assertDatabaseHas('bookings', ['id' => $booking->id]);
     }
 
     public function test_messages_support_search_detail_and_idempotent_review_feedback(): void
     {
         $sender = User::factory()->create();
-        $message = DB::table('contact_messages')->insertGetId([
+        $message = ContactMessage::forceCreate([
             'sender_id' => $sender->id, 'subject' => 'Contact fixture', 'message' => 'Private message fixture', 'status' => 'pending',
         ]);
         $this->signIn($sender);
@@ -263,16 +266,16 @@ class AdminRemainingWorkflowsTest extends TestCase
         $this->patchJson(route('api.admin.messages.update', $message))->assertForbidden();
         $this->signIn();
         $this->getJson(route('api.admin.messages.index', ['q' => $sender->email, 'status' => 'pending']))
-            ->assertOk()->assertJsonPath('data.0.id', $message);
-        $this->getJson(route('api.admin.messages.show', $message))->assertOk()->assertJsonPath('data.id', $message);
+            ->assertOk()->assertJsonPath('data.0.id', $message->id);
+        $this->getJson(route('api.admin.messages.show', $message))->assertOk()->assertJsonPath('data.id', $message->id);
         $this->getJson(route('api.admin.messages.show', ['message' => $message]))->assertOk()
             ->assertJsonMissingPath('html')->assertJsonPath('data.message', 'Private message fixture')
             ->assertJsonPath('data.sender_email', $sender->email);
         $this->patchJson(route('api.admin.messages.update', $message))->assertOk();
-        $reviewedAt = DB::table('contact_messages')->where('id', $message)->value('reviewed_at');
+        $reviewedAt = $message->refresh()->getRawOriginal('reviewed_at');
         $this->assertNotNull($reviewedAt);
         $this->patchJson(route('api.admin.messages.update', $message))->assertUnprocessable();
-        $this->assertDatabaseHas('contact_messages', ['id' => $message, 'status' => 'reviewed', 'reviewed_at' => $reviewedAt]);
+        $this->assertDatabaseHas('contact_messages', ['id' => $message->id, 'status' => 'reviewed', 'reviewed_at' => $reviewedAt]);
         $this->getJson(route('api.admin.messages.index', ['q' => $sender->email, 'status' => 'pending']))
             ->assertOk()->assertJsonPath('pagination.total', 0);
     }

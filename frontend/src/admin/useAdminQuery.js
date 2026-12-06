@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { api } from '../api'
 import { useAdminLocale } from './adminLocale'
 
@@ -9,6 +9,8 @@ export default function useAdminQuery(url, onSessionExpired) {
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
+    if (!url) return
+
     const controller = new AbortController()
 
     async function load() {
@@ -39,13 +41,13 @@ export default function useAdminQuery(url, onSessionExpired) {
     return () => controller.abort()
   }, [url, attempt, language, onSessionExpired])
 
-  function retry() {
+  const retry = useCallback(() => {
     setAttempt((previous) => previous + 1)
-  }
+  }, [])
 
   const request = result?.url === url && result.attempt === attempt && result.language === language
     ? result
-    : { status: 'loading' }
+    : { status: url ? 'loading' : 'idle' }
 
   return { ...request, latestData, retry }
 }

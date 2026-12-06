@@ -16,6 +16,7 @@ class WalletController extends Controller
         $data = $history->pageData();
         $records = $data['transactions'];
 
-        return AdminPageResponse::listing($records, WalletTransactionResource::collection($records->getCollection())->resolve($request));
+        return AdminPageResponse::listing($records, WalletTransactionResource::collection($records->getCollection())->resolve($request),
+            ['demo_earnings' => $data['demo_earnings']]);
     }
 }

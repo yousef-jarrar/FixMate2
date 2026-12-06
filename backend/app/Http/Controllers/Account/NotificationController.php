@@ -1,0 +1,96 @@
+<?php
+
+namespace App\Http\Controllers\Account;
+
+use App\Http\Controllers\Controller;
+use App\Http\Resources\Customer\BookingResource;
+use App\Models\Booking;
+use App\Models\Notification;
+use App\Support\JordanAreas;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+
+class NotificationController extends Controller
+{
+    public function index(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $notifications = Notification::where('user_id', $user->id);
+        $unread = (clone $notifications)->where('is_read', false)->count();
+        $inbox = $notifications->with(['booking' => fn ($query) => $query->where('customer_id', $user->id)
+            ->with('payment', 'vendorService:id,vendor_id')])
+            ->latest('id')->paginate(15, ['id', 'booking_id', 'type', 'title', 'message', 'created_at', 'is_read'])
+            ->through(function (Notification $notice) use ($user) {
+                $approval = $user->role === 'customer' && $notice->type === 'booking' && $notice->title === 'Booking approved';
+                $cancelled = $user->role === 'customer' && $notice->type === 'booking' && $notice->title === 'Technician cancelled the booking';
+                $booking = $approval ? ($notice->booking ?? $this->legacyBooking($notice, $user->id)) : ($cancelled ? $notice->booking : null);
+
+                return [
+                    ...$notice->only(['id', 'type', 'created_at', 'is_read']),
+                    'title' => $this->localizedTitle($notice),
+                    'message' => $this->localizedMessage($notice),
+                    'booking_approved' => $approval,
+                    'booking_replacement_available' => $cancelled && $booking?->wasCancelledByTechnician(),
+                    'booking' => $booking === null ? null : ['id' => $booking->id] + BookingResource::actions($booking),
+                ];
+            });
+
+        return response()->json($inbox->toArray() + ['unread' => $unread])->header('Cache-Control', 'no-store, private');
+    }
+
+    private function localizedTitle(Notification $notice): string
+    {
+        if ($notice->type === 'booking' && preg_match('/\ABooking #(\d+) expired\z/', $notice->title, $matches)) {
+            return __('Booking #:id expired', ['id' => $matches[1]]);
+        }
+
+        if ($notice->type === 'booking' && preg_match('/\AQuick repair request #(\d+)\z/', $notice->title, $matches)) {
+            return __('Quick repair request #:id', ['id' => $matches[1]]);
+        }
+
+        return __($notice->title);
+    }
+
+    private function localizedMessage(Notification $notice): string
+    {
+        if ($notice->type === 'booking' && preg_match('/\ABooking #(\d+) · (.*)\z/su', $notice->message, $matches)) {
+            return __('Booking #:id', ['id' => $matches[1]]).' · '.__($matches[2]);
+        }
+
+        if ($notice->type === 'booking' && preg_match('/\AA matching request is available under Quick repairs for (.+)\.\z/su', $notice->message, $matches)) {
+            $areas = JordanAreas::names();
+            $areas = app()->isLocale('en') ? $areas : array_flip($areas);
+            $area = preg_replace('/\p{Mn}/u', '', $matches[1]);
+
+            return __('A matching request is available under Quick repairs for :area.', ['area' => $areas[$area] ?? $matches[1]]);
+        }
+
+        if ($notice->type === 'refund' && preg_match('/\A(.*الحجز رقم )(\d+)([.،].*)\z/su', $notice->message, $matches)) {
+            return __($matches[1].':id'.$matches[3], ['id' => $matches[2]]);
+        }
+
+        return __($notice->message);
+    }
+
+    private function legacyBooking(Notification $notice, int $customerId): ?Booking
+    {
+        if ($notice->booking_id !== null || $notice->created_at === null) {
+            return null;
+        }
+
+        $matches = Booking::where('customer_id', $customerId)->where('service_name', $notice->message)
+            ->whereBetween('approved_at', [$notice->created_at->copy()->subSeconds(3), $notice->created_at->copy()->addSeconds(3)])
+            ->with('payment')->limit(2)->get();
+
+        return $matches->count() === 1 ? $matches->first() : null;
+    }
+
+    public function markRead(Request $request): Response
+    {
+        $data = $request->validate(['through' => ['required', 'integer', 'min:1']]);
+        Notification::where('user_id', $request->user()->id)->where('id', '<=', $data['through'])->where('is_read', false)->update(['is_read' => true]);
+
+        return response()->noContent();
+    }
+}

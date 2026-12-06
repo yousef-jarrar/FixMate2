@@ -4,6 +4,7 @@ namespace App\Services\Admin;
 
 use App\Models\VendorProfile;
 use App\Services\PrivateDocuments;
+use App\Support\TechnicianTrades;
 use Illuminate\Database\Eloquent\Builder;
 
 class TechnicianApplicationList
@@ -30,7 +31,8 @@ class TechnicianApplicationList
             $query->whereIn('application_status', $status === 'reviewed' ? ['approved', 'rejected'] : [$status]);
         }
         if (isset($filters['work_type'])) {
-            $query->where('work_type', $filters['work_type']);
+            $trade = TechnicianTrades::key($filters['work_type']);
+            $query->whereIn('work_type', $trade === null ? [$filters['work_type']] : TechnicianTrades::values($trade));
         }
 
         foreach (['applied' => 'applied_at', 'permit' => 'permit_expiry_date', 'experience' => 'experience_years'] as $filter => $column) {
@@ -48,7 +50,10 @@ class TechnicianApplicationList
 
         return [
             'applications' => $applications,
-            'workTypes' => VendorProfile::where('work_type', '!=', '')->distinct()->orderBy('work_type')->pluck('work_type'),
+            'workTypes' => [...TechnicianTrades::options(), ...VendorProfile::where('work_type', '!=', '')
+                ->distinct()->orderBy('work_type')->pluck('work_type')
+                ->reject(fn (string $value) => TechnicianTrades::key($value) !== null)
+                ->map(fn (string $value) => ['value' => $value, 'label' => __($value)])->all()],
         ];
     }
 
