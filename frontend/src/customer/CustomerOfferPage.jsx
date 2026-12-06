@@ -25,9 +25,12 @@ export default function CustomerOfferPage() {
       <header className="dashboard-heading"><h1 dir="auto">{offer?.name ?? 'Service offer'}</h1></header>
       {!offer && <CustomerQueryState query={query} loading="Loading the offer." error="Could not load this service offer." />}
       {offer && (
-        <div className="customer-detail-grid">
+        <div className="customer-booking-page">
           <section className="dashboard-panel customer-offer-summary" aria-labelledby="customer-offer-details">
-            <h2 id="customer-offer-details">{t('Offer details')}</h2>
+            <div className="customer-offer-summary-heading">
+              <h2 id="customer-offer-details">{t('Offer details')}</h2>
+              <CustomerFavoriteButton key={offer.id} offerId={offer.id} initialSaved={details.saved} />
+            </div>
             <dl className="customer-details">
               <div><dt>{t('Technician')}</dt><dd dir="auto"><Link to={offer.technician_url}>{offer.technician}</Link></dd></div>
               <div><dt>{t('Category')}</dt><dd dir="auto">{offer.category}</dd></div>
@@ -36,9 +39,6 @@ export default function CustomerOfferPage() {
               <div><dt>{t('Coverage')}</dt><dd><bdi>{offer.areas.length ? offer.areas.join(' · ') : t('Ask the technician')}</bdi></dd></div>
             </dl>
             <p dir="auto">{offer.description}</p>
-            <div className="admin-record-actions">
-              <CustomerFavoriteButton key={offer.id} offerId={offer.id} initialSaved={details.saved} />
-            </div>
           </section>
           <CustomerBookingForm key={offer.id} endpoint={endpoint} offer={offer}
             firstDate={details.first_date} lastDate={details.last_date} updating={query.status === 'loading'} refreshOffer={query.retry} />

@@ -64,45 +64,51 @@ export default function CustomerBookingForm({ endpoint, offer, firstDate, lastDa
     <section className="dashboard-panel" aria-labelledby="customer-booking-heading">
       <h2 id="customer-booking-heading">{t('Book a visit')}</h2>
       <form className="admin-record-form customer-booking-form" onSubmit={submit} aria-busy={saving}>
-        <div className="customer-booking-time">
-          <div className="admin-record-field">
-            <label htmlFor="visit-date">{t('Date')}</label>
-            <input id="visit-date" type="date" min={firstDate} max={lastDate} value={date} disabled={saving} required
-              onChange={event => { setDate(event.target.value); setSelected(''); setError('') }} />
+        <div className="customer-booking-layout">
+          <div className="customer-booking-fields">
+            <div className="customer-booking-time">
+              <div className="admin-record-field">
+                <label htmlFor="visit-date">{t('Date')}</label>
+                <input id="visit-date" type="date" min={firstDate} max={lastDate} value={date} disabled={saving} required
+                  onChange={event => { setDate(event.target.value); setSelected(''); setError('') }} />
+              </div>
+              <div className="admin-record-field">
+                <label htmlFor="visit-time">{t('Time (Amman)')}</label>
+                <select id="visit-time" value={slot ? selected : ''} required disabled={saving || updating || slots.length === 0}
+                  onChange={event => setSelected(event.target.value)}>
+                  <option value="">{t('Select an appointment')}</option>
+                  {slots.map(time => (
+                    <option key={time.availability_id + ':' + time.start_time} value={time.availability_id + ':' + time.start_time}>
+                      {time.start_time.slice(0, 5)} – {time.end_time.slice(0, 5)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <CustomerQueryState query={availability} loading="Checking available times." error="Could not load available times." />
+              {availability.status === 'ready' && slots.length === 0 && <p role="status">{t('No appointments on this date. Choose another day.')}</p>}
+            </div>
+            <div className="admin-record-field">
+              <label htmlFor="visit-area">{t('Neighborhood or area')}</label>
+              <input id="visit-area" name="visit_area" maxLength={100} disabled={saving} required />
+            </div>
+            <div className="admin-record-field">
+              <label htmlFor="visit-notes">{t('Visit notes (optional)')}</label>
+              <textarea id="visit-notes" name="visit_notes" rows={3} maxLength={255} disabled={saving} />
+            </div>
           </div>
-          <div className="admin-record-field">
-            <label htmlFor="visit-time">{t('Time (Amman)')}</label>
-            <select id="visit-time" value={slot ? selected : ''} required disabled={saving || updating || slots.length === 0}
-              onChange={event => setSelected(event.target.value)}>
-              <option value="">{t('Select an appointment')}</option>
-              {slots.map(time => (
-                <option key={time.availability_id + ':' + time.start_time} value={time.availability_id + ':' + time.start_time}>
-                  {time.start_time.slice(0, 5)} – {time.end_time.slice(0, 5)}
-                </option>
-              ))}
-            </select>
-          </div>
+          <details className="customer-booking-map" onToggle={event => setMapOpen(event.currentTarget.open)}>
+            <summary>{t(position ? 'Visit location pinned' : 'Pin visit location (optional)')}</summary>
+            {mapOpen && <div className="customer-booking-map-body">
+              <LocationMap position={position} onPick={saving ? undefined : setPosition} />
+              <div className="customer-booking-map-actions">
+                <LocationButton onLocate={setPosition} disabled={saving} />
+                {position && <button className="site-text-link" type="button" disabled={saving} onClick={() => setPosition(null)}>
+                  {t('Remove pin')}
+                </button>}
+              </div>
+            </div>}
+          </details>
         </div>
-        <CustomerQueryState query={availability} loading="Checking available times." error="Could not load available times." />
-        {availability.status === 'ready' && slots.length === 0 && <p role="status">{t("No appointments on this date. Choose another day.")}</p>}
-        <div className="admin-record-field">
-          <label htmlFor="visit-area">{t('Neighborhood or area')}</label>
-          <input id="visit-area" name="visit_area" maxLength={100} disabled={saving} required />
-        </div>
-        <div className="admin-record-field">
-          <label htmlFor="visit-notes">{t('Visit notes (optional)')}</label>
-          <textarea id="visit-notes" name="visit_notes" rows={3} maxLength={255} disabled={saving} />
-        </div>
-        <details onToggle={event => setMapOpen(event.currentTarget.open)}>
-          <summary>{t(position ? 'Visit location pinned' : 'Pin visit location (optional)')}</summary>
-          {mapOpen && <>
-            <LocationMap position={position} onPick={saving ? undefined : setPosition} />
-            <LocationButton onLocate={setPosition} disabled={saving} />
-            {position && <button className="site-text-link" type="button" disabled={saving} onClick={() => setPosition(null)}>
-              {t('Remove pin')}
-            </button>}
-          </>}
-        </details>
         {error && <p className="customer-booking-error" role="alert">{t(error)}</p>}
         <button type="submit" className="customer-action" disabled={saving || updating || !slot}>
           {saving ? t('Sending request…') : t('Request booking')}
