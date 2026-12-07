@@ -62,7 +62,18 @@ const JoinTechnicianPage = lazy(() => import('./site/JoinTechnicianPage'))
 const DashboardPage = lazy(() => import('./admin/DashboardPage'))
 const VendorDashboardPage = lazy(() => import('./vendor/VendorDashboardPage'))
 
-function LegacyOffer() {
+const customerRouteRedirects = [
+  ['/customer', '/profile'],
+  ['/customer/account', '/profile'],
+  ['/customer/bookings', '/profile/bookings'],
+  ['/customer/favorites', '/profile/favorites'],
+  ['/customer/notifications', '/profile/notifications'],
+  ['/customer/services', '/services'],
+  ['/customer/diagnosis', '/diagnosis'],
+  ['/customer/nearby', '/nearby'],
+]
+
+function OfferBookingRedirect() {
   const { offerId } = useParams()
   return <Navigate to={'/services/' + encodeURIComponent(offerId) + '/book'} replace />
 }
@@ -128,15 +139,10 @@ function App() {
           <Route path="favorites" element={<CustomerFavoritesPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
         </Route>
-        <Route path="/customer" element={<Navigate to="/profile" replace />} />
-        <Route path="/customer/account" element={<Navigate to="/profile" replace />} />
-        <Route path="/customer/bookings" element={<Navigate to="/profile/bookings" replace />} />
-        <Route path="/customer/favorites" element={<Navigate to="/profile/favorites" replace />} />
-        <Route path="/customer/notifications" element={<Navigate to="/profile/notifications" replace />} />
-        <Route path="/customer/services" element={<Navigate to="/services" replace />} />
-        <Route path="/customer/services/:offerId" element={<LegacyOffer />} />
-        <Route path="/customer/diagnosis" element={<Navigate to="/diagnosis" replace />} />
-        <Route path="/customer/nearby" element={<Navigate to="/nearby" replace />} />
+        {customerRouteRedirects.map(([from, to]) => (
+          <Route key={from} path={from} element={<Navigate to={to} replace />} />
+        ))}
+        <Route path="/customer/services/:offerId" element={<OfferBookingRedirect />} />
         <Route path="/vendor" element={checking ? <RouteLoading message="Checking your session." /> : isVendor ? <VendorLayout /> : user ? <Navigate to="/" replace /> : signIn}>
           <Route index element={<VendorDashboardPage />} />
           <Route path="services" element={<VendorServicesPage />} />
