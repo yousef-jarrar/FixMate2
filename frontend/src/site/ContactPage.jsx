@@ -59,7 +59,7 @@ export default function ContactPage() {
             <div className="site-contact-actions">
               <button className="site-button" disabled={sending}>{sending ? t('Sending…') : t('Send message')}</button>
               {error && <p className="site-error" role="alert">{t(error)}</p>}
-              {sent && <p className="site-contact-success" role="status"><AdminIcon name="check" size={17} />{t('Your message was sent to FixMate support.')}</p>}
+              {sent && <p className="site-contact-success" role="status"><AdminIcon name="check" size={17} />{t('Your message was sent to Tekram support.')}</p>}
             </div>
           </form>
         ) : (

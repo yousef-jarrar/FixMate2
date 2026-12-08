@@ -1,27 +1,40 @@
+import { useState } from 'react'
 import { useAdminLocale } from '../admin/adminLocale'
 import map from './jordan-governorates.json'
 import { areaName, dashboardMoney, seriesTotal } from './dashboardReport'
 
-export default function DashboardRegionMap({ regions, series, start, days, selected, onSelect, total, moneyLabel }) {
+export function DashboardRegionSelect({ regions, series, selected, onSelect, includeUnassigned = false }) {
+  const { t } = useAdminLocale()
+  const unassigned = includeUnassigned || (regions.unassigned ?? 0) > 0 || Object.keys(series.unassigned ?? {}).length > 0 || selected === 'unassigned'
+
+  return <label className="admin-record-field">
+    {t('Governorate')}
+    <select value={selected} onChange={event => onSelect(event.target.value)}>
+      <option value="all">{t('All governorates')}</option>
+      {Object.entries(map.regions).map(([code, region]) => <option key={code} value={code}>{t(region.name)}</option>)}
+      {unassigned && <option value="unassigned">{t('Unassigned')}</option>}
+    </select>
+  </label>
+}
+
+export default function DashboardRegionMap({ regions, series, start, days, selected, onSelect, total, moneyLabel, showFilter = true, collapsible = false }) {
   const { t, language } = useAdminLocale()
+  const [expanded, setExpanded] = useState(false)
   const number = new Intl.NumberFormat(language === 'ar' ? 'ar-JO' : 'en-JO')
   const count = selected === 'all' ? Object.values(regions).reduce((sum, value) => sum + value, 0) : regions[selected] ?? 0
-  const unassigned = (regions.unassigned ?? 0) > 0 || Object.keys(series.unassigned ?? {}).length > 0 || selected === 'unassigned'
 
   return (
     <section className="dashboard-panel comparison-map" aria-labelledby="comparison-map-title">
       <header className="comparison-map-heading">
         <h2 id="comparison-map-title">{t('By governorate')}</h2>
-        <label className="admin-record-field">
-          {t('Governorate')}
-          <select value={selected} onChange={event => onSelect(event.target.value)}>
-            <option value="all">{t('All governorates')}</option>
-            {Object.entries(map.regions).map(([code, region]) => <option key={code} value={code}>{t(region.name)}</option>)}
-            {unassigned && <option value="unassigned">{t('Unassigned')}</option>}
-          </select>
-        </label>
+        {showFilter && <DashboardRegionSelect regions={regions} series={series} selected={selected} onSelect={onSelect} />}
       </header>
-      <div className="comparison-map-canvas">
+      {collapsible && <button type="button" className="comparison-map-toggle" aria-expanded={expanded}
+        aria-controls="comparison-map-canvas" onClick={() => setExpanded(value => !value)}>
+        {t(expanded ? 'Hide map' : 'Show map')}
+      </button>}
+      <div className="comparison-map-canvas" id="comparison-map-canvas"
+        data-collapsed={collapsible && !expanded}>
         <svg viewBox={map.viewBox} role="group" aria-label={t('Governorates of Jordan')}>
           {Object.entries(map.regions).map(([code, region]) => {
             const value = seriesTotal(series[code] ?? {}, start, days)

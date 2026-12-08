@@ -8,6 +8,7 @@ import useAuth from '../useAuth'
 import RecordPagination from './RecordPagination'
 import { api } from '../api'
 import CustomerBookingActions from '../customer/CustomerBookingActions'
+import VendorNotificationInbox from '../vendor/VendorNotificationInbox'
 import './booking-actions.css'
 
 const columns = (t, language, retry) => [
@@ -24,12 +25,13 @@ const columns = (t, language, retry) => [
   ['Received', item => item.created_at && new Date(item.created_at).toLocaleString(language === 'ar' ? 'ar-JO' : 'en-JO', { timeZone: 'Asia/Amman' })],
 ].map(([heading, cell]) => [t(heading), cell])
 
-export default function NotificationsPage() {
+export default function NotificationsPage({ vendor = false }) {
   const { t, language } = useSiteLanguage()
   const [params, setParams] = useSearchParams()
   const { expireSession } = useAuth()
   const query = useAdminQuery('/api/notifications?page=' + encodeURIComponent(params.get('page') ?? '1'), expireSession)
   const [error, setError] = useState('')
+  const [marking, setMarking] = useState(false)
   const { retry } = query
 
   useEffect(() => {
@@ -41,17 +43,31 @@ export default function NotificationsPage() {
   const inbox = query.data ?? query.latestData
 
   async function markRead() {
-    if (!inbox?.data.length) return
+    if (!inbox || marking) return
     setError('')
+    setMarking(true)
     try {
+      const latest = vendor && inbox.current_page !== 1
+        ? (await api.get('/api/notifications')).data
+        : inbox
+      if (latest.data.length === 0) return
       await api.get('/sanctum/csrf-cookie')
-      await api.patch('/api/notifications', { through: inbox.data[0].id })
+      await api.patch('/api/notifications', { through: latest.data[0].id })
       retry()
     } catch (failure) {
       if ([401, 419].includes(failure.response?.status)) expireSession()
       else setError(t('Could not mark notifications as read.'))
+    } finally {
+      setMarking(false)
     }
   }
+
+  function changePage(page) {
+    setParams({ page })
+  }
+
+  if (vendor) return <VendorNotificationInbox inbox={inbox} status={query.status} retry={retry}
+    error={error} marking={marking} onMarkRead={markRead} onPageChange={changePage} />
 
   return <>
     <header className="dashboard-heading"><h1>{t('Notifications')}</h1></header>
@@ -59,10 +75,10 @@ export default function NotificationsPage() {
       {!inbox && query.status === 'loading' && <p role="status">{t('Loading notifications.')}</p>}
       {query.status === 'error' && <div className="admin-record-actions"><p role="alert">{t('Could not load notifications.')}</p><AdminIconAction icon="retry" label="Try again" onClick={retry} /></div>}
       {inbox && <>
-        {inbox.unread > 0 && <AdminIconAction icon="check" label="Mark notifications as read" onClick={markRead} />}
+        {inbox.unread > 0 && <AdminIconAction icon="check" label="Mark notifications as read" disabled={marking} onClick={markRead} />}
         {error && <p role="alert">{error}</p>}
         <AdminTable label={t('Notifications')} columns={columns(t, language, retry)} rows={inbox.data} emptyMessage={t('You have no notifications yet.')} />
-        <RecordPagination pagination={inbox} label="Notification pages" onPageChange={page => setParams({ page })} />
+        <RecordPagination pagination={inbox} label="Notification pages" onPageChange={changePage} />
       </>}
     </section>
   </>

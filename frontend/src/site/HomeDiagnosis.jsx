@@ -27,7 +27,7 @@ export default function HomeDiagnosis({ standalone = false }) {
   return <section className={standalone ? 'diagnosis-section' : 'diagnosis-section diagnosis-home'} id="fixmate-diagnosis" aria-labelledby="diagnosis-title">
     <div className="site-wrap site-section diagnosis-layout">
       <header className="diagnosis-intro">
-        <p className="diagnosis-kicker"><AdminIcon name="sparkles" size={17} /> {t('FixMate diagnosis')}</p>
+        <p className="diagnosis-kicker"><AdminIcon name="sparkles" size={17} /> {t('Tekram diagnosis')}</p>
         <Heading id="diagnosis-title">{t('Not sure which technician you need?')}</Heading>
         <p>{t('Describe the issue or upload a photo. Estimates are approximate.')}</p>
         {standalone ? <ul className="diagnosis-benefits">{facts.map(([icon, label, description]) => <li key={label}>

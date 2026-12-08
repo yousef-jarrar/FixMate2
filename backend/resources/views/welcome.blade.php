@@ -3,9 +3,9 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <link rel="icon" type="image/svg+xml" href="{{ asset('assets/fixmate/brand-icon.svg') }}">
+        <link rel="icon" type="image/png" href="{{ asset('assets/tekram-gold-mark.png') }}">
 
-        <title>{{ config('app.name', 'Laravel') }}</title>
+        <title>{{ __('Tekram') }}</title>
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">

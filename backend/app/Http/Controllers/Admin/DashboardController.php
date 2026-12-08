@@ -22,7 +22,7 @@ class DashboardController extends Controller
             'has_more' => $feed['hasMore'],
         ]);
 
-        return AdminPageResponse::json(Arr::only($data, ['stats', 'bookingChart', 'pendingServiceRequests', 'statusChart']) + [
+        return AdminPageResponse::json(Arr::only($data, ['stats', 'bookingChart', 'pendingServiceRequests', 'statusChart', 'recentActivity']) + [
             'activity' => $activity,
             'recent_users' => UserResource::collection($data['latestUsers'])->resolve($request),
             'recent_applications' => TechnicianApplicationResource::collection($data['latestVendorApplications'])->resolve($request),

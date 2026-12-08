@@ -6,11 +6,11 @@ import AdminIconAction from '../admin/shared/AdminIconAction'
 import AdminTable from '../admin/shared/AdminTable'
 import { adminDate, label } from '../admin/shared/adminDisplay'
 import DashboardComparisonChart from './DashboardComparisonChart'
-import DashboardRegionMap from './DashboardRegionMap'
+import DashboardRegionMap, { DashboardRegionSelect } from './DashboardRegionMap'
 import { areaName, dashboardDate, dashboardMoney, seriesTotal } from './dashboardReport'
 import './comparison-dashboard.css'
 
-export default function ComparisonDashboard({ endpoint, collectionsLabel, earningsLabel, walletUrl, bookingsUrl, bookingDetailsUrl, metrics, operations, onSessionExpired }) {
+export default function ComparisonDashboard({ endpoint, collectionsLabel, earningsLabel, walletUrl, bookingsUrl, bookingDetailsUrl, metrics, operations, onSessionExpired, compact = false }) {
   const { t, language } = useAdminLocale()
   const locale = language === 'ar' ? 'ar-JO' : 'en-JO'
   const periodLabel = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' })
@@ -36,43 +36,57 @@ export default function ComparisonDashboard({ endpoint, collectionsLabel, earnin
     return start && periodLabel.formatRange(dashboardDate(start), dashboardDate(start, days - 1))
   }
 
+  const controls = (
+    <div className="comparison-controls">
+      <label className="admin-record-field">
+        {t('Financial measure')}
+        <select value={metric} onChange={event => setMetric(event.target.value)}>
+          <option value="earnings">{t(earningsLabel)}</option>
+          <option value="collections">{t(collectionsLabel)}</option>
+        </select>
+      </label>
+      <label className="admin-record-field">
+        {t('Date range')}
+        <select value={days} onChange={event => setDays(Number(event.target.value))}>
+          {[7, 30, 90].map(value => <option key={value} value={value}>{t('Last {days} days', { days: value })}</option>)}
+        </select>
+      </label>
+      {compact && <DashboardRegionSelect regions={report?.regions ?? {}} series={series} selected={region} onSelect={setRegion} />}
+    </div>
+  )
+  const walletLink = <Link className="comparison-wallet-link" to={walletUrl}>{t('View wallet transactions')}</Link>
+
   return (
     <div className="comparison-dashboard" aria-busy={request.status === 'loading'}>
       <section className="dashboard-panel comparison-insights" aria-labelledby="insights-title">
         <header className="dashboard-panel-heading">
           <div><h2 id="insights-title">{t('Dashboard insights')}</h2><p>{areaName(region, t)} · {t('Jordan time')}</p></div>
-          <div className="comparison-controls">
-            <label className="admin-record-field">
-              {t('Financial measure')}
-              <select value={metric} onChange={event => setMetric(event.target.value)}>
-                <option value="earnings">{t(earningsLabel)}</option>
-                <option value="collections">{t(collectionsLabel)}</option>
-              </select>
-            </label>
-            <label className="admin-record-field">
-              {t('Date range')}
-              <select value={days} onChange={event => setDays(Number(event.target.value))}>
-                {[7, 30, 90].map(value => <option key={value} value={value}>{t('Last {days} days', { days: value })}</option>)}
-              </select>
-            </label>
-          </div>
+          {!compact && controls}
         </header>
         <dl className="comparison-metrics">
-          <div><dt>{moneyLabel}</dt><dd>{report ? <bdi>{dashboardMoney(currentTotal, language)} {t("JOD")}</bdi> : '–'}</dd><dd>{period(report?.current_start)}</dd></div>
-          <div><dt>{t('Previous period')}</dt><dd>{report ? <bdi>{dashboardMoney(previousTotal, language)} {t("JOD")}</bdi> : '–'}</dd><dd>{period(report?.previous_start)}</dd></div>
+          <div>
+            <dt>{moneyLabel}</dt>
+            <dd aria-live={compact ? 'polite' : undefined}>{report ? <bdi>{dashboardMoney(currentTotal, language)} {t('JOD')}</bdi> : '–'}</dd>
+            <dd>{period(report?.current_start)}</dd>
+            {compact && report && <dd className="comparison-previous-value">
+              {t('Previous period')} · <bdi>{dashboardMoney(previousTotal, language)} {t('JOD')}</bdi>
+            </dd>}
+          </div>
+          {!compact && <div><dt>{t('Previous period')}</dt><dd>{report ? <bdi>{dashboardMoney(previousTotal, language)} {t('JOD')}</bdi> : '–'}</dd><dd>{period(report?.previous_start)}</dd></div>}
           {metrics.map(([name, value]) => <div key={name}><dt>{t(name)}</dt><dd><bdi>{value == null ? '–' : number.format(value)}</bdi></dd></div>)}
         </dl>
-        <Link className="comparison-wallet-link" to={walletUrl}>{t('View wallet transactions')}</Link>
+        {!compact && walletLink}
       </section>
       {request.status === 'loading' && <p className="dashboard-message comparison-feedback" role="status">{t('Loading dashboard.')}</p>}
       {(request.status === 'error' || request.status === 'forbidden') && (
         <div className="dashboard-message comparison-feedback"><p role="alert">{t('The dashboard could not be loaded.')}</p>
           <AdminIconAction icon="retry" label="Try again" onClick={request.retry} /></div>
       )}
+      {(compact || report) && <DashboardComparisonChart report={report} daily={daily} days={days}
+        title={moneyLabel} area={areaName(region, t)} controls={compact ? controls : null} footer={compact ? walletLink : null} />}
       {report && <>
-        <DashboardComparisonChart report={report} daily={daily} days={days} title={moneyLabel} area={areaName(region, t)} />
         <DashboardRegionMap regions={report.regions} series={series} start={report.current_start} days={days}
-          selected={region} onSelect={setRegion} total={currentTotal} moneyLabel={moneyLabel} />
+          selected={region} onSelect={setRegion} total={currentTotal} moneyLabel={moneyLabel} showFilter={!compact} />
         <section className="dashboard-panel comparison-bookings" aria-labelledby="comparison-bookings-title">
           <header className="dashboard-panel-heading">
             <h2 id="comparison-bookings-title">{t('Recent bookings')}</h2>

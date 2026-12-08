@@ -108,7 +108,6 @@ html:has(.dashboard-layout) { font-size: 16px; }
 .admin-brand, .admin-topbar-actions { display: flex; align-items: center; gap: .65rem; }
 .dashboard-layout .admin-brand { color: var(--ink); font-size: 1.25rem; font-weight: 900; }
 .admin-brand img { flex: none; }
-.admin-brand .fixmate-brand-accent { color: var(--fm-accent); }
 .dashboard-site-link {
   display: inline-flex;
   align-items: center;

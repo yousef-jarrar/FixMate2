@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <link rel="icon" type="image/svg+xml" href="{{ asset('assets/fixmate/brand-icon.svg') }}">
-    <title>@hasSection('title')@yield('title') | @endif{{ config('app.name') }}</title>
+    <link rel="icon" type="image/png" href="{{ asset('assets/tekram-gold-mark.png') }}">
+    <title>@hasSection('title')@yield('title') | @endif{{ __('Tekram') }}</title>
     <script src="{{ asset('js/fixmate-color-mode.js') }}"></script>
     @stack('styles')
     @foreach (['style.css', 'servicehub-pages.css', 'theme.css', 'fixmate-design.css'] as $stylesheet)
@@ -20,7 +20,7 @@
     @yield('content')
 
     <footer class="footer">
-        <div class="container"><span>{{ config('app.name') }}</span></div>
+        <div class="container"><span>{{ __('Tekram') }}</span></div>
     </footer>
 </body>
 </html>

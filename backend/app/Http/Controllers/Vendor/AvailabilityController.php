@@ -13,9 +13,12 @@ class AvailabilityController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        $windows = RecurringAvailability::where('vendor_id', $request->user()->id)
-            ->where('is_active', true)->orderBy('day_of_week')->orderBy('start_time')->orderBy('id')
-            ->paginate(20, ['id', 'day_of_week', 'start_time', 'end_time']);
+        $columns = ['id', 'day_of_week', 'start_time', 'end_time'];
+        $query = RecurringAvailability::where('vendor_id', $request->user()->id)
+            ->where('is_active', true)->orderBy('day_of_week')->orderBy('start_time')->orderBy('id');
+        $windows = $request->query('view') === 'week'
+            ? ['data' => $query->get($columns)]
+            : $query->paginate(20, $columns);
 
         return response()->json($windows)->header('Cache-Control', 'no-store, private');
     }

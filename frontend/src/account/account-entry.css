@@ -22,22 +22,22 @@
   background: #162237;
 }
 
-.account-entry-art img, .account-entry-art::after {
+.account-entry-art > img, .account-entry-art::after {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
 
-.account-entry-art img { object-fit: cover; object-position: 28% center; z-index: -2; }
+.account-entry-art > img { object-fit: cover; object-position: 28% center; z-index: -2; }
 .account-entry-art::after {
   content: '';
   z-index: -1;
   background: linear-gradient(0deg, #0e182af5 4%, #0e182a6b 46%, #0e182a12 80%);
 }
 
-.account-entry-art strong { display: inline-block; font-size: clamp(2rem, 5vw, 3.8rem); line-height: 1; direction: ltr; }
-.account-entry-art strong span { color: var(--site-mint); }
+.account-entry-art strong { display: inline-block; font-size: clamp(1.7rem, 5vw, 3.3rem); line-height: 1.25; }
+.account-entry-art .brand-symbol { width: clamp(2.35rem, 5vw, 3.25rem); height: auto; }
 .account-entry-art p { margin: .45rem 0 0; color: #f3f5fa; font-weight: 650; }
 
 .site .account-entry .auth-card {
@@ -115,7 +115,7 @@
 @media (max-width: 760px) {
   .account-entry { grid-template-columns: minmax(0, 1fr); }
   .account-entry-art { min-height: clamp(8rem, 29vw, 13rem); border-radius: 1.15rem; }
-  .account-entry-art img { object-position: center 47%; }
+  .account-entry-art > img { object-position: center 47%; }
   .site .account-entry .auth-card { border-radius: 1.15rem; }
 }
 

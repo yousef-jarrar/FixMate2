@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\DB;
 
 class RapidDispatch
 {
-    public const WINDOW_HOURS = 3;
+    public const WINDOW_HOURS = 1;
 
     public function __construct(
         private NearbyTechnicians $technicians,
@@ -23,7 +23,8 @@ class RapidDispatch
         private VendorBookings $decisions,
     ) {}
 
-    public function send(User $customer, array $data): RapidRequest
+    /** @return array{request: RapidRequest, matches: Collection} */
+    public function send(User $customer, array $data): array
     {
         return DB::transaction(function () use ($customer, $data) {
             User::lockForUpdate()->findOrFail($customer->id);
@@ -34,7 +35,8 @@ class RapidDispatch
             abort_if((int) round((float) ($data['quoted_rapid_fee'] ?? 0) * 100) !== (int) round((float) $fee * 100),
                 409, 'The quick repair fee changed. Search again to see the new total.');
             unset($data['quoted_rapid_fee']);
-            $offers = $this->matches($customer, $data, $fee)->pluck('offer');
+            $matches = $this->matches($customer, $data, $fee);
+            $offers = $matches->pluck('offer');
             abort_if($offers->isEmpty(), 409, __('No matching technician is available in this area for the selected budget.'));
 
             $request = RapidRequest::forceCreate($data + [
@@ -50,18 +52,43 @@ class RapidDispatch
                 ]);
             }
 
-            return $request;
+            return ['request' => $request, 'matches' => $matches];
+        }, 3);
+    }
+
+    public function removeExpired(User $customer, string $id): bool
+    {
+        return DB::transaction(function () use ($customer, $id) {
+            $request = RapidRequest::where('customer_id', $customer->id)->lockForUpdate()->findOrFail($id);
+
+            if ($request->booking_id !== null || $request->expires_at->isFuture()) {
+                return false;
+            }
+
+            if ($request->customer_deleted_at === null) {
+                $request->forceFill(['customer_deleted_at' => now()])->save();
+            }
+
+            return true;
         }, 3);
     }
 
     public function matches(User $customer, array $data, string $fee): Collection
     {
+        $position = [$data['latitude'], $data['longitude']];
+
         return $this->technicians->offers($data['service_id'])
             ->when(isset($data['max_price']), fn ($query) => $query->whereRaw('price + ? <= ?', [$fee, $data['max_price']]))
             ->get()
             ->filter(fn (VendorService $offer) => $this->technicians->covers($offer, $data['area']))
-            ->map(fn (VendorService $offer) => ['offer' => $offer, 'slot' => $this->nextSlot($customer, $offer)])
-            ->filter(fn (array $match) => $match['slot'] !== null);
+            ->map(fn (VendorService $offer) => [
+                'offer' => $offer,
+                'slot' => $this->nextSlot($customer, $offer),
+                'distance_km' => $this->technicians->distanceToOffer($offer, $position),
+            ])
+            ->filter(fn (array $match) => $match['slot'] !== null)
+            ->sortBy(fn (array $match) => $match['distance_km'] ?? INF)
+            ->values();
     }
 
     public function accept(User $vendor, string $id): Booking

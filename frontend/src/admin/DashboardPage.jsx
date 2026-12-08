@@ -1,38 +1,89 @@
+import { Link, useLocation } from 'react-router-dom'
 import { useAdminLocale } from './adminLocale'
+import AdminIcon from './shared/AdminIcon'
 import AdminIconAction from './shared/AdminIconAction'
+import { adminDate, amount } from './shared/adminDisplay'
 import DashboardActivity from './DashboardActivity'
 import useAdminQuery from './useAdminQuery'
-import ComparisonDashboard from '../shared/ComparisonDashboard'
+import AdminPerformance from './AdminPerformance'
 import './dashboard.css'
+import './admin-overview.css'
+
+const activityDetails = {
+  booking_completed: ['Booking completed', 'check'],
+  booking_cancelled: ['Booking cancelled', 'cancellations'],
+  deposit_paid: ['Deposit paid', 'payments'],
+  balance_paid: ['Balance paid', 'payments'],
+  refund_issued: ['Refund issued', 'refunds'],
+}
+
+function RecentActivity({ events }) {
+  const { t } = useAdminLocale()
+  return <section className="dashboard-panel admin-recent-activity" aria-labelledby="admin-recent-title">
+    <h2 id="admin-recent-title">{t('Recent activity')}</h2>
+    {!events.length ? <p>{t('No recent activity.')}</p> : <ul>
+      {events.map(event => {
+        const [title, icon] = activityDetails[event.type]
+        const to = event.type === 'refund_issued' ? '/admin/admin-refunds?search=' + event.id + '&status=accepted' : '/admin/bookings/' + event.booking_id
+        return <li key={event.type + '-' + event.id}>
+          <Link to={to}>
+            <span className="admin-overview-icon"><AdminIcon name={icon} size={18} /></span>
+            <span className="admin-event-description">
+              <strong>{t(title)}</strong>
+              <span><bdi>{event.service || t('Booking #{id}', { id: event.booking_id })}</bdi></span>
+            </span>
+            <span className="admin-event-meta">
+              {event.amount != null && <strong><bdi>{amount(event.amount)}</bdi></strong>}
+              <time dateTime={event.date}>{adminDate(event.date)}</time>
+            </span>
+            <AdminIcon name="next" size={15} />
+          </Link>
+        </li>
+      })}
+    </ul>}
+  </section>
+}
 
 export default function DashboardPage({ onSessionExpired }) {
-  const { t } = useAdminLocale()
+  const { t, language } = useAdminLocale()
+  const { hash } = useLocation()
   const { status, data, retry } = useAdminQuery('/api/admin/dashboard/overview', onSessionExpired)
-  const { stats, pendingServiceRequests } = data ?? {}
-  const metrics = [
-    ['Total users', stats?.users],
-    ['Technicians', stats?.vendors],
-    ['Total bookings', stats?.bookings],
-  ]
-  const operations = [
-    ['Technician applications', stats?.pendingVendors, '/admin/admin-applications?status=pending'],
-    ['Service requests', pendingServiceRequests, '/admin/vendor-service-requests?status=pending'],
-    ['Refund requests', stats?.pendingRefunds, '/admin/admin-refunds?status=pending'],
+  const number = new Intl.NumberFormat(language + '-JO')
+  const queue = [
+    ['Technician applications', 'applications', data?.stats.pendingVendors, '/admin/admin-applications?status=pending'],
+    ['Service requests', 'services', data?.pendingServiceRequests, '/admin/vendor-service-requests?status=pending'],
+    ['Refund requests', 'refunds', data?.stats.pendingRefunds, '/admin/admin-refunds?status=pending'],
   ]
 
-  return (
-    <div className="admin-overview">
-      <header className="dashboard-heading">
-        <div><h1>{t('Overview')}</h1><p>{t('Track bookings, payments, and requests awaiting review.')}</p></div>
-        <AdminIconAction icon="bookings" label="View bookings" to="/admin/bookings" />
-      </header>
-      <ComparisonDashboard endpoint="/api/admin/dashboard/comparison" collectionsLabel="Payments collected"
-        earningsLabel="Platform commission" walletUrl="/admin/admin-wallet"
-        bookingsUrl="/admin/bookings" bookingDetailsUrl="/admin/bookings" metrics={metrics}
-        operations={operations} onSessionExpired={onSessionExpired} />
-      {status === 'error' && <div className="dashboard-message"><p role="alert">{t('The dashboard could not be loaded.')}</p>
-        <AdminIconAction icon="retry" label="Try again" onClick={retry} /></div>}
-      {data && <DashboardActivity data={data} onSessionExpired={onSessionExpired} />}
-    </div>
-  )
+  return <div className="admin-overview admin-command-overview">
+    <header className="admin-overview-header">
+      <h1>{t('Overview')}</h1>
+      <AdminIconAction icon="bookings" label="View bookings" to="/admin/bookings" showLabel />
+    </header>
+    <section className="dashboard-panel admin-action-queue" aria-labelledby="admin-queue-title" aria-busy={status === 'loading'}>
+      <h2 id="admin-queue-title">{t('Awaiting action')}</h2>
+      <ul>
+        {queue.map(([title, icon, count, url]) => <li key={title}>
+          <Link to={url} data-pending={count > 0}>
+            <span className="admin-overview-icon"><AdminIcon name={icon} size={18} /></span>
+            <span>{t(title)}</span>
+            <strong><bdi>{count == null ? '—' : number.format(count)}</bdi></strong>
+            <AdminIcon name="next" size={15} />
+          </Link>
+        </li>)}
+      </ul>
+      {(status === 'error' || status === 'forbidden') && <div className="admin-record-actions">
+        <p role="alert">{t('The dashboard could not be loaded.')}</p>
+        <AdminIconAction icon="retry" label="Try again" onClick={retry} />
+      </div>}
+    </section>
+    <AdminPerformance onSessionExpired={onSessionExpired} />
+    {data && <>
+      <RecentActivity events={data.recentActivity ?? []} />
+      <details open={hash === '#overview-activity'} className="admin-overview-details">
+        <summary>{t('More dashboard activity')}</summary>
+        <DashboardActivity data={data} onSessionExpired={onSessionExpired} />
+      </details>
+    </>}
+  </div>
 }

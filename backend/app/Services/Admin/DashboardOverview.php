@@ -47,11 +47,53 @@ class DashboardOverview
             'latestUsers' => User::query()->latest()->latest('id')->limit(5)->get(['id', 'first_name', 'last_name', 'email', 'role', 'created_at']),
             'latestVendorApplications' => VendorProfile::with('user:id,first_name,last_name')
                 ->latest()->latest('id')->limit(5)->get(['id', 'user_id', 'work_type', 'application_status', 'applied_at']),
+            'recentActivity' => $this->recentActivity(),
             'activity' => [
                 'reviews' => $this->activityPreview('reviews'),
                 'refunds' => $this->activityPreview('refunds'),
             ],
         ];
+    }
+
+    private function recentActivity(): array
+    {
+        $limit = 5;
+        $entries = collect();
+        foreach (['completed_at' => 'booking_completed', 'cancelled_at' => 'booking_cancelled'] as $column => $type) {
+            $bookings = Booking::query()->whereNotNull($column)->latest($column)->latest('id')
+                ->limit($limit)->get(['id', 'service_name', $column]);
+            foreach ($bookings as $booking) {
+                $entries->push([
+                    'type' => $type, 'id' => $booking->id, 'booking_id' => $booking->id,
+                    'service' => __($booking->service_name), 'date' => $booking->{$column}->toISOString(),
+                ]);
+            }
+        }
+
+        foreach (['paid_at' => ['amount', 'deposit_paid'], 'balance_paid_at' => ['balance_paid_amount', 'balance_paid']] as $column => [$amount, $type]) {
+            $payments = Payment::whereNotNull($column)->where($amount, '>', 0)->latest($column)->latest('id')
+                ->whereHas('booking', fn ($booking) => $booking->whereNull('deleted_at'))
+                ->with('booking:id,service_name')->limit($limit)->get(['id', 'booking_id', $amount, $column]);
+            foreach ($payments as $payment) {
+                $entries->push([
+                    'type' => $type, 'id' => $payment->id, 'booking_id' => $payment->booking_id,
+                    'service' => $payment->booking ? __($payment->booking->service_name) : null, 'amount' => $payment->{$amount},
+                    'date' => $payment->{$column}->toISOString(),
+                ]);
+            }
+        }
+
+        $refunds = RefundRequest::where('status', 'accepted')->where('refund_amount', '>', 0)->whereNotNull('reviewed_at')
+            ->latest('reviewed_at')->latest('id')->with('booking:id,service_name')->limit($limit)->get();
+        foreach ($refunds as $refund) {
+            $entries->push([
+                'type' => 'refund_issued', 'id' => $refund->id, 'booking_id' => $refund->booking_id,
+                'service' => $refund->booking ? __($refund->booking->service_name) : null, 'amount' => $refund->refund_amount,
+                'date' => $refund->reviewed_at->toISOString(),
+            ]);
+        }
+
+        return $entries->sortByDesc('date')->take($limit)->values()->all();
     }
 
     public function activity(string $type): Paginator

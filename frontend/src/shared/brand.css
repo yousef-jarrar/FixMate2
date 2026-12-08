@@ -1,0 +1,30 @@
+.brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: .45em;
+  color: inherit;
+  line-height: 1.26;
+  white-space: nowrap;
+}
+.brand-symbol {
+  display: block;
+  flex: none;
+  object-fit: contain;
+}
+.brand-wordmark {
+  font: 800 1em/1.26 'Segoe UI', Arial, sans-serif;
+  letter-spacing: -.045em;
+}
+.brand-lockup[lang='ar'] .brand-wordmark {
+  font-family: Cairo, 'IBM Plex Sans Arabic', Tahoma, sans-serif;
+  letter-spacing: normal;
+}
+
+.brand-lockup[lang='en'] .brand-wordmark {
+  letter-spacing: .035em;
+  text-transform: uppercase;
+}
+
+:is(.site-header, .site-footer, .dashboard-sidebar, .account-entry-art) .brand-wordmark {
+  color: #f2c778;
+}

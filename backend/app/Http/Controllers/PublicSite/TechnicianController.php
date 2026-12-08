@@ -81,7 +81,7 @@ class TechnicianController extends Controller
             'rating' => $reviews->avg('rating'),
             'reviews' => $reviews->latest('id')->paginate(8, ['id', 'rating', 'comment', 'created_at']),
             'projects' => $projects->map(fn (PortfolioProject $project) => $project->only(['id', 'name', 'description']) + [
-                'images' => $project->images->map(fn (PortfolioImage $image) => $this->imageUrl($image, $images))->filter()->values(),
+                'images' => $project->images->map(fn (PortfolioImage $image) => $images->portfolioImageUrl($image))->filter()->values(),
             ]),
         ]);
     }
@@ -119,20 +119,5 @@ class TechnicianController extends Controller
         abort_unless($path && $disk->exists($path), 404);
 
         return $disk->response($path, null, ['X-Content-Type-Options' => 'nosniff']);
-    }
-
-    private function imageUrl(PortfolioImage $photo, SiteImages $images): ?string
-    {
-        if ($images->localPath($photo->image, 'portfolio')) {
-            return route('api.site.portfolio.image', $photo);
-        }
-        if ($url = SiteImages::cloudinaryImageUrl($photo->image)) {
-            return $url;
-        }
-        if (preg_match('~\Ademo/portfolio/[a-z-]+\.jpg\z~', $photo->image) && is_file(public_path('assets/'.$photo->image))) {
-            return SiteImages::staticAsset('assets/'.$photo->image);
-        }
-
-        return null;
     }
 }

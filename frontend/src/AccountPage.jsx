@@ -2,6 +2,7 @@ import useSiteLanguage from './shared/useSiteLanguage'
 import { Link, useLocation } from 'react-router-dom'
 import useAuth from './useAuth'
 import AccountEntryArtwork from './account/AccountEntryArtwork'
+import Brand from './shared/Brand'
 import './account/account-entry.css'
 import './App.css'
 
@@ -14,7 +15,7 @@ export default function AccountPage() {
     <div className={checking || user ? 'auth-layout' : 'site-wrap account-entry account-entry-login'} dir={direction} lang={language}>
       {!checking && !user && <AccountEntryArtwork />}
       <section className="auth-card" aria-busy={checking || busy}>
-        <Link className="auth-brand" to="/">FixMate2</Link>
+        <Brand className="auth-brand" size={31} />
         {checking ? (
           <p role="status">{t('Checking your session.')}</p>
         ) : user ? (

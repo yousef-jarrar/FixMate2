@@ -1,69 +1,173 @@
-import useSiteLanguage from '../shared/useSiteLanguage'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import AdminIcon from '../admin/shared/AdminIcon'
 import AdminIconAction from '../admin/shared/AdminIconAction'
+import { bookingAlert } from '../shared/bookingDialogs'
+import useSiteLanguage from '../shared/useSiteLanguage'
 import useVendorRecords from './useVendorRecords'
-import VendorRecords from './VendorRecords'
+import './vendor-availability.css'
 
 const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+const getJordanDay = new Intl.DateTimeFormat('en', { weekday: 'long', timeZone: 'Asia/Amman' })
 
 export default function VendorAvailabilityPage() {
-  const { t } = useSiteLanguage()
-  const records = useVendorRecords('/api/vendor/availability')
-  const [editing, setEditing] = useState(null)
-  const [formKey, setFormKey] = useState(0)
+  const { t, language } = useSiteLanguage()
+  const records = useVendorRecords('/api/vendor/availability', '?view=week')
+  const { listing, saving } = records
+  const [now, setNow] = useState(() => new Date())
+  const today = weekdays.indexOf(getJordanDay.format(now))
+  const [day, setDay] = useState(today)
+  const [editor, setEditor] = useState(null)
+  const [feedback, setFeedback] = useState('')
+  const [showError, setShowError] = useState(false)
+  const dialog = useRef(null)
+  const locale = language === 'ar' ? 'ar-JO' : 'en-JO'
+  const number = new Intl.NumberFormat(locale)
+  const todayLabel = new Intl.DateTimeFormat(locale, {
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Amman',
+  }).format(now)
+  const shortDay = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' })
+  const windows = listing.items ?? []
+  const week = weekdays.map((name, index) => ({
+    name,
+    label: shortDay.format(new Date(Date.UTC(2024, 0, 7 + index))),
+    periods: windows.filter(period => Number(period.day_of_week) === index),
+  }))
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 60000)
+    return () => window.clearInterval(timer)
+  }, [])
+
+  useEffect(() => {
+    const element = dialog.current
+    if (editor && !element.open) element.showModal()
+    else if (!editor && element.open) element.close()
+  }, [editor])
+
+  function openEditor(period = null) {
+    setShowError(false)
+    setFeedback('')
+    setEditor(period ?? { day_of_week: day })
+  }
 
   async function save(event) {
     event.preventDefault()
+    if (saving) return
     const fields = Object.fromEntries(new FormData(event.currentTarget))
-    if (await records.change(editing ? 'patch' : 'post', editing?.id, fields)) {
-      setEditing(null)
-      setFormKey(key => key + 1)
+    setShowError(false)
+    const saved = await records.change(editor.id ? 'patch' : 'post', editor.id, fields)
+    if (!saved) {
+      setShowError(true)
+      return
     }
+    setDay(Number(fields.day_of_week))
+    setFeedback(editor.id ? 'Working hours updated.' : 'Working hours added.')
+    setEditor(null)
   }
 
-  async function remove(window) {
-    if (await records.change('delete', window.id) && editing?.id === window.id) setEditing(null)
-  }
+  async function remove(period) {
+    const result = await bookingAlert({
+      titleText: t('Remove this time window?'),
+      text: t('Customers can no longer book new visits in this time window.'),
+      showCancelButton: true,
+      focusCancel: true,
+      confirmButtonText: t('Remove hours'),
+      cancelButtonText: t('Cancel'),
+    })
+    if (!result.isConfirmed) return
 
-  const columns = [
-    ['Day', window => <strong>{t(weekdays[window.day_of_week])}</strong>],
-    ['From', window => <bdi>{window.start_time.slice(0, 5)}</bdi>],
-    ['To', window => <bdi>{window.end_time.slice(0, 5)}</bdi>],
-    ['Actions', window => (
-      <div className="admin-record-actions">
-        <AdminIconAction icon="edit" label="Edit hours" disabled={records.saving} onClick={() => setEditing(window)} />
-        <AdminIconAction icon="archive" label="Remove hours" danger disabled={records.saving} onClick={() => remove(window)} />
-      </div>
-    )],
-  ]
+    setShowError(false)
+    setFeedback('')
+    if (await records.change('delete', period.id)) setFeedback('Working hours removed.')
+    else setShowError(true)
+  }
 
   return (
-    <div aria-busy={records.saving}>
-      <header className="dashboard-heading"><h1>{t("Availability")}</h1></header>
-      {records.error && <p className="dashboard-message admin-record-error" role="alert">{records.error}</p>}
-      <div className="vendor-services-columns">
-        <section className="dashboard-panel admin-record-results">
-          <h2>{t("Weekly hours")}</h2>
-          <VendorRecords records={records} empty="You have no weekly hours yet." label="Availability" columns={columns} />
-        </section>
-        <section className="dashboard-panel">
-          <h2>{t(editing ? 'Edit weekly hours' : 'Add weekly hours')}</h2>
-          <form className="admin-record-form" key={editing?.id ?? `new-${formKey}`} onSubmit={save}>
-            <label className="admin-record-field">{t("Day")}
-              <select name="day_of_week" defaultValue={editing?.day_of_week ?? ''} required>
-                <option value="">{t("Select a day")}</option>
-                {weekdays.map((day, index) => <option key={day} value={index}>{t(day)}</option>)}
+    <div className="vendor-availability">
+      <header className="availability-heading">
+        <span className="availability-heading-icon" aria-hidden="true"><AdminIcon name="bookings" size={24} /></span>
+        <div className="availability-heading-copy"><h1>{t('Availability')}</h1><p>{t('Set when customers can book a visit.')}</p></div>
+        <div className="availability-current-date">
+          <time dateTime={now.toISOString()}>{todayLabel}</time>
+          <small>{t('Jordan time')}</small>
+        </div>
+      </header>
+
+      <section className="dashboard-panel availability-week" aria-labelledby="availability-week-title" aria-busy={listing.loading}>
+        <div className="dashboard-panel-heading">
+          <h2 id="availability-week-title">{t('Weekly hours')}</h2>
+          {listing.items && <span className="availability-week-total">
+            <bdi>{number.format(windows.length)}</bdi> {t('Weekly time windows')}
+          </span>}
+        </div>
+        <div className="availability-days" role="group" aria-label={t('Day')}>
+          {week.map(({ name, label, periods }, index) => <button
+            key={name} type="button" aria-pressed={day === index} aria-current={today === index ? 'date' : undefined}
+            aria-label={t(name)} data-has-hours={periods.length > 0} onClick={() => setDay(index)}>
+            <span className="availability-day-name">
+              <strong>{label}</strong>
+              {today === index && <span className="availability-today-label">{t('Today')}</span>}
+            </span>
+            <span className="availability-day-count"><bdi>{listing.items ? number.format(periods.length) : '–'}</bdi></span>
+          </button>)}
+        </div>
+      </section>
+
+      <section className="dashboard-panel availability-day" aria-labelledby="availability-day-title" aria-busy={saving || listing.loading}>
+        <div className="dashboard-panel-heading">
+          <h2 id="availability-day-title">{t(week[day].name)}</h2>
+          <button type="button" className="availability-primary" aria-haspopup="dialog" disabled={saving} onClick={() => openEditor()}>
+            <AdminIcon name="plus" size={18} />{t('Add hours')}
+          </button>
+        </div>
+        {feedback && <p className="availability-feedback" role="status">{t(feedback)}</p>}
+        {showError && !editor && records.error && <p className="admin-record-error" role="alert">{t(records.error)}</p>}
+        {listing.loading && <p className="availability-feedback" role="status">{t('Loading.')}</p>}
+        {listing.error && <div className="availability-feedback"><p role="alert">{t(listing.error)}</p>
+          <AdminIconAction icon="retry" label="Try again" onClick={records.reload} />
+        </div>}
+        {listing.items && (week[day].periods.length ? <ul className="availability-periods">
+          {week[day].periods.map(period => <li key={period.id}>
+            <div className="availability-period-time">
+              <AdminIcon name="bookings" size={18} />
+              <bdi dir="ltr">{period.start_time.slice(0, 5)} – {period.end_time.slice(0, 5)}</bdi>
+            </div>
+            <div className="admin-record-actions">
+              <AdminIconAction icon="edit" label="Edit hours" disabled={saving} onClick={() => openEditor(period)} />
+              <AdminIconAction icon="archive" label="Remove hours" danger disabled={saving} onClick={() => remove(period)} />
+            </div>
+          </li>)}
+        </ul> : <p className="availability-feedback availability-empty">{t('No working hours for this day.')}</p>)}
+      </section>
+
+      <dialog ref={dialog} className="admin-record-dialog availability-dialog" aria-labelledby="availability-dialog-title"
+        onClose={() => setEditor(null)} onCancel={event => { if (saving) event.preventDefault() }}>
+        {editor && <>
+          <h2 id="availability-dialog-title">{t(editor.id ? 'Edit weekly hours' : 'Add weekly hours')}</h2>
+          <form className="admin-record-form" onSubmit={save} aria-busy={saving}>
+            {showError && records.error && <p className="admin-record-error" role="alert">{t(records.error)}</p>}
+            <label className="admin-record-field">{t('Day')}
+              <select name="day_of_week" defaultValue={editor.day_of_week} required disabled={saving}>
+                {weekdays.map((name, index) => <option key={name} value={index}>{t(name)}</option>)}
               </select>
             </label>
-            <label className="admin-record-field">{t("Start time")} <input name="start_time" type="time" defaultValue={editing?.start_time.slice(0, 5)} required /></label>
-            <label className="admin-record-field">{t("End time")} <input name="end_time" type="time" defaultValue={editing?.end_time.slice(0, 5)} required /></label>
+            <div className="availability-time-fields">
+              <label className="admin-record-field">{t('Start time')}
+                <input name="start_time" type="time" defaultValue={editor.start_time?.slice(0, 5)} required disabled={saving} />
+              </label>
+              <label className="admin-record-field">{t('End time')}
+                <input name="end_time" type="time" defaultValue={editor.end_time?.slice(0, 5)} required disabled={saving} />
+              </label>
+            </div>
             <div className="admin-record-actions">
-              <AdminIconAction icon={editing ? 'save' : 'plus'} type="submit" disabled={records.saving} label={editing ? 'Save changes' : 'Add hours'} />
-              {editing && <AdminIconAction icon="close" label="Cancel" onClick={() => setEditing(null)} disabled={records.saving} />}
+              <button className="availability-primary" type="submit" disabled={saving}>
+                <AdminIcon name={editor.id ? 'save' : 'plus'} size={18} />{t(editor.id ? 'Save changes' : 'Add hours')}
+              </button>
+              <AdminIconAction icon="close" label="Cancel" showLabel onClick={() => setEditor(null)} disabled={saving} />
             </div>
           </form>
-        </section>
-      </div>
+        </>}
+      </dialog>
     </div>
   )
 }

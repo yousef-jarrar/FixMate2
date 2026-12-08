@@ -113,7 +113,7 @@
 }
 .technician-account-shortcuts a:hover { border-color: var(--admin-link); }
 [dir=rtl] .technician-account-shortcuts a > svg { transform: scaleX(-1); }
-.technician-personal-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.3fr); gap: clamp(.7rem, 2vw, 1.2rem); align-items: stretch; }
+.technician-personal-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.3fr); gap: clamp(.7rem, 2vw, 1.2rem); align-items: start; }
 .technician-photo-panel { display: grid; gap: .75rem; align-content: start; }
 .technician-photo-preview { display: grid; justify-items: center; padding: .85rem; border: 1px dashed var(--line-strong); border-radius: .75rem; background: var(--admin-field); }
 .technician-photo-preview .technician-account-avatar { inline-size: min(100%, 7rem); }

@@ -1,0 +1,95 @@
+.vendor-overview { container-type: inline-size; }
+.vendor-overview .dashboard-heading { margin-block-end: .85rem; }
+
+.vendor-next-visit {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .75rem 1rem;
+  padding: clamp(.95rem, 2.1vw, 1.45rem);
+  margin-block-end: var(--admin-gap);
+  border-radius: 1rem;
+  border: 1px solid #425975;
+  background: radial-gradient(ellipse at 25% 145%, #354d6e, transparent 70%), #151f30;
+  color: #fff;
+}
+.vendor-next-visit-icon {
+  display: grid;
+  place-items: center;
+  width: 2.65rem;
+  aspect-ratio: 1;
+  flex: none;
+  align-self: start;
+  border: 1px solid #ffbf3890;
+  border-radius: .65rem;
+  background: #ffbf3829;
+  color: var(--fm-accent, #ffbf38);
+}
+.vendor-next-visit-copy { flex: 1 1 18rem; min-width: 0; overflow-wrap: anywhere; }
+.dashboard-layout .vendor-next-visit h2 { color: #ffe1a3; font-size: .9rem; font-weight: 750; }
+.vendor-next-visit p { margin: .28rem 0 0; color: #f4f6fb; }
+.vendor-next-visit .vendor-next-visit-service { font-size: clamp(1.15rem, 2.3vw, 1.55rem); font-weight: 800; }
+.vendor-next-visit-facts { display: flex; align-items: center; flex-wrap: wrap; gap: .3rem .9rem; margin-block-start: .4rem; color: #dce6f6; font-size: .84rem; }
+.vendor-next-visit-facts span { display: inline-flex; align-items: center; gap: .28rem; }
+.vendor-next-visit-facts svg { flex: none; }
+.vendor-next-visit-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; }
+.vendor-next-visit .admin-status { background: #273951; color: #e8effa; }
+.dashboard-layout .vendor-next-visit-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .35rem;
+  min-height: 44px;
+  padding: .45rem .75rem;
+  border-radius: .6rem;
+  background: var(--fm-accent, #ffbf38);
+  color: var(--fm-accent-ink, #211705);
+  text-decoration: none;
+  font-weight: 750;
+}
+.dashboard-layout .vendor-next-visit-link:hover { background: #ffce66; }
+.vendor-next-visit :focus-visible { outline: 2px solid #ffda8d; outline-offset: 3px; }
+.dashboard-layout[dir='rtl'] .vendor-next-visit-link svg { transform: scaleX(-1); }
+.vendor-next-visit .admin-icon-button { color: #f4f6fb; }
+.vendor-overview .comparison-dashboard {
+  grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+  grid-template-areas: 'insights insights' 'chart map' 'bookings operations';
+  align-items: start;
+}
+.vendor-overview .comparison-insights { padding: clamp(.7rem, 1.5vw, 1rem); }
+.vendor-overview .comparison-dashboard .dashboard-panel-heading { margin-block-end: .65rem; }
+.vendor-overview .comparison-insights .dashboard-panel-heading h2 { font-size: 1.05rem; }
+.vendor-overview .comparison-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .55rem; }
+.vendor-overview .comparison-metrics > div { min-width: 0; padding: .55rem .65rem; background: var(--admin-field); }
+.vendor-overview .comparison-metrics > div:first-child { background: var(--overview-tint); }
+.vendor-overview .comparison-metrics dd:first-of-type { margin-block: .2rem; font-weight: 760; font-size: clamp(1.1rem, 2vw, 1.55rem); }
+.vendor-overview .comparison-metrics .comparison-previous-value { margin-block-start: .22rem; font-size: .74rem; }
+.vendor-overview .comparison-chart-options { margin-block-end: .8rem; }
+.vendor-overview .comparison-controls { display: grid; grid-template-columns: minmax(0, 1.25fr) repeat(2, minmax(0, 1fr)); width: 100%; gap: .55rem; }
+.vendor-overview .comparison-controls label { min-width: 0; }
+.vendor-overview .comparison-controls select { width: 100%; min-height: 44px; }
+.vendor-overview .comparison-map-canvas svg { block-size: clamp(10rem, 17vw, 14rem); }
+.vendor-overview .comparison-map-summary { font-size: .84rem; }
+.vendor-overview .comparison-plot { --track-min: 10.75rem; }
+.vendor-overview .comparison-chart .comparison-wallet-link { align-self: start; margin-block: .5rem 0; font-size: .85rem; }
+
+@container (max-width: 760px) {
+  .vendor-overview .comparison-dashboard {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'insights' 'chart' 'map' 'bookings' 'operations';
+  }
+}
+@container (max-width: 640px) {
+  .vendor-overview .comparison-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vendor-overview .comparison-metrics > div { grid-column: auto; }
+}
+@container (max-width: 420px) {
+  .vendor-next-visit-copy { flex-basis: 0; }
+  .vendor-next-visit-actions { flex-basis: 100%; justify-content: space-between; }
+  .vendor-overview .comparison-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vendor-overview .comparison-controls label:first-child { grid-column: 1 / -1; }
+  .vendor-overview .comparison-plot { --track-min: 9.375rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vendor-overview .comparison-bar-track > span { transition: height .22s ease; }
+}

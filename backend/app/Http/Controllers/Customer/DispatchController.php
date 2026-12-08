@@ -10,12 +10,13 @@ use App\Models\BookingSetting;
 use App\Models\RapidRequest;
 use App\Models\Service;
 use App\Models\VendorService;
-use App\Services\Customer\NearbyTechnicians;
 use App\Services\Customer\RapidDispatch;
 use App\Support\JordanAreas;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 
 class DispatchController extends Controller
@@ -33,31 +34,35 @@ class DispatchController extends Controller
         ]);
     }
 
-    public function nearby(Request $request, NearbyTechnicians $technicians, RapidDispatch $dispatch): JsonResponse
+    public function nearby(Request $request, RapidDispatch $dispatch): JsonResponse
     {
         $data = $request->validate($this->rules() + ['max_price' => ['nullable', ...$this->budgetRules()]]);
         $fee = BookingSetting::rapidFee();
-        $offers = $dispatch->matches($request->user(), $data, $fee)
-            ->map(function (array $match) use ($technicians, $data, $fee) {
-                $offer = $match['offer'];
-                $profile = $offer->vendor->vendorProfile;
-                $located = $profile->base_latitude !== null && $profile->base_longitude !== null;
-
-                return (new OfferResource($offer))->resolve() + [
-                    'total_price' => number_format((float) $offer->price + (float) $fee, 2, '.', ''),
-                    'latitude' => $located ? round((float) $profile->base_latitude, 2) : null,
-                    'longitude' => $located ? round((float) $profile->base_longitude, 2) : null,
-                    'distance_km' => $located ? $technicians->distance($data['latitude'], $data['longitude'], $profile->base_latitude, $profile->base_longitude) : null,
-                    'next_visit' => CarbonImmutable::parse($match['slot']['date'].' '.$match['slot']['start_time'], Booking::SCHEDULE_TIMEZONE)->toIso8601String(),
-                ];
-            })->sortBy(fn (array $offer) => $offer['distance_km'] ?? INF)->take(30)->values();
+        $offers = $this->offerPreviews($dispatch->matches($request->user(), $data, $fee), $fee);
 
         return response()->json(['data' => $offers, 'rapid_fee' => $fee])->header('Cache-Control', 'no-store, private');
     }
 
+    private function offerPreviews(Collection $matches, string $fee): Collection
+    {
+        return $matches->take(30)->map(function (array $match) use ($fee) {
+            $offer = $match['offer'];
+            $profile = $offer->vendor->vendorProfile;
+            $located = $profile->base_latitude !== null && $profile->base_longitude !== null;
+
+            return (new OfferResource($offer))->resolve() + [
+                'total_price' => number_format((float) $offer->price + (float) $fee, 2, '.', ''),
+                'latitude' => $located ? round((float) $profile->base_latitude, 2) : null,
+                'longitude' => $located ? round((float) $profile->base_longitude, 2) : null,
+                'distance_km' => $match['distance_km'],
+                'next_visit' => CarbonImmutable::parse($match['slot']['date'].' '.$match['slot']['start_time'], Booking::SCHEDULE_TIMEZONE)->toIso8601String(),
+            ];
+        });
+    }
+
     public function index(Request $request): JsonResponse
     {
-        $requests = RapidRequest::where('customer_id', $request->user()->id);
+        $requests = RapidRequest::where('customer_id', $request->user()->id)->whereNull('customer_deleted_at');
         $active = (clone $requests)->whereNull('booking_id')->where('expires_at', '>', now())
             ->latest('id')->first(['id', 'expires_at']);
         $records = $requests->with(['service:id,name',
@@ -80,9 +85,23 @@ class DispatchController extends Controller
             'max_price' => ['required', ...$this->budgetRules()],
             'quoted_rapid_fee' => ['sometimes', 'numeric', 'decimal:0,2', 'between:0,99999'],
         ]);
-        $rapid = $dispatch->send($request->user(), $data);
+        ['request' => $rapid, 'matches' => $matches] = $dispatch->send($request->user(), $data);
 
-        return response()->json(['id' => $rapid->id, 'expires_at' => $rapid->expires_at], 201);
+        return response()->json([
+            'id' => $rapid->id,
+            'expires_at' => $rapid->expires_at,
+            'rapid_fee' => $rapid->rapid_fee,
+            'data' => $this->offerPreviews($matches, $rapid->rapid_fee),
+        ], 201);
+    }
+
+    public function destroy(Request $request, string $rapid, RapidDispatch $dispatch): JsonResponse|Response
+    {
+        if (! $dispatch->removeExpired($request->user(), $rapid)) {
+            return response()->json(['message' => __('Only expired requests without a booking can be deleted.')], 409);
+        }
+
+        return response()->noContent();
     }
 
     private function budgetRules(): array

@@ -44,8 +44,7 @@ export default function HomePage() {
         <div className="site-wrap site-hero-inner">
           <div className="site-hero-copy">
             <p className="site-eyebrow">{t('Home maintenance in Jordan')}</p>
-            <h1 id="site-home-title"><span>{t('Something broken at home?')}</span><br />{t('Book')} <em>{t('the right technician.')}</em></h1>
-            <p className="site-hero-description">{t('Compare maintenance offers, check prices, and choose a visit time from your account.')}</p>
+            <h1 id="site-home-title"><span>{t('Need a home repair?')}</span><br /><em>{t('Tekram.')}</em></h1>
             <div className="site-home-actions">
               <Link className="site-button" to="/services">{t('Browse maintenance services')} <AdminIcon name="next" size={17} /></Link>
               <a href="#fixmate-diagnosis">{t('Diagnose the issue')}</a>

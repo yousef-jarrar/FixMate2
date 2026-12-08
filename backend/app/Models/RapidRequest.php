@@ -11,7 +11,7 @@ class RapidRequest extends Model
 {
     protected function casts(): array
     {
-        return ['expires_at' => 'datetime'];
+        return ['expires_at' => 'datetime', 'customer_deleted_at' => 'datetime'];
     }
 
     public function scopeOfferedTo(Builder $query, int $vendor): Builder

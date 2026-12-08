@@ -151,7 +151,7 @@ function App() {
           <Route path="coverage" element={<VendorCoveragePage />} />
           <Route path="dispatch" element={<VendorDispatchPage />} />
           <Route path="portfolio" element={<VendorPortfolioPage />} />
-          <Route path="notifications" element={<NotificationsPage />} />
+          <Route path="notifications" element={<NotificationsPage vendor />} />
           <Route path="wallet" element={<VendorWalletPage />} />
           <Route path="account" element={<VendorAccountPage />} />
           <Route path="account/personal" element={<VendorPersonalDetailsPage />} />

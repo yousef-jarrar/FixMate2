@@ -102,7 +102,7 @@ export default function CustomerDepositPage() {
         {canPay ? <form onSubmit={pay} autoComplete="off" className="admin-record-form payment-form">
           <BookingNotice><p>{t('The test card is already filled in. No real money is charged.')}</p></BookingNotice>
           <label className="admin-record-field">{t('Name on the test card')}
-            <input name="card_name" defaultValue={t('FixMate test card')} required maxLength={100} disabled={busy} />
+            <input name="card_name" defaultValue={t('Tekram test card')} required maxLength={100} disabled={busy} />
           </label>
           <label className="admin-record-field">{t('Test card number')}
             <input name="card_number" defaultValue="4242 4242 4242 4242" dir="ltr" inputMode="numeric" readOnly />

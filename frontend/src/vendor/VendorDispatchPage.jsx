@@ -21,29 +21,17 @@ export default function VendorDispatchPage() {
   const moment = new Intl.DateTimeFormat(language === 'ar' ? 'ar-JO' : 'en-JO', {
     timeZone: 'Asia/Amman', dateStyle: 'short', timeStyle: 'short',
   })
-  const columns = [
-    ['Request', item => '#' + item.id],
-    ['Service', item => <><bdi>{item.service?.name}</bdi>{item.example && <div><small>{t('Demo request')}</small></div>}</>],
-    ['Area', item => <bdi>{item.area}</bdi>],
-    ['Budget', item => <><bdi>{item.max_price} {t('JOD')}</bdi>
-      {Number(item.rapid_fee) > 0 && <div><small>{t('Includes quick repair fee')} <bdi>{item.rapid_fee} {t('JOD')}</bdi></small></div>}
-    </>],
-    ['Respond by', item => <bdi>{moment.format(new Date(item.expires_at))}</bdi>],
-    ['Status', item => <span className="admin-status" data-status={item.status}>
-      {t({ open: 'Open to accept', accepted: 'Accepted', expired: 'Expired' }[item.status])}</span>],
-    ...(records.listing.items?.some(item => item.status !== 'expired') ? [
-      ['Actions', item => item.status === 'open'
-        ? <AdminIconAction icon="check" label="Accept request" disabled={records.saving} onClick={() => records.change('post', item.id)} />
-        : item.status === 'accepted' && <AdminIconAction icon="bookings" label="View bookings" to="/vendor/bookings" />],
-    ] : []),
-  ]
+
+  const money = new Intl.NumberFormat(language === 'ar' ? 'ar-JO' : 'en-JO', {
+    style: 'currency', currency: 'JOD',
+  })
 
   return <>
     <header className="dashboard-heading"><div><h1>{t('Quick repair requests')}</h1>
       <p>{t('Requests appear when your service, coverage, price and available hours match. The first technician to accept gets the booking.')}</p></div>
-      <AdminIconAction icon="categories" label="Service coverage" to="/vendor/coverage" /></header>
+      <AdminIconAction icon="categories" label="Service coverage" showLabel to="/vendor/coverage" /></header>
     {records.error && <p role="alert">{t(records.error)}</p>}
-    <section className="dashboard-panel booking-actions-table vendor-dispatch-panel">
+    <section className="dashboard-panel vendor-dispatch-panel">
       <div className="vendor-dispatch-controls">
         <label className="admin-record-field">{t('Show requests')}
           <select value={view} onChange={event => { records.setPage(1); setView(event.target.value) }}>
@@ -59,7 +47,29 @@ export default function VendorDispatchPage() {
           <AdminIconAction icon="retry" label="Refresh requests" onClick={reload} />
         </div>
       </div>
-      <VendorRecords records={records} empty="No quick repair requests match your services." label="Quick repairs" columns={columns} />
+      <VendorRecords records={records} empty="No quick repair requests match your services." label="Quick repairs"
+        renderList={items => <ul className="vendor-request-list" aria-label={t('Quick repairs')}>
+          {items.map(item => <li key={item.id} className="vendor-request-card" data-status={item.status}>
+            <header>
+              <div>
+                <p><bdi>#{item.id}</bdi> · <bdi>{item.area}</bdi>{item.example && <> · {t('Demo request')}</>}</p>
+                <h2 dir="auto">{item.service?.name}</h2>
+              </div>
+              <span className="admin-status" data-status={item.status}>
+                {t({ open: 'Open to accept', accepted: 'Accepted', expired: 'Expired' }[item.status] ?? item.status)}
+              </span>
+            </header>
+            <dl>
+              <div><dt>{t('Budget')}</dt><dd><bdi>{money.format(item.max_price)}</bdi></dd>
+                {Number(item.rapid_fee) > 0 && <small>{t('Includes quick repair fee')} <bdi>{money.format(item.rapid_fee)}</bdi></small>}
+              </div>
+              <div><dt>{t('Respond by')}</dt><dd><time dateTime={item.expires_at}>{moment.format(new Date(item.expires_at))}</time></dd></div>
+            </dl>
+            {item.status === 'open' && <AdminIconAction className="vendor-primary-action" icon="check" label="Accept request" showLabel
+              disabled={records.saving} onClick={() => records.change('post', item.id)} />}
+            {item.status === 'accepted' && <AdminIconAction icon="bookings" label="View bookings" showLabel to="/vendor/bookings" />}
+          </li>)}
+        </ul>} />
     </section>
   </>
 }

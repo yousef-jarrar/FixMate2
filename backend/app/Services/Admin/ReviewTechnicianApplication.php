@@ -28,7 +28,7 @@ class ReviewTechnicianApplication
             $application->application_status = $approve ? 'approved' : 'rejected';
             $application->save();
 
-            $site = config('app.name');
+            $site = 'Tekram';
             Notification::create([
                 'user_id' => $applicant->id,
                 'type' => 'vendor_application',

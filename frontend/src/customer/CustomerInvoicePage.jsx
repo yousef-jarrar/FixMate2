@@ -3,6 +3,7 @@ import useAdminQuery from '../admin/useAdminQuery'
 import useAuth from '../useAuth'
 import useSiteLanguage from '../shared/useSiteLanguage'
 import CustomerQueryState from './CustomerQueryState'
+import { BrandLockup } from '../shared/Brand'
 import './checkout.css'
 
 export default function CustomerInvoicePage() {
@@ -29,7 +30,7 @@ export default function CustomerInvoicePage() {
     {query.status === 'ready' && !booking?.deposit_paid_at && <p role="status">{t('Invoice unavailable.')}</p>}
     {booking?.deposit_paid_at && <article className="invoice-paper">
       <header className="invoice-head">
-        <div><h1>FixMate2</h1><p>{t('Booking invoice')}</p></div>
+        <div><h1><BrandLockup size={42} /></h1><p>{t('Booking invoice')}</p></div>
         <div><h2>{t('Invoice')}</h2><p><bdi>SH-{String(booking.id).padStart(6, '0')}</bdi></p>
           <p>{date.format(new Date(booking.deposit_paid_at))}</p>
           <strong>{t(booking.payment_status === 'refunded' ? 'Refunded' : remaining > 0 ? 'Partially paid' : 'Paid in full')}</strong>

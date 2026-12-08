@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Category;
+use App\Models\PortfolioImage;
 use App\Models\User;
 use App\Models\VendorService;
 use Cloudinary\Cloudinary;
@@ -180,6 +181,21 @@ class SiteImages
     {
         return $image && preg_match('~\Ahttps://res\.cloudinary\.com/[a-zA-Z0-9_-]+/image/upload/[a-zA-Z0-9_./,-]+\.(?:jpe?g|png|webp|gif|avif)\z~i', $image)
             ? $image : null;
+    }
+
+    public function portfolioImageUrl(PortfolioImage $photo, string $localRoute = 'api.site.portfolio.image'): ?string
+    {
+        if ($path = $this->localPath($photo->image, 'portfolio')) {
+            return Storage::disk('public')->fileExists($path) ? route($localRoute, $photo) : null;
+        }
+        if ($url = self::cloudinaryImageUrl($photo->image)) {
+            return $url;
+        }
+        if (preg_match('~\Ademo/portfolio/[a-z-]+\.jpg\z~', $photo->image) && is_file(public_path('assets/'.$photo->image))) {
+            return self::staticAsset('assets/'.$photo->image);
+        }
+
+        return null;
     }
 
     public function offerImageUrl(VendorService $offer, string $localRoute = 'api.site.offers.image'): ?string

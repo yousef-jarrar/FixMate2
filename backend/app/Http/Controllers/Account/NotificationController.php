@@ -70,6 +70,18 @@ class NotificationController extends Controller
             return __($matches[1].':id'.$matches[3], ['id' => $matches[2]]);
         }
 
+        if ($notice->type === 'vendor_application') {
+            $message = match ($notice->title) {
+                'تمت الموافقة على طلب الانضمام' => 'Your technician application to :brand was approved.',
+                'لم تتم الموافقة على طلب الانضمام' => 'Your technician application to :brand was declined.',
+                default => null,
+            };
+
+            if ($message !== null) {
+                return __($message, ['brand' => __('Tekram')]);
+            }
+        }
+
         return __($notice->message);
     }
 

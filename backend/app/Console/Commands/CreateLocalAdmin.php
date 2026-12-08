@@ -11,7 +11,7 @@ class CreateLocalAdmin extends Command
 {
     protected $signature = 'fixmate:make-admin {email}';
 
-    protected $description = 'Create an administrator for the local FixMate project';
+    protected $description = 'Create an administrator for the local Tekram project';
 
     public function handle(): int
     {
@@ -40,7 +40,7 @@ class CreateLocalAdmin extends Command
         }
 
         $user = new User([
-            'first_name' => 'FixMate',
+            'first_name' => 'Tekram',
             'last_name' => 'Admin',
             'email' => $email,
             'password' => $password,

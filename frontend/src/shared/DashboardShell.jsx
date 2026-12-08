@@ -7,7 +7,7 @@ import AdminIconAction from '../admin/shared/AdminIconAction'
 import RouteLoading from './RouteLoading'
 import SiteLanguageButton from './SiteLanguageButton'
 import HomeAccountLinks from '../site/HomeAccountLinks'
-import FixMateBrand from './FixMateBrand'
+import Brand from './Brand'
 import '../admin/admin.css'
 import '../admin/shared/records.css'
 import './dashboard-theme.css'
@@ -57,7 +57,7 @@ export default function DashboardShell({ brandTo, sidebarId, menuLabel, sidebar 
     <div className="dashboard-mobile-preferences">{preferences}</div>
   </div>
 
-  const brandLink = <FixMateBrand className="admin-brand" to={brandTo} onClick={closeSidebar} />
+  const brandLink = <Brand className="admin-brand" to={brandTo} onClick={closeSidebar} />
 
   return (
     <div className="dashboard-layout dashboard-theme" lang={language} dir={language === 'ar' ? 'rtl' : 'ltr'} data-theme={dark ? 'dark' : 'light'} onKeyDown={closeOnEscape}>
@@ -81,7 +81,7 @@ export default function DashboardShell({ brandTo, sidebarId, menuLabel, sidebar 
       </header>
       <div className="admin-shell" data-sidebar-open={sidebarOpen}>
         {sidebar(closeSidebar, <div className="dashboard-sidebar-brand">{brandLink}</div>, mobileLinks)}
-        <main id="dashboard-content" className="dashboard-main" tabIndex={-1}>
+        <main id="dashboard-content" className={user.role === 'vendor' ? 'dashboard-main vendor-workspace' : 'dashboard-main'} tabIndex={-1}>
           {error && <p className="dashboard-message" role="alert">{error}</p>}
           <Suspense fallback={<RouteLoading />}><Outlet /></Suspense>
         </main>

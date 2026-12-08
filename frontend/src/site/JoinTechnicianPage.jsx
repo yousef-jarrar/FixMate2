@@ -17,7 +17,7 @@ export default function JoinTechnicianPage() {
     <header className="site-catalog-hero">
       <div className="site-wrap">
         <h1>{t('Join as a technician')}</h1>
-        <p>{t('Offer home maintenance services and manage visits through FixMate.')}</p>
+        <p>{t('Offer home maintenance services and manage visits through Tekram.')}</p>
       </div>
     </header>
     <section className="site-wrap site-section">

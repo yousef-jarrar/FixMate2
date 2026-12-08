@@ -140,6 +140,7 @@ Route::prefix('customer')->name('api.customer.')->middleware(['auth:sanctum', Ac
     Route::post('dispatch/nearby', [CustomerDispatchController::class, 'nearby'])->middleware('throttle:30,1,dispatch-search:')->name('dispatch.nearby');
     Route::get('dispatch', [CustomerDispatchController::class, 'index'])->name('dispatch.index');
     Route::post('dispatch', [CustomerDispatchController::class, 'store'])->middleware('throttle:5,1,dispatch-create:')->name('dispatch.store');
+    Route::delete('dispatch/{rapid}', [CustomerDispatchController::class, 'destroy'])->whereNumber('rapid')->name('dispatch.destroy');
     Route::put('favorites/{offer}', [FavoriteController::class, 'update'])->whereNumber('offer')->name('favorites.update');
 });
 
@@ -158,6 +159,7 @@ Route::prefix('vendor')->name('api.vendor.')->middleware(['auth:sanctum', Active
     Route::get('dispatch', [VendorDispatchController::class, 'index'])->name('dispatch.index');
     Route::post('dispatch/{rapid}', [VendorDispatchController::class, 'accept'])->whereNumber('rapid')->name('dispatch.accept');
     Route::get('portfolio', [PortfolioController::class, 'index']);
+    Route::get('portfolio/{image}/photo', [PortfolioController::class, 'image'])->whereNumber('image')->name('portfolio.image');
     Route::post('portfolio', [PortfolioController::class, 'store'])->middleware('throttle:10,1,portfolio-create:');
     Route::delete('portfolio/{project}', [PortfolioController::class, 'destroy'])->whereNumber('project');
     Route::get('availability', [VendorAvailabilityController::class, 'index'])->name('availability.index');

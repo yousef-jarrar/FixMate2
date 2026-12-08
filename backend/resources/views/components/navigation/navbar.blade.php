@@ -2,7 +2,7 @@
     <div class="container nav">
         <a class="brand" href="{{ route('home') }}">
             <x-navigation.brand-mark />
-            <span class="word">{{ config('app.name') }}</span>
+            <span class="word">{{ __('Tekram') }}</span>
         </a>
 
         <nav class="nav-actions" aria-label="{{ __('التنقل') }}">

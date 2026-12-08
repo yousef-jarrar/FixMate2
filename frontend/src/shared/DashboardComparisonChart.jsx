@@ -1,12 +1,12 @@
 import { useAdminLocale } from '../admin/adminLocale'
 import { dashboardDate, dashboardMoney, seriesTotal } from './dashboardReport'
 
-export default function DashboardComparisonChart({ report, daily, days, title, area }) {
+export default function DashboardComparisonChart({ report, daily, days, title, area, controls, footer }) {
   const { t, language } = useAdminLocale()
   const dateLabel = new Intl.DateTimeFormat(language === 'ar' ? 'ar-JO' : 'en-JO', { day: 'numeric', month: 'short', timeZone: 'UTC' })
   const money = cents => dashboardMoney(cents, language) + ' ' + t('JOD')
   const step = days === 7 ? 1 : days === 30 ? 2 : 5
-  const points = Array.from({ length: Math.ceil(days / step) }, (_, index) => {
+  const points = report ? Array.from({ length: Math.ceil(days / step) }, (_, index) => {
     const offset = index * step
     const length = Math.min(step, days - offset)
     const date = dashboardDate(report.current_start, offset)
@@ -15,18 +15,19 @@ export default function DashboardComparisonChart({ report, daily, days, title, a
       current: seriesTotal(daily, date.toISOString().slice(0, 10), length),
       previous: seriesTotal(daily, dashboardDate(report.previous_start, offset).toISOString().slice(0, 10), length),
     }
-  })
+  }) : []
   const ceiling = Math.max(1000, Math.ceil(Math.max(...points.flatMap(point => [point.current, point.previous])) / 1000) * 1000)
 
   return (
     <section className="dashboard-panel comparison-chart" aria-labelledby="comparison-chart-title">
       <header className="dashboard-panel-heading">
         <div><h2 id="comparison-chart-title">{title}</h2><p>{area}</p></div>
-        <div className="comparison-legend">
+        {report && <div className="comparison-legend">
           <span>{t('Current period')}</span><span>{t('Previous period')}</span>
-        </div>
+        </div>}
       </header>
-      <div className="comparison-plot">
+      {controls && <div className="comparison-chart-options">{controls}</div>}
+      {report && <div className="comparison-plot">
         <div className="comparison-axis" aria-hidden="true">
           {[1, .75, .5, .25, 0].map(ratio => <span key={ratio}><bdi>{money(ceiling * ratio)}</bdi></span>)}
         </div>
@@ -43,7 +44,8 @@ export default function DashboardComparisonChart({ report, daily, days, title, a
             </li>
           ))}
         </ul>
-      </div>
+      </div>}
+      {footer}
     </section>
   )
 }

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Booking;
 use App\Models\Payment;
+use App\Models\RapidRequest;
 use App\Models\WalletTransaction;
 use DateTimeImmutable;
 use DateTimeInterface;
@@ -76,6 +77,7 @@ class DashboardComparison
             'daily' => $daily,
             'earnings_daily' => $earnings,
             'regions' => $regions,
+            ...($vendorId === null ? ['operations' => $this->operations($current->utc(), $to)] : []),
             'recent' => $bookings->latest()->latest('id')->limit(6)
                 ->get(['id', 'service_name', 'booking_date', 'status'])->map(fn (Booking $booking) => [
                     'id' => $booking->id,
@@ -84,6 +86,52 @@ class DashboardComparison
                     'status' => $booking->status,
                 ]),
         ];
+    }
+
+    private function operations(DateTimeInterface $from, DateTimeInterface $to): array
+    {
+        $empty = ['completed' => 0, 'accepted' => 0, 'expired' => 0, 'acceptance_seconds' => 0, 'timed_acceptances' => 0];
+        $metrics = ['all' => $empty];
+        $completed = Booking::query()->where('status', 'completed')->where('completed_at', '>=', $from)
+            ->where('completed_at', '<', $to)->select(['id', 'visit_area']);
+        foreach ($completed->lazyById() as $booking) {
+            $area = $this->areaCode($booking->visit_area) ?? 'unassigned';
+            $metrics[$area] ??= $empty;
+            $metrics[$area]['completed']++;
+            $metrics['all']['completed']++;
+        }
+
+        $requests = RapidRequest::query()->where('created_at', '>=', $from)->where('created_at', '<', $to)
+            ->select(['id', 'area', 'booking_id', 'expires_at', 'created_at'])
+            ->with(['booking' => fn ($query) => $query->withTrashed()->select(['id', 'approved_at'])]);
+        foreach ($requests->lazyById() as $request) {
+            $area = $this->areaCode($request->area) ?? 'unassigned';
+            $metrics[$area] ??= $empty;
+            $accepted = $request->booking_id !== null;
+            if (! $accepted && ! $request->expires_at->isPast()) {
+                continue;
+            }
+            $approvedAt = $request->booking?->approved_at;
+            $seconds = $approvedAt === null ? null : $approvedAt->getTimestamp() - $request->created_at->getTimestamp();
+            foreach (['all', $area] as $key) {
+                $metrics[$key][$accepted ? 'accepted' : 'expired']++;
+                if ($accepted && $seconds !== null && $seconds >= 0) {
+                    $metrics[$key]['acceptance_seconds'] += $seconds;
+                    $metrics[$key]['timed_acceptances']++;
+                }
+            }
+        }
+
+        return array_map(static function (array $values): array {
+            $decided = $values['accepted'] + $values['expired'];
+
+            return [
+                'completed_bookings' => $values['completed'],
+                'average_acceptance_seconds' => $values['timed_acceptances'] === 0 ? null
+                    : (int) round($values['acceptance_seconds'] / $values['timed_acceptances']),
+                'expired_share' => $decided === 0 ? null : $values['expired'] / $decided,
+            ];
+        }, $metrics);
     }
 
     private function record(array &$series, DateTimeInterface $timestamp, float $amount, ?string $area): void

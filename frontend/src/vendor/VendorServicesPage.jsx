@@ -71,9 +71,9 @@ export default function VendorServicesPage() {
   }
 
   const columns = [
-    ['Service', offer => <>{offer.image_url && <img className="vendor-offer-image" src={offer.image_url} alt="" loading="lazy" decoding="async" />}
-      <strong>{offer.name}</strong><p>{offer.description}</p>
-      {offer.status === 'rejected' && offer.rejection_reason && <p>{offer.rejection_reason}</p>}</>],
+    ['Service', offer => <div className="vendor-offer-info">{offer.image_url && <img className="vendor-offer-image" src={offer.image_url} alt="" loading="lazy" decoding="async" />}
+      <div><strong dir="auto">{offer.name}</strong><p dir="auto">{offer.description}</p>
+      {offer.status === 'rejected' && offer.rejection_reason && <p className="vendor-rejection-note" dir="auto">{offer.rejection_reason}</p>}</div></div>],
     ['Price', offer => <bdi>{offer.price} {t("JOD")}</bdi>],
     ['Duration', offer => offer.duration_minutes && <bdi>{offer.duration_minutes} {t("min")}</bdi>],
     ['Status', offer => <span className="admin-status" data-status={offer.status}>{t(statusLabels[offer.status] ?? offer.status)}</span>],
@@ -105,7 +105,7 @@ export default function VendorServicesPage() {
       </header>
       {notice && <p className="dashboard-message" role="status">{t(notice)}</p>}
       {error && !selection && <p className="dashboard-message admin-record-error" role="alert">{t(error)}</p>}
-      <section className="dashboard-panel admin-record-results" aria-labelledby="vendor-offers-title">
+      <section className="dashboard-panel admin-record-results vendor-responsive-records" aria-labelledby="vendor-offers-title">
         <header className="dashboard-panel-heading vendor-section-heading">
           <h2 id="vendor-offers-title">{t('Your offers')}</h2>
           {offers.pagination && <span className="vendor-result-count">{offers.pagination.total} {t(offers.pagination.total === 1 ? 'offer' : 'offers')}</span>}

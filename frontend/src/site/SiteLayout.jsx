@@ -6,7 +6,7 @@ import SiteLanguageButton from '../shared/SiteLanguageButton'
 import useSiteLanguage from '../shared/useSiteLanguage'
 import useAdminQuery from '../admin/useAdminQuery'
 import RouteLoading from '../shared/RouteLoading'
-import FixMateBrand from '../shared/FixMateBrand'
+import Brand from '../shared/Brand'
 import HomeAccountLinks from './HomeAccountLinks'
 import './site.css'
 
@@ -22,7 +22,7 @@ const navigation = [
 const footerGroups = [
   ['Services', navigation.slice(1)],
   ['Help', [['How it works', '/how-it-works'], ['FAQs', '/faq'], ['Contact', '/contact']]],
-  ['FixMate', [['About', '/about'], ['Join as a technician', '/become-vendor']]],
+  ['Tekram', [['About', '/about'], ['Join as a technician', '/become-vendor']]],
 ]
 
 const primaryNavigation = [
@@ -76,8 +76,11 @@ export default function SiteLayout() {
   const workspace = pathname.startsWith('/admin/') || pathname === '/vendor' || pathname.startsWith('/vendor/')
   const mobileWorkspace = useSyncExternalStore(subscribeToWorkspaceWidth, isMobileWorkspace)
   const destination = user?.role === 'customer' ? '/profile' : user?.role === 'vendor' ? '/vendor' : '/admin/dashboard'
-  const title = t(navigation.find(([, path]) => path === pathname)?.[0]
-    ?? primaryNavigation.find(([, path]) => path === pathname)?.[0] ?? accountTitles[pathname] ?? 'FixMate')
+  const pageTitle = navigation.find(([, path]) => path === pathname)?.[0]
+    ?? primaryNavigation.find(([, path]) => path === pathname)?.[0] ?? accountTitles[pathname]
+    ?? (workspace ? (pathname.startsWith('/admin/') ? 'Admin dashboard' : 'Technician workspace') : null)
+  const brandName = t('Tekram')
+  const title = pageTitle ? t(pageTitle) + ' | ' + brandName : brandName
   const groups = isHome ? [
     ['Categories', [...(home.data?.categories ?? []).slice(0, 3).map(category => [category.name, '/services?category=' + category.id]), ['See all categories', '/categories']]],
     ['Platform', [['About', '/about'], ['How it works', '/#how-it-works'], ['Join as a technician', '/become-vendor']]],
@@ -85,7 +88,7 @@ export default function SiteLayout() {
   ] : footerGroups
 
   useEffect(() => {
-    document.title = title + ' | FixMate2'
+    document.title = title
   }, [title])
 
   useEffect(() => {
@@ -111,7 +114,7 @@ export default function SiteLayout() {
 
   const header = <header className="site-header" onKeyDown={closeOnEscape}>
         <div className="site-wrap site-header-inner">
-          <FixMateBrand className="site-brand" size={35} onClick={() => setOpenMenu(null)} />
+          <Brand className="site-brand" size={35} onClick={() => setOpenMenu(null)} />
           <button ref={menu} className="site-menu" type="button" aria-label={t(menuOpen ? 'Close menu' : 'Open menu')} aria-expanded={menuOpen}
             aria-controls="site-navigation" onClick={() => setOpenMenu(menuOpen ? null : pathname)}>
             <AdminIcon name={menuOpen ? 'close' : 'menu'} />
@@ -157,7 +160,7 @@ export default function SiteLayout() {
       <footer className="site-footer">
         <div className="site-wrap site-footer-inner">
           <div>
-            <FixMateBrand className="site-brand" size={32} />
+            <Brand className="site-brand" size={32} />
             <p>{t(isHome ? 'Book home repairs and keep track of every request.' : 'Home maintenance services in Jordan.')}</p>
           </div>
           {groups.map(([label, links]) => <nav key={label} aria-label={t(label)}>

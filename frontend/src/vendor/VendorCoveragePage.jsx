@@ -65,7 +65,7 @@ function CoverageForm({ data }) {
       <div className="admin-record-actions">
         <LocationButton onLocate={setPosition} disabled={busy} />
         <AdminIconAction icon="clear" label="Clear location" onClick={() => setPosition(null)} disabled={busy || !position} />
-        <button type="submit" className="customer-action" disabled={busy}>{t('Save coverage')}</button>
+        <AdminIconAction className="vendor-primary-action" icon="save" label="Save coverage" type="submit" showLabel disabled={busy} />
       </div>
       {saved && <p role="status">{t('Coverage updated.')}</p>}
       {error && <p role="alert">{t(error)}</p>}
