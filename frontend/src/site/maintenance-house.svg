@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 480">
+  <defs>
+    <linearGradient id="roof" x2="1" y2="1"><stop stop-color="#607891"/><stop offset="1" stop-color="#2b405a"/></linearGradient>
+    <linearGradient id="glass" x2="0" y2="1"><stop stop-color="#b7dce2"/><stop offset="1" stop-color="#739fa9"/></linearGradient>
+    <pattern id="tiles" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M0 30V0H30" fill="none" stroke="#9b825b" opacity=".22"/></pattern>
+  </defs>
+  <ellipse cx="360" cy="439" rx="317" ry="23" fill="#030915" opacity=".42"/>
+  <path d="M530 46h42v83h-42z" fill="#806c61"/>
+  <path d="M525 44h51v12h-51z" fill="#a19082"/>
+  <path d="M74 163 360 35l286 128z" fill="url(#roof)" stroke="#74859a" stroke-width="3"/>
+  <path d="m61 164 299-136 299 136" stroke="#91a4b8" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <circle cx="360" cy="110" r="23" fill="#d0e2e4" stroke="#8198ab" stroke-width="5"/>
+  <path d="M337 110h46m-23-23v46" stroke="#8198ab" stroke-width="3"/>
+  <path d="M78 162h564v266H78z" fill="#e2cba3" stroke="#8c7b66" stroke-width="4"/>
+  <path d="M83 165h182v121H83z" fill="#ded2ba"/>
+  <path d="M267 165h187v121H267z" fill="#cedad3"/>
+  <path d="M456 165h181v121H456z" fill="#c5cad4"/>
+  <path d="M83 298h182v124H83z" fill="#baccc8"/>
+  <path d="M267 298h187v124H267z" fill="#dbccb7"/>
+  <path d="M456 298h181v124H456z" fill="#d7b899"/>
+  <path d="M83 298h182v124H83zm373 0h181v124H456z" fill="url(#tiles)"/>
+
+  <!-- Kitchen sink and cabinets -->
+  <path d="M101 225h147v61H101z" fill="#667f7e"/>
+  <path d="M97 218h154v12H97z" fill="#f0e0bb"/>
+  <rect x="123" y="219" width="60" height="12" rx="5" fill="#374f59"/>
+  <path d="M150 220v-19a11 11 0 0 1 22 0v5" fill="none" stroke="#617789" stroke-width="5" stroke-linecap="round"/>
+  <path d="M145 231v54m49-54v54m-77-43h13m27 0h13m37 0h13" stroke="#b5c7bb" stroke-width="3" stroke-linecap="round"/>
+  <rect x="196" y="181" width="39" height="22" rx="3" fill="#eee4ca"/>
+  <path d="M215 182v20" stroke="#8d826e"/>
+
+  <!-- Living room and air conditioner -->
+  <rect x="304" y="168" width="101" height="25" rx="6" fill="#f2f2e7" stroke="#8da2a0" stroke-width="2"/>
+  <path d="M316 186h75" stroke="#8da2a0" stroke-width="2" stroke-linecap="round"/>
+  <path d="M322 199v7m28-7v7m28-7v7" stroke="#82a6a3" stroke-width="2" stroke-dasharray="2 3"/>
+  <path d="M289 269v-29a10 10 0 0 1 10-10h110a10 10 0 0 1 10 10v29" fill="#b47f66"/>
+  <rect x="282" y="249" width="144" height="31" rx="8" fill="#c98f71"/>
+  <path d="M302 280v6m104-6v6" stroke="#655c59" stroke-width="4"/>
+  <rect x="309" y="242" width="25" height="19" rx="5" fill="#f1cc83"/>
+  <rect x="372" y="243" width="24" height="18" rx="5" fill="#e4d9bd"/>
+
+  <!-- Breaker panel and exterior window -->
+  <rect x="476" y="177" width="54" height="58" rx="4" fill="#637084" stroke="#e5e4df" stroke-width="4"/>
+  <path d="M487 193h32m-32 9h32m-32 9h32" stroke="#a8b1bd" stroke-width="3" stroke-dasharray="5 4"/>
+  <circle cx="515" cy="223" r="3" fill="#ffcd64"/>
+  <rect x="548" y="177" width="64" height="69" rx="4" fill="url(#glass)" stroke="#ece5d9" stroke-width="5"/>
+  <path d="M580 180v64m-30-34h60" stroke="#ece5d9" stroke-width="3"/>
+
+  <!-- Laundry -->
+  <rect x="119" y="326" width="74" height="95" rx="7" fill="#eaebdf" stroke="#8ba09c" stroke-width="3"/>
+  <circle cx="156" cy="380" r="23" fill="#829f9e" stroke="#515f69" stroke-width="5"/>
+  <path d="M140 384q8-10 17-3t14-4" stroke="#a7c4bc" stroke-width="3" fill="none"/>
+  <circle cx="176" cy="338" r="4" fill="#6f8790"/>
+  <path d="M131 339h22" stroke="#a5b6b0" stroke-width="3"/>
+
+  <!-- Cleaning tools and flooring -->
+  <ellipse cx="362" cy="409" rx="76" ry="12" fill="#ad876b" opacity=".55"/>
+  <path d="M332 363h43l-6 32h-31z" fill="#698c89"/>
+  <path d="M333 365a21 21 0 0 1 41 0" fill="none" stroke="#6d6d65" stroke-width="3"/>
+  <path d="m381 393 20-77" stroke="#786650" stroke-width="5" stroke-linecap="round"/>
+  <path d="m383 389-15 14h25l-7-14z" fill="#c49667"/>
+
+  <!-- Carpentry cabinet -->
+  <rect x="509" y="310" width="95" height="112" rx="3" fill="#8b6351" stroke="#b18b69" stroke-width="4"/>
+  <rect x="517" y="319" width="35" height="92" rx="2" fill="#af886a"/>
+  <rect x="561" y="319" width="35" height="92" rx="2" fill="#a07759"/>
+  <path d="M544 362v11m25-11v11" stroke="#ead5ab" stroke-width="3" stroke-linecap="round"/>
+  <path d="M78 286h564v12H78zm-4 136h572v11H74z" fill="#716859"/>
+  <path d="M264 162h5v263h-5zm187 0h5v263h-5z" fill="#928573"/>
+  <path d="M76 433h568" stroke="#586579" stroke-width="3"/>
+</svg>

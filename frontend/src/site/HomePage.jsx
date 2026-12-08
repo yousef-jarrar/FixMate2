@@ -2,7 +2,7 @@ import useSiteLanguage from '../shared/useSiteLanguage'
 import { Link, useLocation, useOutletContext } from 'react-router-dom'
 import AdminIcon from '../admin/shared/AdminIcon'
 import useAuth from '../useAuth'
-import SiteCategoryGrid from './SiteCategoryGrid'
+import HomeMaintenanceHouse from './HomeMaintenanceHouse'
 import HomeDiagnosis from './HomeDiagnosis'
 import HomeTechnicians from './HomeTechnicians'
 import NearViewportImage from './NearViewportImage'
@@ -62,12 +62,12 @@ export default function HomePage() {
       <section className="site-wrap site-section site-home-categories" aria-labelledby="site-categories">
         <div className="site-section-heading">
           <h2 id="site-categories">{t('Choose the type of maintenance')}</h2>
-          <Link className="site-text-link" to="/categories">{t('See all categories')} <AdminIcon name="next" size={17} /></Link>
+          <Link className="site-button home-maintenance-all" to="/categories">{t('See all categories')} <AdminIcon name="next" size={17} /></Link>
         </div>
         {home.status === 'loading' && <p role="status">{t('Loading categories.')}</p>}
         {home.status === 'error' && <p role="status">{t('Categories are temporarily unavailable.')}</p>}
         {home.status === 'ready' && categories.length === 0 && <p>{t('No categories are available yet.')} <Link className="site-text-link" to="/contact">{t('Contact support')}</Link></p>}
-        <SiteCategoryGrid categories={categories} nearViewport />
+        {categories.length > 0 && <HomeMaintenanceHouse categories={categories} />}
       </section>
       <HomeDiagnosis />
       <section className="site-wrap site-section site-home-urgent" aria-labelledby="site-home-urgent-title">
