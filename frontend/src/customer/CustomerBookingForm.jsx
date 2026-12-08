@@ -1,3 +1,4 @@
+import BookingNotice from '../shared/BookingNotice'
 import useSiteLanguage from '../shared/useSiteLanguage'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -72,6 +73,7 @@ export default function CustomerBookingForm({ endpoint, offer, firstDate, lastDa
     <section className="dashboard-panel" aria-labelledby="customer-booking-heading">
       <h2 id="customer-booking-heading">{t('Book a visit')}</h2>
       <form className="admin-record-form customer-booking-form" onSubmit={submit} aria-busy={saving}>
+        <BookingNotice><p>{t('Pay the deposit after approval and track the booking from your account.')}</p></BookingNotice>
         <div className="customer-booking-layout">
           <div className="customer-booking-fields">
             <div className="customer-booking-time">

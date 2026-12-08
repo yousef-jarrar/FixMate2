@@ -8,8 +8,6 @@
 .quick-hero-icon, .quick-match-icon { display: grid; place-items: center; flex: none; width: 3rem; aspect-ratio: 1; border-radius: .7rem; background: #fff0c8; color: #765510; }
 .quick-step { display: flex; align-items: center; gap: .65rem; }
 .quick-step span { display: grid; place-items: center; flex: none; width: 1.9rem; aspect-ratio: 1; border-radius: .5rem; background: #ffedbb; color: #634708; font-size: .95rem; }
-.quick-next { margin-block-start: .55rem; padding: .85rem; border-inline-start: 3px solid #e7b13d; background: var(--site-bg); border-radius: .45rem; }
-.quick-next p { font-size: .9rem; margin-block-end: 0; }
 .quick-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); align-items: stretch; gap: .85rem; }
 .quick-card { background: var(--site-panel); border: 1px solid var(--site-line); border-radius: .9rem; padding: clamp(.85rem, 2.2vw, 1.45rem); min-width: 0; box-shadow: 0 8px 24px #2439550b; }
 .site .quick-card h2 { font-size: clamp(1.18rem, 2.6vw, 1.72rem); margin-block-end: .65rem; }
@@ -18,9 +16,10 @@
 .quick-form { gap: .75rem; }
 .quick-map-card { --location-map-height: clamp(12rem, 24vw, 16rem); }
 .quick-fee { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .4rem; padding: .55rem .65rem; background: var(--site-bg); border: 1px solid var(--site-line); border-radius: .55rem; }
-.quick-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.quick-form label { display: grid; align-content: start; gap: .35rem; font-size: .88rem; font-weight: 700; }
-.quick-form :is(select, input) { min-width: 0; width: 100%; min-height: 44px; border: 1px solid var(--site-line); border-radius: .54rem; padding: .45rem .65rem; background: var(--site-bg); color: var(--site-ink); }
+.quick-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: .75rem; }
+.quick-budget-help { margin-block-start: -.4rem; color: var(--site-muted); font-size: .78rem; }
+.quick-form label { min-inline-size: 0; display: grid; align-content: start; gap: .35rem; font-size: .88rem; font-weight: 700; }
+.site .quick-form :is(select, input) { min-width: 0; width: 100%; min-height: 44px; border: 1px solid var(--site-line); border-radius: .54rem; padding: .45rem .65rem; background: var(--site-bg); color: var(--site-ink); }
 .quick-send, .quick-map-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; }
 .quick-send, .quick-search { margin-block-start: 1rem; }
 .quick-search { width: 100%; justify-content: center; }

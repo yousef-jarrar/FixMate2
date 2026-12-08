@@ -1,0 +1,19 @@
+.booking-notice {
+  --notice-accent: var(--site-mint, var(--fm-accent, #ffbf38));
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: .65rem;
+  padding: .7rem .8rem;
+  border: 1px solid var(--site-line, var(--line, #dfe4ed));
+  border-inline-start: 3px solid var(--notice-accent);
+  border-radius: .65rem;
+  background: color-mix(in srgb, var(--notice-accent) 12%, var(--site-panel, var(--panel, white)));
+  color: var(--site-ink, var(--ink, #181e2d));
+}
+.booking-notice-icon { display: grid; place-items: center; width: 1.85rem; aspect-ratio: 1; border-radius: .45rem; background: var(--notice-accent); color: #261a05; }
+.booking-notice-copy { display: grid; gap: .3rem; align-self: center; line-height: 1.6; overflow-wrap: anywhere; }
+.booking-notice-copy strong { font-size: .9rem; }
+.site .booking-notice-copy p, .dashboard-layout .booking-notice-copy p { margin: 0; color: inherit; font-size: .84rem; }
+.site-offer-detail .booking-notice, .booking-actions-table > .booking-notice { margin-block-end: .85rem; }
+.payment-heading .booking-notice, .replacement-deposit .booking-notice, .booking-deposit .booking-notice { margin-block-start: .65rem; }

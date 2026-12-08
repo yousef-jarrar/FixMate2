@@ -1,3 +1,4 @@
+import BookingNotice from '../shared/BookingNotice'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import useAdminQuery from '../admin/useAdminQuery'
@@ -73,7 +74,7 @@ export default function CustomerDepositPage() {
     <Link className="site-text-link" to={bookingLink}>{t('My bookings')}</Link>
     <header className="payment-heading">
       <h1>{t(balance ? 'Pay the remaining balance' : 'Confirm booking and pay')}</h1>
-      <p>{t(balance ? 'Pay the remaining amount after the visit is complete.' : 'Pay the deposit to confirm the booking.')}</p>
+      <BookingNotice><p>{t(balance ? 'Pay the remaining amount after the visit is complete.' : 'Pay the deposit to confirm the booking.')}</p></BookingNotice>
     </header>
     <CustomerQueryState query={query} loading="Loading bookings." error="Could not load your bookings." />
     {query.status === 'ready' && !booking && <p role="status">{t('Booking unavailable.')}</p>}
@@ -99,7 +100,7 @@ export default function CustomerDepositPage() {
           <strong>{payableAmount === null ? '—' : <bdi>{money.format(payableAmount)}</bdi>}</strong>
         </div>
         {canPay ? <form onSubmit={pay} autoComplete="off" className="admin-record-form payment-form">
-          <p>{t('The test card is already filled in. No real money is charged.')}</p>
+          <BookingNotice><p>{t('The test card is already filled in. No real money is charged.')}</p></BookingNotice>
           <label className="admin-record-field">{t('Name on the test card')}
             <input name="card_name" defaultValue={t('FixMate test card')} required maxLength={100} disabled={busy} />
           </label>

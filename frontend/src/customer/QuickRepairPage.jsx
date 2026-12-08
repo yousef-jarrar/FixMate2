@@ -5,6 +5,7 @@ import AdminIcon from '../admin/shared/AdminIcon'
 import useAdminQuery from '../admin/useAdminQuery'
 import useAuth from '../useAuth'
 import LocationMap from '../shared/LocationMap'
+import BookingNotice from '../shared/BookingNotice'
 import LocationButton from '../shared/LocationButton'
 import RecordPagination from '../shared/RecordPagination'
 import useSiteLanguage from '../shared/useSiteLanguage'
@@ -127,18 +128,18 @@ export default function QuickRepairPage() {
               <option value="" disabled>{t('Choose your area')}</option>
               {Object.entries(options.data.areas).map(([value, label]) => <option key={value} value={value}>{language === 'ar' ? value : label}</option>)}
             </select></label>
-            <label>{t('Maximum budget including fees (JOD)')}
-              <input name="max_price" type="number" min=".01" max="99999" step=".01" placeholder="50" required disabled={Boolean(busy)} />
+            <label>{t('Maximum budget (JOD)')}
+              <input name="max_price" type="number" min=".01" max="99999" step=".01" placeholder="50" aria-describedby="quick-budget-help" required disabled={Boolean(busy)} />
             </label>
           </div>
+          <small className="quick-budget-help" id="quick-budget-help">{t('Includes the quick repair fee.')}</small>
           {Number(offers ? quotedFee : options.data.rapid_fee) > 0 && <div className="quick-fee">
             <span>{t('Quick repair fee')}</span><strong><bdi>{money.format(offers ? quotedFee : options.data.rapid_fee)}</bdi></strong>
           </div>}
-          <div className="quick-next">
-            <strong>{t('What happens after you send?')}</strong>
+          <BookingNotice title={t('What happens after you send?')}>
             <p>{t('The first matching technician to accept gets the booking. Pay the deposit after acceptance.')}</p>
             {responseMinutes && <p>{t('If nobody accepts within {minutes} minutes, the request expires.').replace('{minutes}', new Intl.NumberFormat(locale).format(responseMinutes))}</p>}
-          </div>
+          </BookingNotice>
         </form>}
       </section>
       <section className="quick-card quick-map-card">

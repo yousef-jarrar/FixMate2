@@ -1,3 +1,4 @@
+import BookingNotice from '../../shared/BookingNotice'
 import { useAdminLocale } from '../adminLocale'
 import AdminIconAction from '../shared/AdminIconAction'
 import { useState } from 'react'
@@ -26,7 +27,7 @@ function PolicyField({ initial, field, endpoint, title, help, label, savedMessag
     <section className="dashboard-panel booking-deposit" aria-labelledby={field + '-title'}>
       <div>
         <h2 id={field + '-title'}>{t(title)}</h2>
-        <p id={field + '-help'}>{t(help)}</p>
+        <BookingNotice id={field + '-help'}><p>{t(help)}</p></BookingNotice>
       </div>
       <form onSubmit={save} aria-busy={pending}>
         <div className="bookings-field">

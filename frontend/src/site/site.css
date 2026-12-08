@@ -321,8 +321,6 @@
 .site-catalog-filters summary { font-weight: 750; cursor: pointer; }
 .site-catalog-filters label { display: grid; gap: .28rem; margin-block-start: .75rem; font-size: .84rem; font-weight: 650; }
 .site-catalog-filters :is(input, select) { min-width: 0; width: 100%; padding: .45rem; color: var(--site-ink); border: 1px solid var(--site-line); border-radius: .35rem; background: var(--site-bg); }
-.site-catalog-filters fieldset { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; border: 0; border-block-start: 1px solid var(--site-line); margin: .9rem 0 0; padding: 0; }
-.site-catalog-filters legend { color: var(--site-muted); font-size: .8rem; }
 .site-catalog-filters .site-text-link { margin-block-start: .9rem; }
 .site-catalog-filter-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem; margin-block-start: 1rem; }
 .site-catalog-filter-actions .site-text-link { margin-block-start: 0; }
@@ -408,7 +406,6 @@
   .site .site-contact-actions .site-button { width: 100%; }
 }
 .site-error { color: #8c2c28; }
-.site-offer-policy { margin-block-end: 1rem; color: var(--site-muted); font-size: .9rem; }
 .site-profile-section { margin-block: 1.45rem; }
 .site-profile-section > h2 { margin-block-end: .65rem; }
 .site-profile-section > article + article { margin-block-start: .65rem; }

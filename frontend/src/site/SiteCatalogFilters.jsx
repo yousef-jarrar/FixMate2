@@ -16,6 +16,8 @@ export default function SiteCatalogFilters({ categories, locations, filters, bas
   const timer = useRef(null)
   const lastApplied = useRef(null)
   const panelId = useId()
+  const priceTitleId = useId()
+  const priceErrorId = useId()
   const [expanded, setExpanded] = useState(false)
   const [invalidRange, setInvalidRange] = useState(false)
   const values = new URLSearchParams(filters)
@@ -108,11 +110,13 @@ export default function SiteCatalogFilters({ categories, locations, filters, bas
             {Object.entries(locations).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
         </label>
-        <fieldset className="catalog-filter-price"><legend>{t('Price range (JOD)')}</legend>
-          <label>{t('From')}<input name="min_price" type="number" min="0" step=".01" max="99999999.99" aria-invalid={invalidRange || undefined} defaultValue={values.get('min_price') ?? ''} /></label>
-          <label>{t('To')}<input name="max_price" type="number" min="0" step=".01" max="99999999.99" aria-invalid={invalidRange || undefined} defaultValue={values.get('max_price') ?? ''} /></label>
-          {invalidRange && <p role="alert">{t('The maximum price must be at least the minimum price.')}</p>}
-        </fieldset>
+        <div className="catalog-filter-price" role="group" aria-labelledby={priceTitleId}>
+          <span id={priceTitleId}>{t('Price range (JOD)')}</span>
+          <div className="catalog-price-inputs">
+            <label className="catalog-price-field"><span>{t('From')}</span><input name="min_price" type="number" min="0" step=".01" max="99999999.99" aria-invalid={invalidRange || undefined} aria-describedby={invalidRange ? priceErrorId : undefined} defaultValue={values.get('min_price') ?? ''} /></label>
+            <label className="catalog-price-field"><span>{t('To')}</span><input name="max_price" type="number" min="0" step=".01" max="99999999.99" aria-invalid={invalidRange || undefined} aria-describedby={invalidRange ? priceErrorId : undefined} defaultValue={values.get('max_price') ?? ''} /></label>
+          </div>
+        </div>
         <label>{t('Minimum rating')}
           <select name="min_rating" defaultValue={values.get('min_rating') ?? ''}>
             <option value="">{t('All ratings')}</option>
@@ -125,6 +129,7 @@ export default function SiteCatalogFilters({ categories, locations, filters, bas
             {sortOptions.map(([value, label]) => <option key={value} value={value}>{t(label)}</option>)}
           </select>
         </label>
+        {invalidRange && <p className="catalog-price-error" id={priceErrorId} role="alert">{t('The maximum price must be at least the minimum price.')}</p>}
         </div>
       </form>
   </div>

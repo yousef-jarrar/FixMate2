@@ -1,3 +1,4 @@
+import BookingNotice from '../shared/BookingNotice'
 import useSiteLanguage from '../shared/useSiteLanguage'
 import { useEffect } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
@@ -55,7 +56,7 @@ export default function CustomerBookingsPage() {
       </header>
       {state?.booked && <p className="dashboard-message" role="status">{t("Request sent. You can track the technician’s response here.")}</p>}
       <section className="dashboard-panel admin-record-results booking-actions-table" aria-label={t('My bookings')}>
-        <p className="booking-policy">{t('A paid demo deposit is refundable during the first 30 minutes after technician approval. After that, the deposit is retained if you cancel. If the technician cancels, you receive the full demo deposit.')}</p>
+        <BookingNotice title={t('Deposit and cancellation')}><p>{t('A paid demo deposit is refundable during the first 30 minutes after technician approval. After that, the deposit is retained if you cancel. If the technician cancels, you receive the full demo deposit.')}</p></BookingNotice>
         {filters.has('booking') && <Link className="site-text-link" to="/profile/bookings">{t('View all bookings')}</Link>}
         <div className="admin-record-field customer-booking-search">
           <label htmlFor="customer-booking-search">{t('Search by service')}</label>

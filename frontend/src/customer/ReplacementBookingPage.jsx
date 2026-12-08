@@ -1,3 +1,4 @@
+import BookingNotice from '../shared/BookingNotice'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../api'
@@ -93,7 +94,7 @@ export default function ReplacementBookingPage() {
         {preview.payment_status === 'refunded'
           ? <p>{t('Refund recorded')}{preview.refund_amount !== null && <> · <bdi>{money.format(preview.refund_amount)}</bdi></>}</p>
           : <p>{t(preview.payment_status === 'paid' ? 'Previous deposit is still recorded as paid.' : 'No deposit was collected for the original booking.')}</p>}
-        <small>{t('The new booking has its own deposit, due after technician approval.')}</small>
+        <BookingNotice><p>{t('The new booking has its own deposit, due after technician approval.')}</p></BookingNotice>
       </section>
       {preview.replacement_id ? <section className="dashboard-panel">
         <p>{t('A replacement request already exists for this booking.')}</p>

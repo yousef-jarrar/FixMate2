@@ -1,3 +1,4 @@
+import BookingNotice from '../shared/BookingNotice'
 import useSiteLanguage from '../shared/useSiteLanguage'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import useAdminQuery from '../admin/useAdminQuery'
@@ -39,8 +40,10 @@ export default function SiteOfferPage() {
               {query.data.next_appointment && <div><dt>{t('Next available (Amman)')}</dt><dd><bdi>{query.data.next_appointment.date} · {query.data.next_appointment.time.slice(0, 5)}</bdi></dd></div>}
               {query.data.deposit_percentage !== null && <div><dt>{t('Deposit after approval')}</dt><dd><bdi>{(Number(offer.price) * query.data.deposit_percentage / 100).toFixed(2)} {t("JOD")}</bdi></dd></div>}
             </dl>
-            <p className="site-offer-policy">{t('The published description explains the work offered. The demo deposit is refundable for the first 30 minutes after technician approval. If the technician cancels, the customer receives the full demo deposit.')}</p>
-            <p className="site-offer-policy">{t('If the technician does not respond within 15 minutes, we will notify you to choose another technician.')}</p>
+            <BookingNotice title={t('Deposit and cancellation')}>
+              <p>{t('The published description explains the work offered. The demo deposit is refundable for the first 30 minutes after technician approval. If the technician cancels, the customer receives the full demo deposit.')}</p>
+              <p>{t('If the technician does not respond within 15 minutes, we will notify you to choose another technician.')}</p>
+            </BookingNotice>
             <div className="site-actions">
             {!checking && (!user || user.role === 'customer') && (
               <Link className="site-button" to={user ? bookingPath : '/login'} state={user ? undefined : { returnTo: bookingPath }}>
