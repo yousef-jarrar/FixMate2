@@ -19,6 +19,14 @@ class JordanAreas
         return $names;
     }
 
+    public static function labels(array $areas): array
+    {
+        $names = self::names();
+        $labels = app()->isLocale('en') ? $names : array_flip($names);
+
+        return array_map(fn (string $area) => $labels[$area] ?? $area, $areas);
+    }
+
     public static function covering(string $area): array
     {
         $options = self::names();

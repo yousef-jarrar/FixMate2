@@ -13,7 +13,8 @@ class BookingResource extends JsonResource
         $technician = $this->vendorService->vendor;
         $actions = self::actions($this->resource);
 
-        return $this->only(['id', 'service_name', 'start_time', 'end_time', 'original_price', 'visit_area', 'rapid_fee']) + [
+        return $this->only(['id', 'start_time', 'end_time', 'original_price', 'visit_area', 'rapid_fee']) + [
+            'service_name' => __($this->service_name),
             'booking_date' => $this->booking_date->toDateString(),
             'technician' => trim($technician->first_name.' '.$technician->last_name),
             'balance_due' => $this->remainingAmount(),

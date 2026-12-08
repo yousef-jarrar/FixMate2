@@ -6,7 +6,7 @@ import SiteLanguageButton from '../shared/SiteLanguageButton'
 import useSiteLanguage from '../shared/useSiteLanguage'
 import useAdminQuery from '../admin/useAdminQuery'
 import RouteLoading from '../shared/RouteLoading'
-import staticImage from '../shared/staticImage'
+import FixMateBrand from '../shared/FixMateBrand'
 import HomeAccountLinks from './HomeAccountLinks'
 import './site.css'
 
@@ -111,7 +111,7 @@ export default function SiteLayout() {
 
   const header = <header className="site-header" onKeyDown={closeOnEscape}>
         <div className="site-wrap site-header-inner">
-          <Link className="site-brand" to="/" onClick={() => setOpenMenu(null)}><img src={staticImage('/fixmate/brand-icon.png')} width={35} height={35} alt="" />FixMate<span>2</span></Link>
+          <FixMateBrand className="site-brand" size={35} onClick={() => setOpenMenu(null)} />
           <button ref={menu} className="site-menu" type="button" aria-label={t(menuOpen ? 'Close menu' : 'Open menu')} aria-expanded={menuOpen}
             aria-controls="site-navigation" onClick={() => setOpenMenu(menuOpen ? null : pathname)}>
             <AdminIcon name={menuOpen ? 'close' : 'menu'} />
@@ -136,10 +136,10 @@ export default function SiteLayout() {
         </div>
       </header>
 
-  if (workspace) return <>
-    {!mobileWorkspace && <div className="site site-chrome" data-home-theme={theme} lang={language} dir={direction}>{header}</div>}
-    <Suspense fallback={<RouteLoading />}><Outlet context={{ mobileWorkspace, siteLinks: primaryNavigation }} /><RouteScroll /></Suspense>
-  </>
+  if (workspace) return <Suspense fallback={<RouteLoading />}>
+    <Outlet context={{ mobileWorkspace, siteLinks: primaryNavigation }} />
+    <RouteScroll />
+  </Suspense>
 
   return (
     <div className={isHome ? 'site site-home' : 'site'} data-home-theme={theme} lang={language} dir={direction}>
@@ -157,7 +157,7 @@ export default function SiteLayout() {
       <footer className="site-footer">
         <div className="site-wrap site-footer-inner">
           <div>
-            <Link className="site-brand" to="/"><img src={staticImage('/fixmate/brand-icon.png')} width={32} height={32} alt="" />FixMate<span>2</span></Link>
+            <FixMateBrand className="site-brand" size={32} />
             <p>{t(isHome ? 'Book home repairs and keep track of every request.' : 'Home maintenance services in Jordan.')}</p>
           </div>
           {groups.map(([label, links]) => <nav key={label} aria-label={t(label)}>

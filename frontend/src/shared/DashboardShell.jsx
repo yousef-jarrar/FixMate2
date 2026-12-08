@@ -2,19 +2,20 @@ import { Suspense, useEffect, useRef, useState } from 'react'
 import { Link, Outlet, useLocation, useOutletContext } from 'react-router-dom'
 import useAuth from '../useAuth'
 import { useAdminLocale } from '../admin/adminLocale'
+import AdminIcon from '../admin/shared/AdminIcon'
 import AdminIconAction from '../admin/shared/AdminIconAction'
 import RouteLoading from './RouteLoading'
 import SiteLanguageButton from './SiteLanguageButton'
 import HomeAccountLinks from '../site/HomeAccountLinks'
-import staticImage from './staticImage'
+import FixMateBrand from './FixMateBrand'
 import '../admin/admin.css'
 import '../admin/shared/records.css'
 import './dashboard-theme.css'
 
 const themeKey = 'fixmate-admin-theme'
 
-export default function DashboardShell({ brandTo, brand = 'FixMate', sidebarId, menuLabel, sidebar, topbarActions }) {
-  const { user, busy: signingOut, error, handleSignOut } = useAuth()
+export default function DashboardShell({ brandTo, sidebarId, menuLabel, sidebar }) {
+  const { user, error } = useAuth()
   const { language, t } = useAdminLocale()
   const { mobileWorkspace, siteLinks } = useOutletContext()
   const { key: routeKey } = useLocation()
@@ -56,36 +57,26 @@ export default function DashboardShell({ brandTo, brand = 'FixMate', sidebarId, 
     <div className="dashboard-mobile-preferences">{preferences}</div>
   </div>
 
-  const brandLink = (
-    <Link className="admin-brand" to={brandTo}>
-      <img src={staticImage('src/admin/brand-icon.svg')} width={34} height={34} alt="" />
-      {brand}
-    </Link>
-  )
+  const brandLink = <FixMateBrand className="admin-brand" to={brandTo} onClick={closeSidebar} />
 
   return (
     <div className="dashboard-layout dashboard-theme" lang={language} dir={language === 'ar' ? 'rtl' : 'ltr'} data-theme={dark ? 'dark' : 'light'} onKeyDown={closeOnEscape}>
       <a className="dashboard-skip" href="#dashboard-content">{t('Skip to main content')}</a>
       <header className="admin-topbar">
         <div className="admin-topbar-inner">
-          {mobileWorkspace ? <>
+          {mobileWorkspace ? (
             <div className="dashboard-mobile-brand">
               <span ref={menuToggle}><AdminIconAction icon={sidebarOpen ? 'close' : 'menu'} label={sidebarOpen ? 'Close menu' : menuLabel}
                 aria-controls={sidebarId} aria-expanded={sidebarOpen} onClick={() => setSidebarRoute(sidebarOpen ? null : routeKey)} /></span>
               {brandLink}
             </div>
-            <div className="dashboard-mobile-account"><HomeAccountLinks destination={user.role === 'vendor' ? '/vendor/account' : brandTo} /></div>
-          </> : <div className="admin-topbar-actions">
-            {topbarActions}
-            {preferences}
-            <div className="admin-account">
-              <span className="admin-avatar" aria-hidden="true">
-                {user.profile_photo_url ? <img src={user.profile_photo_url} alt="" /> : user.first_name?.[0]}
-              </span>
-              <span className="admin-account-name" dir="auto">{user.first_name} {user.last_name}</span>
-              <AdminIconAction icon="logout" label={signingOut ? 'Signing out' : 'Sign out'} directional disabled={signingOut} onClick={handleSignOut} />
+          ) : <Link className="dashboard-site-link" to="/"><AdminIcon name="home" size={18} />{t('Main website')}</Link>}
+          <div className="admin-topbar-actions">
+            {!mobileWorkspace && preferences}
+            <div className="dashboard-account-links">
+              <HomeAccountLinks destination={user.role === 'vendor' ? '/vendor/account' : brandTo} />
             </div>
-          </div>}
+          </div>
         </div>
       </header>
       <div className="admin-shell" data-sidebar-open={sidebarOpen}>

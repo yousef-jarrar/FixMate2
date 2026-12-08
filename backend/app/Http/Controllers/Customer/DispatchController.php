@@ -65,7 +65,7 @@ class DispatchController extends Controller
         ])
             ->latest('id')->paginate(10, ['id', 'service_id', 'booking_id', 'expires_at', 'area', 'rapid_fee'])
             ->through(fn (RapidRequest $rapid) => $rapid->only(['id', 'service_id', 'booking_id', 'expires_at', 'area', 'rapid_fee']) + [
-                'service' => $rapid->service,
+                'service' => $rapid->service ? ['id' => $rapid->service->id, 'name' => __($rapid->service->name)] : null,
                 'expired' => $rapid->expires_at->isPast(),
                 'booking' => $rapid->booking ? ['id' => $rapid->booking->id] + BookingResource::actions($rapid->booking) : null,
             ]);

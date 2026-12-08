@@ -8,6 +8,7 @@ use App\Http\Resources\Customer\BookingResource;
 use App\Models\Booking;
 use App\Models\Review;
 use App\Services\Customer\CustomerBookings;
+use App\Support\LocalizedSearch;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -16,14 +17,15 @@ class BookingController extends Controller
     public function index(Request $request): JsonResponse
     {
         $filters = $request->validate(['search' => ['nullable', 'string', 'max:100'], 'booking' => ['nullable', 'integer', 'min:1']]);
-        $search = $filters['search'] ?? '';
+        $term = trim($filters['search'] ?? '');
+        $search = new LocalizedSearch($term);
 
         $bookings = Booking::where('customer_id', $request->user()->id)
             ->with('vendorService:id,vendor_id', 'vendorService.vendor:id,first_name,last_name', 'payment')
             ->addSelect(['customer_rating' => Review::select('rating')
                 ->whereColumn('booking_id', 'bookings.id')
                 ->where('reviewer_id', $request->user()->id)->latest('id')->limit(1)])
-            ->when($search !== '', fn ($query) => $query->whereLike('service_name', '%'.$search.'%'))
+            ->when($term !== '', fn ($query) => $search->where($query, 'service_name'))
             ->when(isset($filters['booking']), fn ($query) => $query->whereKey($filters['booking']))
             ->latest('created_at')->latest('id')->paginate(12);
 

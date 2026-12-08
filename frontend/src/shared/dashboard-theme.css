@@ -21,6 +21,7 @@
 }
 
 .dashboard-theme .dashboard-sidebar-brand .admin-brand {
+  width: fit-content;
   color: #fff;
   margin-block-end: 1.75rem;
   font-size: 1.2rem;
@@ -41,7 +42,6 @@
 
   .dashboard-theme .admin-shell { display: contents; }
   .dashboard-theme .admin-topbar { grid-area: 1 / 2; }
-  .dashboard-theme .admin-topbar-inner { justify-content: flex-end; }
   .dashboard-theme .dashboard-mobile-brand { display: none; }
   .dashboard-theme .dashboard-sidebar {
     grid-area: 1 / 1 / 3;

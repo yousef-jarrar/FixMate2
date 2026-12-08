@@ -19,7 +19,8 @@ Route::middleware('guest:web')->group(function () {
 });
 Route::post('/logout', [SessionController::class, 'destroy'])->middleware('auth:web')->name('logout');
 
-Route::get('/users/{user}/profile', UserProfileController::class)->whereNumber('user')->middleware(['auth:web', ActiveUser::class])->name('users.profile.show');
+Route::get('/users/{user}/profile', UserProfileController::class)->whereNumber('user')
+    ->middleware(['auth:web', ActiveUser::class.':admin,vendor'])->name('users.profile.show');
 
 $dashboard = config('app.frontend_url').'/admin/dashboard';
 Route::redirect('/admin/dashboard', $dashboard);

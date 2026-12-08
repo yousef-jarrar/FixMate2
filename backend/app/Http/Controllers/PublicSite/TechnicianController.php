@@ -76,7 +76,7 @@ class TechnicianController extends Controller
             ->with(['images' => fn ($query) => $query->where('is_active', true)->orderBy('id')])->latest('id')->limit(8)->get();
 
         return response()->json($this->summary($vendor, $images) + [
-            'areas' => $vendor->vendorProfile?->service_areas ?? [],
+            'areas' => JordanAreas::labels($vendor->vendorProfile?->service_areas ?? []),
             'offers' => OfferResource::collection($offers->with('service.category:id,name', 'vendor:id,first_name,last_name')->limit(9)->get()),
             'rating' => $reviews->avg('rating'),
             'reviews' => $reviews->latest('id')->paginate(8, ['id', 'rating', 'comment', 'created_at']),

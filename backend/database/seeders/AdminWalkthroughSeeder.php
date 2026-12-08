@@ -90,10 +90,10 @@ class AdminWalkthroughSeeder extends Seeder
         $this->application($hani, 'صيانة مكيفات', 4, 'pending', $anchor->copy()->subDay(), '0000000104');
         $this->application($noor, 'نجارة', 3, 'rejected', $anchor->copy()->subDays(5), '0000000105');
 
-        $plumbing = $this->category('صيانة المياه المنزلية', 'إصلاح تسربات المياه وتجهيزات المطابخ والحمامات.', 'plumbing');
-        $electrical = $this->category('سلامة الكهرباء المنزلية', 'فحص الدوائر وإصلاح الأعطال الكهربائية المنزلية.', 'electrical');
-        $carpentry = $this->category('إصلاح الأبواب والأثاث', 'صيانة الأبواب والمفصلات والأثاث الخشبي.', 'carpentry');
-        $cooling = $this->category('العناية بالتكييف المنزلي', 'تنظيف وفحص وحدات التكييف المنزلية.', 'maintenance');
+        $plumbing = $this->category('سباكة', 'إصلاح تسربات المياه وتجهيزات المطابخ والحمامات.', 'plumbing');
+        $electrical = $this->category('كهرباء', 'فحص الدوائر وإصلاح الأعطال الكهربائية المنزلية.', 'electrical');
+        $carpentry = $this->category('نجارة', 'صيانة الأبواب والمفصلات والأثاث الخشبي.', 'carpentry');
+        $cooling = $this->category('تكييف وتدفئة', 'تنظيف وفحص وحدات التكييف المنزلية.', 'maintenance');
 
         $leak = $this->offer($sami, $plumbing, 'فحص تسرب المغسلة', 'فحص الوصلات وإصلاح تسرب المغسلة.', 60, 60, 'active', $anchor);
         $outlet = $this->offer($maya, $electrical, 'فحص المقابس والقواطع', 'فحص المقابس والقواطع وتحديد الأعطال.', 100, 90, 'active', $anchor);

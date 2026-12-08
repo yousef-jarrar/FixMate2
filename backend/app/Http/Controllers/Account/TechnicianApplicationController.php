@@ -3,20 +3,20 @@
 namespace App\Http\Controllers\Account;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Account\ShowTechnicianApplicationRequest;
 use App\Http\Requests\Account\StoreTechnicianApplicationRequest;
 use App\Models\VendorProfile;
 use App\Services\SubmitTechnicianApplication;
 use App\Support\TechnicianTrades;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 class TechnicianApplicationController extends Controller
 {
-    public function show(Request $request): JsonResponse
+    public function show(ShowTechnicianApplicationRequest $request): JsonResponse
     {
-        abort_unless(in_array($request->user()->role, ['customer', 'vendor'], true), 403);
+        $application = $request->user()->vendorProfile()->first();
 
-        return $this->status(VendorProfile::where('user_id', $request->user()->id)->first());
+        return $this->status($application);
     }
 
     public function store(StoreTechnicianApplicationRequest $request, SubmitTechnicianApplication $submission): JsonResponse

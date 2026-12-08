@@ -1,7 +1,6 @@
 import { NavLink } from 'react-router-dom'
 import AdminIcon from '../admin/shared/AdminIcon'
 import DashboardShell from '../shared/DashboardShell'
-import NotificationLink from '../shared/NotificationLink'
 import useSiteLanguage from '../shared/useSiteLanguage'
 import './vendor-services.css'
 
@@ -26,7 +25,7 @@ const navigation = [
 function VendorSidebar({ onNavigate, brand, mobileLinks }) {
   const { t } = useSiteLanguage()
   return (
-    <nav id="vendor-sidebar" className="dashboard-sidebar" aria-label="Technician workspace">
+    <nav id="vendor-sidebar" className="dashboard-sidebar" aria-label={t('Technician workspace')}>
       {brand}
       {navigation.map(([title, links]) => (
         <div className="dashboard-nav-group" key={title}>
@@ -45,7 +44,6 @@ function VendorSidebar({ onNavigate, brand, mobileLinks }) {
 }
 
 export default function VendorLayout() {
-  return <DashboardShell brandTo="/vendor" brand="FixMate2" sidebarId="vendor-sidebar" menuLabel="Technician sections"
-    topbarActions={<NotificationLink to="/vendor/notifications" />}
+  return <DashboardShell brandTo="/vendor" sidebarId="vendor-sidebar" menuLabel="Technician sections"
     sidebar={(onNavigate, brand, mobileLinks) => <VendorSidebar onNavigate={onNavigate} brand={brand} mobileLinks={mobileLinks} />} />
 }

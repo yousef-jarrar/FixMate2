@@ -3,12 +3,10 @@
 namespace App\Http\Controllers\Customer;
 
 use App\Http\Controllers\Controller;
-use App\Models\Booking;
-use App\Models\Review;
+use App\Http\Requests\Customer\StoreBookingReviewRequest;
 use App\Services\Customer\BookingLifecycle;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\DB;
 
 class BookingActionController extends Controller
 {
@@ -26,21 +24,9 @@ class BookingActionController extends Controller
         return response()->noContent();
     }
 
-    public function review(Request $request, string $booking): Response
+    public function review(StoreBookingReviewRequest $request, string $booking, BookingLifecycle $lifecycle): Response
     {
-        $data = $request->validate(['rating' => ['required', 'integer', 'between:1,5'], 'comment' => ['nullable', 'string', 'max:1000']]);
-        DB::transaction(function () use ($request, $booking, $data) {
-            $current = Booking::where('customer_id', $request->user()->id)->lockForUpdate()->findOrFail($booking);
-            abort_unless($current->participantStatus() === 'completed' && $current->completed_at, 409, 'Only completed visits can be reviewed.');
-            $reviewer = $request->user()->id;
-            abort_if(Review::where('booking_id', $current->id)->where('reviewer_id', $reviewer)->exists(), 409, 'This visit already has a review.');
-            Review::forceCreate($data + [
-                'booking_id' => $current->id,
-                'reviewer_id' => $reviewer,
-                'reviewed_user_id' => $current->vendorService->vendor_id,
-                'is_active' => true,
-            ]);
-        }, 3);
+        $lifecycle->review($request->user(), $booking, $request->validated());
 
         return response()->noContent(201);
     }

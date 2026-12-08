@@ -105,42 +105,36 @@ html:has(.dashboard-layout) { font-size: 16px; }
   margin-inline: auto;
   padding-inline: clamp(.75rem, 2.2vw, 2rem);
 }
-.admin-brand, .admin-topbar-actions, .admin-account { display: flex; align-items: center; gap: .65rem; }
+.admin-brand, .admin-topbar-actions { display: flex; align-items: center; gap: .65rem; }
 .dashboard-layout .admin-brand { color: var(--ink); font-size: 1.25rem; font-weight: 900; }
 .admin-brand img { flex: none; }
-.dashboard-notification-link { position: relative; }
-.dashboard-notification-link small {
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline-end: 2px;
-  padding-inline: 4px;
-  border-radius: 999px;
+.admin-brand .fixmate-brand-accent { color: var(--fm-accent); }
+.dashboard-site-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  font-weight: 700;
+}
+.dashboard-site-link:hover { text-decoration: underline; }
+.dashboard-account-links .site-home-account-links { gap: .45rem; }
+.dashboard-account-links .site-home-icon { border-color: var(--line); color: var(--ink); }
+.dashboard-account-links .site-home-icon svg { inline-size: 19px; block-size: 19px; }
+.dashboard-account-links .site-home-avatar { background: var(--mint); }
+.dashboard-account-links .site-home-counter {
   background: var(--fm-accent);
   color: var(--fm-accent-ink);
-  font-size: .625rem;
-  line-height: 1.4;
 }
-.admin-account { padding-inline-start: .7rem; border-inline-start: 1px solid var(--line); }
-.admin-avatar {
-  display: grid;
-  place-items: center;
-  flex: none;
-  inline-size: 2.125rem;
-  block-size: 2.125rem;
-  border-radius: 50%;
-  background: var(--mint);
-  color: var(--admin-link);
-  font-weight: 800;
-  overflow: hidden;
+.dashboard-account-links .site-account-popover {
+  border-color: var(--line);
+  background: var(--panel);
+  color: var(--ink);
 }
-.admin-avatar img { inline-size: 100%; block-size: 100%; object-fit: cover; }
-.admin-account-name {
-  max-inline-size: 12rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: .875rem;
-  font-weight: 700;
+.dashboard-account-links .site-home-notice[data-unread=true] { border-inline-start-color: var(--fm-accent); }
+.dashboard-layout .dashboard-account-links .site-account-popover button {
+  justify-content: flex-start;
+  min-block-size: 2rem;
+  border: 0;
+  padding-inline: 0;
 }
 
 .admin-shell {
@@ -206,27 +200,13 @@ html:has(.dashboard-layout) { font-size: 16px; }
 }
 .dashboard-message button { margin-block-start: .6rem; }
 
-@media (max-width: 1000px) {
-  .admin-account-name { display: none; }
-}
-
 @media (max-width: 800px) {
   .dashboard-layout { --topbar-h: 51px; }
   .admin-shell { grid-template-columns: minmax(0, 1fr); }
   .admin-topbar-inner { position: relative; }
   .dashboard-mobile-brand { display: flex; align-items: center; gap: .4rem; }
-  .dashboard-mobile-account .site-home-account-links { gap: .55rem; }
-  .dashboard-mobile-account .site-home-icon { border-color: var(--line); color: var(--ink); }
-  .dashboard-mobile-account .site-home-icon svg { inline-size: 19px; block-size: 19px; }
-  .dashboard-mobile-account .site-home-avatar { background: var(--mint); }
-  .dashboard-mobile-account .site-home-counter { background: var(--fm-accent); color: var(--fm-accent-ink); }
-  .dashboard-mobile-account .site-account-popover {
-    inset-inline-end: .75rem;
-    border-color: var(--line);
-    background: var(--panel);
-    color: var(--ink);
-  }
-  .dashboard-mobile-account .site-home-notice[data-unread=true] { border-inline-start-color: var(--fm-accent); }
+  .dashboard-account-links .site-account-menu { position: static; }
+  .dashboard-account-links .site-account-popover { inset-inline-end: .75rem; }
   .dashboard-mobile-preferences {
     display: flex;
     gap: .35rem;
@@ -251,14 +231,11 @@ html:has(.dashboard-layout) { font-size: 16px; }
 }
 
 @media (max-width: 550px) {
-  .admin-topbar-actions, .admin-account { gap: .125rem; }
-  .dashboard-layout .admin-topbar-actions :is(.admin-icon-button, .dashboard-language) {
+  .dashboard-layout .dashboard-mobile-brand .admin-icon-button {
     min-inline-size: 36px;
     min-block-size: 36px;
     padding-inline: 4px;
   }
-  .admin-account { padding-inline-start: .35rem; }
   .dashboard-layout .admin-brand { gap: .35rem; font-size: 1.05rem; }
   .admin-brand img { inline-size: 1.8rem; block-size: 1.8rem; }
-  .admin-avatar { display: none; }
 }

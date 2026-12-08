@@ -17,7 +17,7 @@ export default function useAdminQuery(url, onSessionExpired) {
       try {
         const { data } = await api.get(url, { signal: controller.signal })
         if (controller.signal.aborted) return
-        setLatestData(data)
+        setLatestData({ language, data })
         setResult({ url, attempt, language, status: 'ready', data })
       } catch (failure) {
         if (controller.signal.aborted) return
@@ -49,5 +49,5 @@ export default function useAdminQuery(url, onSessionExpired) {
     ? result
     : { status: url ? 'loading' : 'idle' }
 
-  return { ...request, latestData, retry }
+  return { ...request, latestData: latestData?.language === language ? latestData.data : null, retry }
 }

@@ -8,9 +8,10 @@ use Symfony\Component\HttpFoundation\Response;
 
 class ActiveUser
 {
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, Closure $next, string ...$roles): Response
     {
-        abort_unless($request->user()?->status === 'active', 403);
+        $user = $request->user();
+        abort_unless($user?->status === 'active' && ($roles === [] || in_array($user->role, $roles, true)), 403);
 
         return $next($request);
     }

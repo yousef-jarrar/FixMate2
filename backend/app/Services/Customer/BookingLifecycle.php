@@ -5,6 +5,7 @@ namespace App\Services\Customer;
 use App\Models\Booking;
 use App\Models\Notification;
 use App\Models\Payment;
+use App\Models\Review;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
@@ -125,6 +126,24 @@ class BookingLifecycle
             abort_if(round($amount * 100) !== round($quotedBalance * 100), 409, 'The payment amount changed. Review the new amount.');
             $this->settle($booking, $booking->payment, $amount);
             $this->finish($booking);
+        }, 3);
+    }
+
+    public function review(User $customer, string $id, array $details): void
+    {
+        DB::transaction(function () use ($customer, $id, $details) {
+            $booking = Booking::where('customer_id', $customer->id)->lockForUpdate()->findOrFail($id);
+            abort_unless($booking->participantStatus() === 'completed' && $booking->completed_at, 409, 'Only completed visits can be reviewed.');
+
+            $hasReview = Review::where('booking_id', $booking->id)->where('reviewer_id', $customer->id)->exists();
+            abort_if($hasReview, 409, 'This visit already has a review.');
+
+            Review::forceCreate($details + [
+                'booking_id' => $booking->id,
+                'reviewer_id' => $customer->id,
+                'reviewed_user_id' => $booking->vendorService->vendor_id,
+                'is_active' => true,
+            ]);
         }, 3);
     }
 
