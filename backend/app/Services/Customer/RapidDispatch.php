@@ -14,8 +14,6 @@ use Illuminate\Support\Facades\DB;
 
 class RapidDispatch
 {
-    public const WINDOW_HOURS = 1;
-
     public function __construct(
         private NearbyTechnicians $technicians,
         private CustomerSchedule $schedule,
@@ -111,7 +109,7 @@ class RapidDispatch
                 'visit_area' => $request->area,
                 'visit_latitude' => $request->latitude,
                 'visit_longitude' => $request->longitude,
-            ]);
+            ], rapid: true);
             $this->decisions->decide($vendor, (string) $booking->id, 'approved');
             $request->forceFill(['booking_id' => $booking->id])->save();
 
@@ -122,12 +120,11 @@ class RapidDispatch
     private function nextSlot(User $customer, VendorService $offer): ?array
     {
         $now = now(Booking::SCHEDULE_TIMEZONE);
-        $deadline = $now->copy()->addHours(self::WINDOW_HOURS);
+        $deadline = $now->copy()->addHours(CustomerSchedule::RAPID_WINDOW_HOURS);
         foreach (array_unique([$now->toDateString(), $deadline->toDateString()]) as $date) {
-            foreach ($this->schedule->slots($customer, $offer, $date) as $slot) {
-                if ($date.' '.$slot['start_time'] <= $deadline->toDateTimeString()) {
-                    return $slot + ['date' => $date];
-                }
+            $slots = $this->schedule->slots($customer, $offer, $date, rapid: true);
+            if ($slots !== []) {
+                return $slots[0] + ['date' => $date];
             }
         }
 

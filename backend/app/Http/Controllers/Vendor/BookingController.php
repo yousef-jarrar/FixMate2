@@ -15,10 +15,12 @@ class BookingController extends Controller
     public function index(BookingListRequest $request, VendorBookings $workspace): JsonResponse
     {
         $vendorId = $request->user()->id;
-        $bookings = $workspace->listing($vendorId, $request->validated())
+        $filters = $request->validated();
+        $direction = ($filters['view'] ?? null) === 'current' ? 'asc' : 'desc';
+        $bookings = $workspace->listing($vendorId, $filters)
             ->with(['customer:id,first_name,last_name', 'payment', 'walletTransactions' => fn ($entries) => $entries->servicePayouts()
                 ->where('vendor_id', $vendorId)])
-            ->latest('booking_date')->latest('start_time')->latest('id')->paginate(12)
+            ->orderBy('booking_date', $direction)->orderBy('start_time', $direction)->latest('id')->paginate(12)
             ->through(function (Booking $booking) {
                 $status = $booking->participantStatus();
 

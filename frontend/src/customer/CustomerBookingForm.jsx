@@ -9,26 +9,21 @@ import CustomerQueryState from './CustomerQueryState'
 import LocationButton from '../shared/LocationButton'
 import LocationMap from '../shared/LocationMap'
 
-const appointmentKey = ({ availability_id, start_time }) => `${availability_id}:${start_time}`
-
-export default function CustomerBookingForm({ endpoint, offer, firstDate, lastDate, updating, refreshOffer }) {
+export default function CustomerBookingForm({ endpoint, offer, firstDate, lastDate, nextAvailableDate, updating, refreshOffer }) {
   const { t } = useSiteLanguage()
   const { expireSession } = useAuth()
   const navigate = useNavigate()
-  const [date, setDate] = useState(firstDate)
-  const [selectedAppointment, setSelectedAppointment] = useState('')
+  const [date, setDate] = useState(nextAvailableDate ?? firstDate)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [position, setPosition] = useState(null)
   const validDate = date && date >= firstDate && date <= lastDate
   const availability = useAdminQuery(validDate ? endpoint + '/availability?' + new URLSearchParams({ date }) : null, expireSession)
-  const slots = availability.data?.data ?? []
-  const slot = slots.find(time => appointmentKey(time) === selectedAppointment)
-  const canSubmit = Boolean(slot) && !saving && !updating
+  const hasAppointment = availability.status === 'ready' && availability.data.data.length > 0
+  const canSubmit = hasAppointment && !saving && !updating
 
   function changeDate(event) {
     setDate(event.target.value)
-    setSelectedAppointment('')
     setError('')
   }
 
@@ -43,8 +38,6 @@ export default function CustomerBookingForm({ endpoint, offer, firstDate, lastDa
       await api.get('/sanctum/csrf-cookie')
       await api.post(endpoint + '/bookings', {
         date,
-        availability_id: slot.availability_id,
-        start_time: slot.start_time,
         quoted_price: offer.price,
         quoted_duration: offer.duration_minutes,
         visit_area: form.get('visit_area'),
@@ -57,7 +50,6 @@ export default function CustomerBookingForm({ endpoint, offer, firstDate, lastDa
       const { status, data } = failure.response ?? {}
       if (status === 401 || status === 419) expireSession()
       else if (status === 409 || status === 404) {
-        setSelectedAppointment('')
         setError(data?.message || 'This appointment is no longer available.')
         refreshOffer()
         availability.retry()
@@ -73,28 +65,21 @@ export default function CustomerBookingForm({ endpoint, offer, firstDate, lastDa
     <section className="dashboard-panel" aria-labelledby="customer-booking-heading">
       <h2 id="customer-booking-heading">{t('Book a visit')}</h2>
       <form className="admin-record-form customer-booking-form" onSubmit={submit} aria-busy={saving}>
-        <BookingNotice><p>{t('Pay the deposit after approval and track the booking from your account.')}</p></BookingNotice>
+        <BookingNotice>
+          <p>{t('Book a scheduled visit at least 3 hours in advance. For a visit within an hour, choose Quick repair.')}</p>
+          <p>{t('Choose a visit day. We’ll assign the first available appointment on that day and show it in My bookings.')}</p>
+          <p>{t('Pay the deposit after approval and track the booking from your account.')}</p>
+        </BookingNotice>
         <div className="customer-booking-layout">
           <div className="customer-booking-fields">
-            <div className="customer-booking-time">
+            <div className="customer-booking-day">
               <div className="admin-record-field">
-                <label htmlFor="visit-date">{t('Date')}</label>
+                <label htmlFor="visit-date">{t('Visit day')}</label>
                 <input id="visit-date" type="date" min={firstDate} max={lastDate} value={date} disabled={saving} required
                   onChange={changeDate} />
               </div>
-              <div className="admin-record-field">
-                <label htmlFor="visit-time">{t('Time (Amman)')}</label>
-                <select id="visit-time" value={slot ? selectedAppointment : ''} required disabled={saving || updating || slots.length === 0}
-                  onChange={event => setSelectedAppointment(event.target.value)}>
-                  <option value="">{t('Select an appointment')}</option>
-                  {slots.map(time => {
-                    const key = appointmentKey(time)
-                    return <option key={key} value={key}>{time.start_time.slice(0, 5)} – {time.end_time.slice(0, 5)}</option>
-                  })}
-                </select>
-              </div>
               <CustomerQueryState query={availability} loading="Checking available times." error="Could not load available times." />
-              {availability.status === 'ready' && slots.length === 0 && <p role="status">{t('No appointments on this date. Choose another day.')}</p>}
+              {availability.status === 'ready' && !hasAppointment && <p role="status">{t('No appointments on this date. Choose another day.')}</p>}
             </div>
             <div className="admin-record-field">
               <label htmlFor="visit-area">{t('Neighborhood or area')}</label>

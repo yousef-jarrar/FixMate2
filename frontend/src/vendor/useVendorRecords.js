@@ -3,13 +3,13 @@ import { api } from '../api'
 import useAuth from '../useAuth'
 import useVendorListing from './useVendorListing'
 
-export default function useVendorRecords(endpoint, filters = '') {
+export default function useVendorRecords(endpoint, filters = '', search = '') {
   const { expireSession } = useAuth()
   const [page, setPage] = useState(1)
   const [revision, setRevision] = useState(0)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
-  const listing = useVendorListing(endpoint + filters, page, '', revision)
+  const listing = useVendorListing(endpoint + filters, page, search, revision)
 
   const reload = useCallback(() => {
     setRevision(value => value + 1)

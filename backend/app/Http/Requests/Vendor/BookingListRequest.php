@@ -15,6 +15,7 @@ class BookingListRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'view' => ['nullable', 'in:current,past'],
             'q' => ['nullable', 'string', 'max:100'],
             'status' => ['nullable', Rule::in(self::STATUSES)],
             'from' => ['nullable', 'date_format:Y-m-d'],

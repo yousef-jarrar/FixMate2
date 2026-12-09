@@ -16,6 +16,16 @@ class VendorBookings
     {
         $query = Booking::forVendor($vendorId);
         $search = trim($filters['q'] ?? '');
+        $view = $filters['view'] ?? null;
+
+        if ($view !== null) {
+            $now = now(Booking::SCHEDULE_TIMEZONE);
+            $day = $now->toDateString();
+            $past = $view === 'past';
+            $query->where(fn (Builder $schedule) => $schedule->where('booking_date', $past ? '<' : '>', $day)
+                ->orWhere(fn (Builder $today) => $today->where('booking_date', $day)
+                    ->where('end_time', $past ? '<=' : '>', $now->toTimeString())));
+        }
 
         if ($search !== '') {
             $labels = new LocalizedSearch($search);

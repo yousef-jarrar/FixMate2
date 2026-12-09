@@ -5,7 +5,6 @@ namespace App\Http\Controllers\PublicSite;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Customer\CatalogFilterRequest;
 use App\Http\Resources\Customer\OfferResource;
-use App\Models\Booking;
 use App\Models\BookingSetting;
 use App\Models\Category;
 use App\Models\Favorite;
@@ -79,19 +78,10 @@ class OfferController extends Controller
 
     public function show(Request $request, string $offer, CustomerSchedule $schedule): JsonResponse
     {
-        $today = now(Booking::SCHEDULE_TIMEZONE);
         $listing = $this->offers()->findOrFail($offer);
-        $next = null;
-        for ($day = 0; $day < 7; $day++) {
-            $date = $today->copy()->addDays($day)->toDateString();
-            $slot = $schedule->slots(null, $listing, $date)[0] ?? null;
-            if ($slot) {
-                $next = ['date' => $date, 'time' => $slot['start_time']];
-                break;
-            }
-        }
-
         $customer = $request->user('web');
+        $slot = $schedule->nextSlot($customer?->role === 'customer' ? $customer : null, $listing);
+        $next = $slot ? ['date' => $slot['date'], 'time' => $slot['start_time']] : null;
 
         return (new OfferResource($listing))->additional([
             'saved' => $customer?->role === 'customer' && Favorite::where('customer_id', $customer->id)

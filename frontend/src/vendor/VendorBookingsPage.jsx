@@ -1,10 +1,11 @@
 import { useEffect } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useAdminLocale } from '../admin/adminLocale'
 import AdminIconAction from '../admin/shared/AdminIconAction'
 import BookingFilters from '../admin/bookings/BookingFilters'
 import { amount } from '../admin/shared/adminDisplay'
 import BookingList from '../shared/BookingList'
+import { formatBookingAppointment } from '../shared/bookingAppointment'
 import BookingLocation from '../shared/BookingLocation'
 import RecordPagination from '../shared/RecordPagination'
 import { confirmCancellation } from '../shared/bookingDialogs'
@@ -45,7 +46,7 @@ function VendorBookingActions({ booking, records }) {
   </>
 }
 
-function VendorBookingResults({ query }) {
+function VendorBookingResults({ query, view }) {
   const { t, language } = useAdminLocale()
   const records = useVendorRecords('/api/vendor/bookings', query ? '?' + query : '')
   const { listing, reload } = records
@@ -72,7 +73,12 @@ function VendorBookingResults({ query }) {
     </div>}
     {listing.items && <>
       <BookingList bookings={listing.items} label="Booking list" approvalAwaitsPayment
-        empty={query ? 'No bookings match the current view.' : 'You have no bookings yet.'}
+        empty={view === 'past' ? 'No matching past appointments.' : 'No matching current appointments.'}
+        appointment={booking => {
+          const { date, time } = formatBookingAppointment(booking, language)
+          return <><time dateTime={booking.booking_date}><bdi>{date}</bdi></time>
+            {time && <small><bdi>{time}</bdi> · {t('Amman time')}</small>}</>
+        }}
         details={booking => <>
           {booking.visit_area && <div><dt>{t('Visit location')}</dt><dd dir="auto">{booking.visit_area}</dd></div>}
           {booking.earnings && <div>
@@ -102,17 +108,31 @@ export default function VendorBookingsPage() {
   const { t } = useAdminLocale()
   const [search, setSearch] = useSearchParams()
   const filters = selectedBookingFilters(search)
-  const query = filters.toString()
+  const view = search.get('view') === 'past' ? 'past' : 'current'
+  const query = new URLSearchParams(filters)
+  query.set('view', view)
+
+  function viewLink(nextView) {
+    const params = new URLSearchParams(filters)
+    if (nextView === 'past') params.set('view', nextView)
+    return { search: params.toString() }
+  }
 
   function applyFilters(event) {
     event.preventDefault()
-    setSearch(selectedBookingFilters(new FormData(event.currentTarget)))
+    const next = selectedBookingFilters(new FormData(event.currentTarget))
+    if (view === 'past') next.set('view', view)
+    setSearch(next)
   }
 
   return <div className="booking-list-page">
     <header className="booking-detail-hero booking-list-hero"><h1>{t('Bookings')}</h1></header>
+    <nav className="vendor-bookings-views" aria-label={t('Booking views')}>
+      <Link to={viewLink('current')} aria-current={view === 'current' ? 'page' : undefined}>{t('Current appointments')}</Link>
+      <Link to={viewLink('past')} aria-current={view === 'past' ? 'page' : undefined}>{t('Past appointments')}</Link>
+    </nav>
     <BookingFilters key={`filter:${query}`} filters={filters} statuses={statuses} searchHint="ID, customer, or service"
-      clearTo={{ search: '' }} onSubmit={applyFilters} />
-    <VendorBookingResults key={`results:${query}`} query={query} />
+      clearTo={{ search: view === 'past' ? '?view=past' : '' }} onSubmit={applyFilters} />
+    <VendorBookingResults key={`results:${query}`} query={query.toString()} view={view} />
   </div>
 }

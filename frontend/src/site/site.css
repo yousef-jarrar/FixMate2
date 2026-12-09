@@ -349,13 +349,49 @@
 .site .admin-record-actions { display: flex; align-items: center; gap: .55rem; }
 .site .admin-icon-button { display: inline-grid; place-items: center; min-width: 2.3rem; min-height: 2.3rem; border: 1px solid var(--site-line); border-radius: .45rem; background: var(--site-panel); color: var(--site-forest); cursor: pointer; }
 .site .admin-icon-button:disabled { opacity: .45; cursor: default; }
-.site-offer-detail, .site-editorial { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: clamp(1.25rem, 4vw, 3rem); }
-.site-offer-detail { margin-block-start: 1.15rem; }
-.site-offer-detail img, .site-editorial img { width: 100%; max-height: 23rem; aspect-ratio: 4 / 3; object-fit: cover; border-radius: .9rem; }
-.site-offer-detail h1 { margin: .5rem 0 .8rem; font-size: clamp(2.15rem, 4vw, 3.5rem); overflow-wrap: anywhere; }
-.site-offer-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr)); gap: .65rem; padding-block: .8rem; margin-block: 1rem; border-block: 1px solid var(--site-line); }
-.site-offer-facts dt { color: var(--site-muted); font-size: .76rem; }
-.site-offer-facts dd { margin: 0; font-weight: 750; overflow-wrap: anywhere; }
+.site-editorial { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: clamp(1.25rem, 4vw, 3rem); }
+.site-editorial img { width: 100%; max-height: 23rem; aspect-ratio: 4 / 3; object-fit: cover; border-radius: .9rem; }
+.site-offer-page { padding-block: clamp(1rem, 2vw, 2rem) clamp(1.5rem, 3vw, 2.75rem); }
+.site-offer-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+  gap: clamp(.65rem, 1.4vw, 1.15rem);
+  margin-block-start: .75rem;
+}
+.site-offer-photo {
+  position: relative;
+  min-block-size: 15rem;
+  overflow: hidden;
+  border-radius: .9rem;
+  background: var(--site-line);
+}
+.site-offer-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.site-offer-overview {
+  padding: clamp(.8rem, 1.8vw, 1.4rem);
+  border: 1px solid var(--site-line);
+  border-radius: .9rem;
+  background: var(--site-panel);
+}
+.site-offer-detail h1 { margin: .35rem 0 .4rem; font-size: clamp(1.6rem, 3vw, 2.65rem); overflow-wrap: anywhere; }
+.site-offer-overview > p { margin: 0; overflow-wrap: anywhere; }
+.site-offer-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .6rem;
+  margin: .75rem 0 0;
+  padding-block-start: .7rem;
+  border-block-start: 1px solid var(--site-line);
+}
+.site-offer-facts > div { padding: .5rem .65rem; border-radius: .55rem; background: var(--site-bg); }
+.site-offer-facts dt { color: var(--site-muted); font-size: .78rem; }
+.site-offer-facts dd { margin: .17rem 0 0; font-weight: 750; overflow-wrap: anywhere; }
+.site-offer-coverage { grid-column: 1 / -1; }
+.site-offer-appointment { grid-column: span 2; }
+.site-offer-facts:not(:has(.site-offer-appointment)) .site-offer-deposit { grid-column: 1 / -1; }
+.site-offer-appointment time { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .65rem; }
+.site-offer-reservation { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: .65rem 1rem; }
+.site-offer-reservation .booking-notice { flex: 1 1 29rem; min-width: 0; margin: 0; }
+.site-offer-reservation .site-actions { margin: 0; }
 .site-editorial p + p { margin-block: .8rem 1rem; }
 .site-step-grid { padding: 0; list-style: none; }
 .site-step-grid li, .site-faq details { padding: 1.1rem; border: 1px solid var(--site-line); border-radius: .8rem; background: var(--site-panel); }
@@ -499,7 +535,8 @@
   .site-category-grid, .site-offer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .site-offer-detail, .site-editorial, .site-step-grid, .site-catalog-layout, .site-registration { grid-template-columns: minmax(0, 1fr); }
   .site-registration-card form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .site-offer-detail img, .site-editorial img { max-height: 14rem; }
+  .site-editorial img { max-height: 14rem; }
+  .site-offer-photo { min-block-size: 0; aspect-ratio: 2 / 1; }
 }
 
 @media (max-width: 440px) {
@@ -522,6 +559,10 @@
   .site-profile-fields { grid-template-columns: minmax(0, 1fr); }
   .site-registration-card form { grid-template-columns: minmax(0, 1fr); }
   .site-offer-grid, .site-technician-grid { grid-template-columns: minmax(0, 1fr); }
+  .site-offer-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .site-offer-facts > :is(:first-child, .site-offer-deposit) { grid-column: 1 / -1; }
+  .site-offer-reservation .site-actions { width: 100%; }
+  .site-offer-reservation .site-actions > :is(a, button) { flex: 1 1 auto; justify-content: center; }
 }
 
 @media (max-width: 22rem) {

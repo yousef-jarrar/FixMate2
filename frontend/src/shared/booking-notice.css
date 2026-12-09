@@ -15,5 +15,5 @@
 .booking-notice-copy { display: grid; gap: .3rem; align-self: center; line-height: 1.6; overflow-wrap: anywhere; }
 .booking-notice-copy strong { font-size: .9rem; }
 .site .booking-notice-copy p, .dashboard-layout .booking-notice-copy p { margin: 0; color: inherit; font-size: .84rem; }
-.site-offer-detail .booking-notice, .booking-actions-table > .booking-notice { margin-block-end: .85rem; }
+.booking-actions-table > .booking-notice { margin-block-end: .85rem; }
 .payment-heading .booking-notice, .replacement-deposit .booking-notice, .booking-deposit .booking-notice { margin-block-start: .65rem; }

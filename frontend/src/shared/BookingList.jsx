@@ -10,7 +10,7 @@ const paymentLabels = {
   unrecorded: 'No payment recorded',
 }
 
-export default function BookingList({ bookings, details, actions, visit, empty, label: listLabel, approvalAwaitsPayment = false }) {
+export default function BookingList({ bookings, details, actions, visit, empty, label: listLabel, approvalAwaitsPayment = false, appointment }) {
   const { t } = useAdminLocale()
   if (bookings.length === 0) return <p className="booking-list-empty">{t(empty)}</p>
 
@@ -43,8 +43,8 @@ export default function BookingList({ bookings, details, actions, visit, empty, 
           <dl className="booking-card-details">
             <div>
               <dt>{t('Visit date and time')}</dt>
-              <dd><bdi>{adminDate(booking.booking_date)}</bdi>
-                {booking.start_time && booking.end_time && <small><bdi dir="ltr">{booking.start_time.slice(0, 5)} – {booking.end_time.slice(0, 5)}</bdi> · {t('Jordan time')}</small>}
+              <dd>{appointment ? appointment(booking) : <><bdi>{adminDate(booking.booking_date)}</bdi>
+                {booking.start_time && booking.end_time && <small><bdi dir="ltr">{booking.start_time.slice(0, 5)} – {booking.end_time.slice(0, 5)}</bdi> · {t('Jordan time')}</small>}</>}
               </dd>
             </div>
             <div><dt>{t('Customer')}</dt><dd><bdi>{booking.customer_name || '–'}</bdi></dd></div>

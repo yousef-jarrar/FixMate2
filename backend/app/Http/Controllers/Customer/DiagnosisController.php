@@ -41,7 +41,7 @@ class DiagnosisController extends Controller
         return response()->stream(function () use ($diagnosis, $description, $image, $area, $neighborhood, $position) {
             try {
                 $preview = $diagnosis->previewOffers($description, $area, $neighborhood, $position);
-                if ($preview !== null) {
+                if (($preview['offers'] ?? []) !== []) {
                     yield $this->frame('offers', $preview);
                 }
 

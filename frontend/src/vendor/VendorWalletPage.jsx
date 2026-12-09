@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import VendorActivitySearch from './VendorActivitySearch'
 import AdminIcon from '../admin/shared/AdminIcon'
 import { useAdminLocale } from '../admin/adminLocale'
 import { adminDate, amount, label } from '../admin/shared/adminDisplay'
@@ -11,11 +13,12 @@ function WalletEntry({ entry }) {
     <div className="vendor-wallet-booking">
       <span className="vendor-activity-icon"><AdminIcon name={entry.is_service_payout ? 'bookings' : 'wallet'} /></span>
       <div>
-        <h3 dir="auto">{entry.service_name || t('Booking #{id}', { id: entry.booking_id })}</h3>
+        <h3><bdi>{entry.service_name || t('Booking #{id}', { id: entry.booking_id })}</bdi></h3>
         <p>
           {t(entry.is_service_payout ? 'Service earnings' : label(entry.transaction_type))}
           {entry.recorded_on && <> <span aria-hidden="true">·</span> <time dateTime={entry.recorded_on}>{adminDate(entry.recorded_on)}</time></>}
         </p>
+        {!entry.is_service_payout && entry.description && <p className="vendor-wallet-note"><bdi>{t(entry.description)}</bdi></p>}
       </div>
     </div>
     <dl className="vendor-wallet-breakdown">
@@ -32,13 +35,20 @@ function WalletEntry({ entry }) {
         <dd><bdi>{amount(entry.amount)}</bdi></dd>
       </div>
     </dl>
-    {!entry.is_service_payout && entry.description && <p className="vendor-wallet-note" dir="auto">{entry.description}</p>}
+
   </li>
 }
 
 export default function VendorWalletPage() {
   const { t } = useAdminLocale()
-  const records = useVendorRecords('/api/vendor/wallet')
+  const [filters, setFilters] = useState({})
+  const query = new URLSearchParams(filters)
+  const records = useVendorRecords('/api/vendor/wallet', query.size ? '?' + query : '')
+
+  function updateSearch(values) {
+    records.setPage(1)
+    setFilters(values)
+  }
   const total = records.listing.netServiceEarnings
 
   return <div className="vendor-activity">
@@ -54,7 +64,8 @@ export default function VendorWalletPage() {
     </header>
     <section aria-labelledby="vendor-wallet-transactions" aria-busy={records.listing.loading}>
       <h2 id="vendor-wallet-transactions" className="vendor-activity-heading">{t('Wallet transactions')}</h2>
-      <VendorRecords records={records} empty="No wallet transactions have been recorded." label="Wallet transactions" hideSinglePage
+      <VendorActivitySearch label="Search wallet transactions" filters={filters} onSearch={updateSearch} />
+      <VendorRecords records={records} empty={query.size ? 'No wallet transactions match your search.' : 'No wallet transactions have been recorded.'} label="Wallet transactions" hideSinglePage
         renderList={items => <ul className="vendor-activity-list" aria-label={t('Wallet transactions')}>
           {items.map(entry => <WalletEntry key={entry.id} entry={entry} />)}
         </ul>} />

@@ -371,3 +371,20 @@
     grid-template-areas: "visit" "finances" "history";
   }
 }
+
+.vendor-bookings-views { display: flex; flex-wrap: wrap; gap: .4rem; }
+.dashboard-layout .vendor-bookings-views a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: .7rem;
+  border: 1px solid var(--line);
+  border-radius: .55rem;
+  background: var(--panel);
+  color: var(--ink);
+  font-weight: 700;
+}
+.dashboard-layout .vendor-bookings-views a[aria-current] {
+  background: var(--fm-accent);
+  color: var(--fm-accent-ink);
+}

@@ -10,6 +10,7 @@ use App\Models\BookingSetting;
 use App\Models\RapidRequest;
 use App\Models\Service;
 use App\Models\VendorService;
+use App\Services\Customer\CustomerSchedule;
 use App\Services\Customer\RapidDispatch;
 use App\Support\JordanAreas;
 use Carbon\CarbonImmutable;
@@ -28,7 +29,7 @@ class DispatchController extends Controller
             'services' => Service::whereIn('id', VendorService::bookable()->whereHas('vendor.vendorProfile',
                 fn ($profile) => $profile->where('application_status', 'approved'))->select('service_id'))
                 ->orderBy('name')->get(['id', 'name'])->map(fn (Service $service) => ['id' => $service->id, 'name' => __($service->name)]),
-            'window_hours' => RapidDispatch::WINDOW_HOURS,
+            'window_hours' => CustomerSchedule::RAPID_WINDOW_HOURS,
             'response_minutes' => Booking::RESPONSE_MINUTES,
             'rapid_fee' => BookingSetting::rapidFee(),
         ]);

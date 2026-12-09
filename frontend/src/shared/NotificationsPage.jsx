@@ -29,7 +29,13 @@ export default function NotificationsPage({ vendor = false }) {
   const { t, language } = useSiteLanguage()
   const [params, setParams] = useSearchParams()
   const { expireSession } = useAuth()
-  const query = useAdminQuery('/api/notifications?page=' + encodeURIComponent(params.get('page') ?? '1'), expireSession)
+  const activeFilters = vendor ? Object.fromEntries(
+    ['search', 'from', 'to', 'status'].map(key => [key, (params.get(key) ?? '').trim()]).filter(([, value]) => value),
+  ) : {}
+  const hasFilters = Object.keys(activeFilters).length > 0
+  const page = params.get('page') ?? '1'
+  const requestParams = new URLSearchParams({ ...activeFilters, page })
+  const query = useAdminQuery('/api/notifications?' + requestParams, expireSession)
   const [error, setError] = useState('')
   const [marking, setMarking] = useState(false)
   const { retry } = query
@@ -40,14 +46,22 @@ export default function NotificationsPage({ vendor = false }) {
     return () => { window.clearInterval(interval); window.removeEventListener('focus', retry) }
   }, [retry])
 
-  const inbox = query.data ?? query.latestData
+  const previous = query.latestData
+  const sameSearchPage = previous?.current_page === Number(page) &&
+    ['search', 'from', 'to', 'status'].every(key => previous[key] === (activeFilters[key] ?? ''))
+  const inbox = query.data ?? (!vendor || sameSearchPage ? previous : null)
+  const unread = (query.data ?? query.latestData)?.unread
+
+  function updateSearch(filters) {
+    setParams(filters)
+  }
 
   async function markRead() {
     if (!inbox || marking) return
     setError('')
     setMarking(true)
     try {
-      const latest = vendor && inbox.current_page !== 1
+      const latest = vendor && (hasFilters || inbox.current_page !== 1)
         ? (await api.get('/api/notifications')).data
         : inbox
       if (latest.data.length === 0) return
@@ -63,11 +77,11 @@ export default function NotificationsPage({ vendor = false }) {
   }
 
   function changePage(page) {
-    setParams({ page })
+    setParams({ ...activeFilters, page })
   }
 
   if (vendor) return <VendorNotificationInbox inbox={inbox} status={query.status} retry={retry}
-    error={error} marking={marking} onMarkRead={markRead} onPageChange={changePage} />
+    error={error} marking={marking} onMarkRead={markRead} onPageChange={changePage} unread={unread} filters={activeFilters} onSearch={updateSearch} />
 
   return <>
     <header className="dashboard-heading"><h1>{t('Notifications')}</h1></header>

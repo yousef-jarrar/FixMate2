@@ -2,41 +2,94 @@ import BookingNotice from '../shared/BookingNotice'
 import useSiteLanguage from '../shared/useSiteLanguage'
 import { useEffect } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
-import AdminTable from '../admin/shared/AdminTable'
-import { label } from '../admin/shared/adminDisplay'
+import AdminIcon from '../admin/shared/AdminIcon'
+import { amount, label } from '../admin/shared/adminDisplay'
 import useAdminQuery from '../admin/useAdminQuery'
 import RecordPagination from '../shared/RecordPagination'
+import { formatBookingAppointment } from '../shared/bookingAppointment'
 import useAuth from '../useAuth'
 import CustomerQueryState from './CustomerQueryState'
 import CustomerBookingActions from './CustomerBookingActions'
 import '../shared/booking-actions.css'
+import './customer-bookings.css'
 
-const columns = t => [
-  ['Service', booking => <strong dir="auto">{booking.service_name}</strong>],
-  ['Technician', booking => <bdi>{booking.technician}</bdi>],
-  ['Appointment (Amman)', booking => <><bdi>{booking.booking_date}</bdi><br /><bdi>{booking.start_time.slice(0, 5)} – {booking.end_time.slice(0, 5)}</bdi></>],
-  ['Area', booking => <bdi>{booking.visit_area || '—'}</bdi>],
-  ['Price', booking => <bdi>{booking.original_price} {t('JOD')}</bdi>],
-  ['Status', booking => <span className="admin-status" data-status={booking.status}>{t(booking.status === 'pending' ? 'Awaiting technician'
+function BookingAppointment({ booking, language, t }) {
+  const { date, time } = formatBookingAppointment(booking, language)
+  return <div className="customer-booking-appointment">
+    <dt>{t('Appointment (Amman)')}</dt>
+    <dd>
+      <span className="customer-booking-calendar"><AdminIcon name="bookings" size={20} /></span>
+      <div>
+        <time dateTime={booking.booking_date}>{date}</time>
+        <span className="customer-booking-hours"><bdi>{time}</bdi></span>
+      </div>
+    </dd>
+  </div>
+}
+
+function CustomerBookingCard({ booking, onChanged }) {
+  const { t, language } = useSiteLanguage()
+  const status = booking.status === 'pending' ? 'Awaiting technician'
     : booking.awaiting_deposit ? 'Awaiting payment' : booking.status === 'completed' ? 'Task completed and paid in full'
-      : label(booking.status))}</span>],
-]
+      : label(booking.status)
 
-export default function CustomerBookingsPage() {
+  return <li className="customer-booking-card">
+    <details className="customer-booking-details">
+      <summary>
+        <span className="customer-booking-card-heading"><bdi>{booking.service_name}</bdi></span>
+        <strong className="customer-booking-price"><bdi>{amount(booking.original_price)}</bdi></strong>
+        <span className="customer-booking-toggle">
+          <span className="customer-booking-more">{t('Show more')}</span>
+          <span className="customer-booking-less">{t('Show less')}</span>
+          <AdminIcon name="more" size={18} />
+        </span>
+      </summary>
+      <div className="customer-booking-details-body">
+        <dl>
+          <BookingAppointment booking={booking} language={language} t={t} />
+          <div><dt>{t('Technician')}</dt><dd><bdi>{booking.technician || '—'}</bdi></dd></div>
+          <div><dt>{t('Area')}</dt><dd><bdi>{booking.visit_area || '—'}</bdi></dd></div>
+          <div><dt>{t('Status')}</dt><dd><span className="admin-status" data-status={booking.status}>{t(status)}</span></dd></div>
+        </dl>
+        <div className="customer-booking-next">
+          <h3>{t('Next step')}</h3>
+          <CustomerBookingActions booking={booking} onChanged={onChanged} />
+        </div>
+      </div>
+    </details>
+  </li>
+}
+
+function CustomerBookingResults({ queryString, hasSearch, onPageChange }) {
   const { t } = useSiteLanguage()
   const { expireSession } = useAuth()
-  const { state } = useLocation()
-  const [filters, setFilters] = useSearchParams()
-  const bookings = useAdminQuery('/api/customer/bookings?' + filters, expireSession)
+  const bookings = useAdminQuery('/api/customer/bookings?' + queryString, expireSession)
   const { retry } = bookings
-  const bookingColumns = [...columns(t), ['Next step', booking => <CustomerBookingActions booking={booking} onChanged={bookings.retry} />]]
-    .map(([heading, cell]) => [t(heading), cell])
+  const data = bookings.data ?? bookings.latestData
 
   useEffect(() => {
     const timer = window.setInterval(retry, 30000)
     window.addEventListener('focus', retry)
     return () => { window.clearInterval(timer); window.removeEventListener('focus', retry) }
   }, [retry])
+
+  return <>
+    {(!data || bookings.status !== 'loading') &&
+      <CustomerQueryState query={bookings} loading="Loading bookings." error="Could not load your bookings." />}
+    {data && <>
+      {data.data.length > 0 ? <ul className="customer-booking-cards" aria-label={t('My bookings')}>
+        {data.data.map(booking => <CustomerBookingCard key={booking.id} booking={booking} onChanged={retry} />)}
+      </ul> : <p className="customer-booking-empty">{t(hasSearch ? 'No bookings match this search.' : 'You have no bookings yet.')}</p>}
+      <RecordPagination pagination={data.meta} label="Booking pages" onPageChange={onPageChange} />
+    </>}
+  </>
+}
+
+export default function CustomerBookingsPage() {
+  const { t } = useSiteLanguage()
+  const { state } = useLocation()
+  const [filters, setFilters] = useSearchParams()
+  const queryString = filters.toString()
 
   function search(value) {
     setFilters(value ? { search: value } : {}, { replace: true })
@@ -63,14 +116,8 @@ export default function CustomerBookingsPage() {
           <input type="search" id="customer-booking-search" value={filters.get('search') ?? ''} maxLength={100}
             onChange={event => search(event.target.value)} />
         </div>
-        <CustomerQueryState query={bookings} loading="Loading bookings." error="Could not load your bookings." />
-        {bookings.status === 'ready' && (
-          <>
-            <AdminTable label="My bookings" columns={bookingColumns} rows={bookings.data.data}
-              emptyMessage={filters.get('search') ? 'No bookings match this search.' : 'You have no bookings yet.'} />
-            <RecordPagination pagination={bookings.data.meta} label="Booking pages" onPageChange={changePage} />
-          </>
-        )}
+        <CustomerBookingResults key={queryString} queryString={queryString}
+          hasSearch={filters.has('search')} onPageChange={changePage} />
       </section>
     </>
   )

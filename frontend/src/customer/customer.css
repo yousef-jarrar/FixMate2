@@ -1,11 +1,6 @@
-.customer-filters,
-.customer-booking-time {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--admin-gap);
-}
-
 .customer-filters {
+  display: grid;
+  gap: var(--admin-gap);
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   margin-block-end: var(--admin-gap);
 }
@@ -126,9 +121,8 @@
   gap: var(--admin-gap);
 }
 
-.customer-booking-time,
-.customer-booking-time > :not(.admin-record-field) { grid-column: 1 / -1; }
-.customer-booking-time > p { margin: 0; }
+.customer-booking-day { display: grid; grid-column: 1 / -1; gap: .5rem; }
+.customer-booking-day > p { margin: 0; }
 .customer-booking-map {
   --location-map-height: clamp(14rem, 26vw, 19rem);
   min-inline-size: 0;
@@ -169,8 +163,4 @@
 
 @media (max-width: 760px) {
   .customer-filters { grid-template-columns: minmax(0, 1fr); }
-}
-
-@media (max-width: 420px) {
-  .customer-booking-time { grid-template-columns: minmax(0, 1fr); }
 }

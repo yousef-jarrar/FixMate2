@@ -2,15 +2,17 @@ import { Link } from 'react-router-dom'
 import useSiteLanguage from '../shared/useSiteLanguage'
 import AdminIcon from '../admin/shared/AdminIcon'
 import AdminIconAction from '../admin/shared/AdminIconAction'
-import { adminDate, label } from '../admin/shared/adminDisplay'
+import { label } from '../admin/shared/adminDisplay'
 import useAdminQuery from '../admin/useAdminQuery'
 import useAuth from '../useAuth'
 import ComparisonDashboard from '../shared/ComparisonDashboard'
+import { formatBookingAppointment } from '../shared/bookingAppointment'
 import './vendor-overview.css'
 
 function NextVisit({ query }) {
-  const { t } = useSiteLanguage()
+  const { t, language } = useSiteLanguage()
   const visit = query.data?.data.next_visit
+  const appointment = visit && formatBookingAppointment(visit, language)
   const unavailable = ['error', 'forbidden'].includes(query.status)
 
   return <section className="vendor-next-visit" aria-labelledby="vendor-next-visit-title" aria-busy={query.status === 'loading'}>
@@ -22,8 +24,8 @@ function NextVisit({ query }) {
       {query.status === 'ready' && (visit ? <>
         <p className="vendor-next-visit-service"><bdi>{visit.service_name}</bdi></p>
         <div className="vendor-next-visit-facts">
-          <span><AdminIcon name="bookings" size={17} /><bdi>{adminDate(visit.booking_date)}</bdi></span>
-          <span><bdi dir="ltr">{visit.start_time.slice(0, 5)} – {visit.end_time.slice(0, 5)}</bdi> {t('Jordan time')}</span>
+          <span><AdminIcon name="bookings" size={17} /><bdi>{appointment.date}</bdi></span>
+          <span><bdi>{appointment.time}</bdi> {t('Jordan time')}</span>
           {visit.visit_area && <span><AdminIcon name="pin" size={17} /><bdi>{visit.visit_area}</bdi></span>}
         </div>
       </> : <p>{t('No upcoming visits.')}</p>)}

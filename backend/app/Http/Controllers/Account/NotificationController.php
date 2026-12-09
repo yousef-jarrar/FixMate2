@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\Customer\BookingResource;
 use App\Models\Booking;
 use App\Models\Notification;
+use App\Support\ActivityDateRange;
 use App\Support\JordanAreas;
+use App\Support\LocalizedSearch;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -18,6 +20,21 @@ class NotificationController extends Controller
         $user = $request->user();
         $notifications = Notification::where('user_id', $user->id);
         $unread = (clone $notifications)->where('is_read', false)->count();
+        $filters = $request->validate(['search' => ['nullable', 'string', 'max:100'], 'status' => ['nullable', 'in:read,unread'], ...ActivityDateRange::rules($request)]);
+        $term = trim($filters['search'] ?? '');
+        if ($term !== '') {
+            $search = new LocalizedSearch($term, ['ar', 'en']);
+            $bookingId = LocalizedSearch::bookingId($term);
+            $notifications->where(fn ($query) => $query
+                ->where(fn ($title) => $search->where($title, 'title'))
+                ->orWhere(fn ($message) => $search->where($message, 'message'))
+                ->when($bookingId !== null, fn ($matches) => $matches->orWhere('booking_id', $bookingId)));
+        }
+        ActivityDateRange::apply($notifications, $filters);
+        if (isset($filters['status'])) {
+            $notifications->where('is_read', $filters['status'] === 'read');
+        }
+
         $inbox = $notifications->with(['booking' => fn ($query) => $query->where('customer_id', $user->id)
             ->with('payment', 'vendorService:id,vendor_id')])
             ->latest('id')->paginate(15, ['id', 'booking_id', 'action_record_id', 'type', 'title', 'message', 'created_at', 'is_read'])
@@ -37,7 +54,10 @@ class NotificationController extends Controller
                 ];
             });
 
-        return response()->json($inbox->toArray() + ['unread' => $unread])->header('Cache-Control', 'no-store, private');
+        return response()->json($inbox->toArray() + [
+            'unread' => $unread, 'search' => $term, 'from' => $filters['from'] ?? '',
+            'to' => $filters['to'] ?? '', 'status' => $filters['status'] ?? '',
+        ])->header('Cache-Control', 'no-store, private');
     }
 
     private function adminActionPath(Notification $notice): ?string
