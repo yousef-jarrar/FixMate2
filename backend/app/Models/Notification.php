@@ -9,7 +9,7 @@ class Notification extends Model
 {
     public const UPDATED_AT = null;
 
-    protected $fillable = ['user_id', 'booking_id', 'title', 'message', 'type'];
+    protected $fillable = ['user_id', 'booking_id', 'action_record_id', 'title', 'message', 'type'];
 
     public function booking(): BelongsTo
     {

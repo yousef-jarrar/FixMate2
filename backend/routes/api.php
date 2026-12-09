@@ -131,6 +131,7 @@ Route::prefix('customer')->name('api.customer.')->middleware(['auth:sanctum', Ac
         ->middleware('throttle:10,1,customer-checkout:')->name('bookings.checkout');
     Route::post('bookings/{booking}/cancel', [BookingActionController::class, 'cancel'])->whereNumber('booking')->name('bookings.cancel');
     Route::post('bookings/{booking}/complete', [BookingActionController::class, 'complete'])->whereNumber('booking')->name('bookings.complete');
+    Route::post('bookings/{booking}/refund', [BookingActionController::class, 'requestRefund'])->whereNumber('booking')->name('bookings.refund');
     Route::post('bookings/{booking}/review', [BookingActionController::class, 'review'])->whereNumber('booking')->name('bookings.review');
     Route::get('favorites', [FavoriteController::class, 'index'])->name('favorites.index');
     Route::get('diagnosis/areas', [DiagnosisController::class, 'areas'])->name('diagnosis.areas');

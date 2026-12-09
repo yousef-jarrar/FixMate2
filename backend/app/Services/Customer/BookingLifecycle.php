@@ -7,6 +7,7 @@ use App\Models\Notification;
 use App\Models\Payment;
 use App\Models\Review;
 use App\Models\User;
+use App\Services\Admin\AdminRequestNotifications;
 use Illuminate\Support\Facades\DB;
 
 class BookingLifecycle
@@ -14,6 +15,8 @@ class BookingLifecycle
     public const COMMISSION_PERCENT = 10;
 
     public const COMPLETION_PAYOUT = 'Completed service after FixMate commission';
+
+    public function __construct(private AdminRequestNotifications $adminNotifications) {}
 
     public function payDeposit(User $customer, string $id, float $quotedDeposit): void
     {
@@ -126,6 +129,26 @@ class BookingLifecycle
             abort_if(round($amount * 100) !== round($quotedBalance * 100), 409, 'The payment amount changed. Review the new amount.');
             $this->settle($booking, $booking->payment, $amount);
             $this->finish($booking);
+        }, 3);
+    }
+
+    public function requestRefund(User $customer, string $id, string $reason): void
+    {
+        DB::transaction(function () use ($customer, $id, $reason) {
+            $booking = Booking::where('customer_id', $customer->id)->lockForUpdate()->findOrFail($id);
+            $booking->setRelation('payment', $booking->payment()->lockForUpdate()->first());
+            abort_unless($booking->canRequestRefund() && ! $booking->refundRequest()->exists()
+                && ! $booking->walletTransactions()->whereIn('transaction_type', ['payout', 'refund_share', 'credit'])->exists(),
+                409, 'This booking is no longer eligible for a refund request.');
+
+            $refund = $booking->refundRequest()->create([
+                'customer_id' => $customer->id,
+                'reason' => $reason,
+                'status' => 'pending',
+            ]);
+            $booking->update(['status' => 'objection_pending']);
+            $this->adminNotifications->send('refund', $refund->id,
+                'New refund request awaiting review', $booking->service_name, $booking->id);
         }, 3);
     }
 

@@ -100,6 +100,14 @@ class Booking extends Model
             && ! $this->refundRequest()->where('status', '!=', 'rejected')->exists();
     }
 
+    public function canRequestRefund(): bool
+    {
+        return $this->status === 'in_progress'
+            && $this->payment?->payment_method === 'simulated'
+            && $this->canPayBalance()
+            && ($this->objection_deadline === null || $this->objection_deadline->isFuture());
+    }
+
     public function isFullyPaid(): bool
     {
         return $this->payment?->status === 'paid' && $this->remainingAmount() === 0.0;

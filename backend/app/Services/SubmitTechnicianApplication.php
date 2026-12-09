@@ -4,12 +4,15 @@ namespace App\Services;
 
 use App\Models\User;
 use App\Models\VendorProfile;
+use App\Services\Admin\AdminRequestNotifications;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Throwable;
 
 class SubmitTechnicianApplication
 {
+    public function __construct(private AdminRequestNotifications $notifications) {}
+
     public function submit(User $applicant, array $data): VendorProfile
     {
         $permitPath = null;
@@ -25,7 +28,7 @@ class SubmitTechnicianApplication
                     abort_if($permitPath === false, 503, 'Could not save the work permit. Try again.');
                 }
 
-                return VendorProfile::forceCreate([
+                $application = VendorProfile::forceCreate([
                     'user_id' => $user->id,
                     'work_type' => $data['work_type'],
                     'experience_years' => $data['experience_years'],
@@ -38,6 +41,10 @@ class SubmitTechnicianApplication
                     'application_status' => 'pending',
                     'applied_at' => now(),
                 ]);
+                $this->notifications->send('vendor_application', $application->id,
+                    'New technician application awaiting review', trim($user->first_name.' '.$user->last_name));
+
+                return $application;
             });
         } catch (Throwable $exception) {
             if (is_string($permitPath)) {

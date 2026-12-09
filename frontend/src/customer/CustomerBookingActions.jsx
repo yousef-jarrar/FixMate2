@@ -14,6 +14,7 @@ export default function CustomerBookingActions({ booking, onChanged, fromNotific
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [reviewing, setReviewing] = useState(false)
+  const [requestingRefund, setRequestingRefund] = useState(false)
   const canPay = booking.can_pay
   const canComplete = !fromNotification && booking.can_confirm
   const deadline = booking.payment_deadline && new Intl.DateTimeFormat(language === 'ar' ? 'ar-JO' : 'en-JO', {
@@ -26,11 +27,12 @@ export default function CustomerBookingActions({ booking, onChanged, fromNotific
     try {
       await api.get('/sanctum/csrf-cookie')
       await api.post('/api/customer/bookings/' + booking.id + '/' + action, data)
+      if (action === 'refund') setRequestingRefund(false)
       onChanged()
     } catch (failure) {
       if ([401, 419].includes(failure.response?.status)) expireSession()
       else {
-        setError(failure.response?.data?.message || 'Could not update this booking.')
+        setError(failure.response?.data?.errors?.reason?.[0] || failure.response?.data?.message || 'Could not update this booking.')
         if (failure.response?.status === 409) onChanged()
       }
     } finally {
@@ -69,6 +71,22 @@ export default function CustomerBookingActions({ booking, onChanged, fromNotific
         to={'/profile/bookings/' + booking.id + '/pay?phase=balance'} />
       <small>{t('Pay the remaining balance')} <bdi>{booking.balance_due} {t('JOD')}</bdi></small>
     </div>}
+    {!fromNotification && booking.can_request_refund && (requestingRefund
+      ? <form className="admin-record-form" onSubmit={event => {
+        event.preventDefault()
+        act('refund', { reason: new FormData(event.currentTarget).get('reason') })
+      }}>
+        <label className="admin-record-field">
+          {t('Reason for requesting a refund')}
+          <textarea name="reason" required maxLength={1000} rows={3} />
+        </label>
+        <div className="admin-record-actions">
+          <button className="customer-action" disabled={busy}>{t('Send refund request')}</button>
+          <button className="site-text-link" type="button" disabled={busy} onClick={() => setRequestingRefund(false)}>{t('Cancel')}</button>
+        </div>
+      </form>
+      : <AdminIconAction icon="refunds" label={t('Request a refund')} showLabel disabled={busy} onClick={() => setRequestingRefund(true)} />)}
+    {!fromNotification && booking.status === 'objection_pending' && <small>{t('Your refund request is awaiting review.')}</small>}
     {booking.payment_status && <AdminIconAction icon="applications" label={t('View invoice')} to={'/profile/bookings/' + booking.id + '/invoice'} />}
     {booking.balance_paid_at && <small>{t('Remaining balance paid')} · <bdi>{booking.balance_paid_amount} {t('JOD')}</bdi></small>}
     {booking.can_cancel && <AdminIconAction className="booking-cancel" icon="cancellations" label={t('Cancel booking')} danger disabled={busy} onClick={async () => {

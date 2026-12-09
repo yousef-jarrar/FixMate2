@@ -1,4 +1,10 @@
 {
+    "New technician application awaiting review": "طلب انضمام فني جديد بانتظار المراجعة",
+    "New refund request awaiting review": "طلب استرداد جديد بانتظار المراجعة",
+    "This booking is no longer eligible for a refund request.": "هذا الحجز لم يعد مؤهلاً لطلب الاسترداد.",
+    "Demo technician application awaiting review": "طلب انضمام فني تجريبي بانتظار المراجعة",
+    "Demo refund request awaiting review": "طلب استرداد تجريبي بانتظار المراجعة",
+    "Demo refund approved": "تمت الموافقة على استرداد تجريبي",
   "Tekram": "تِكرَم",
   "Your technician application to :brand was approved.": "تمت الموافقة على طلب انضمامك كفني في :brand.",
   "Your technician application to :brand was declined.": "لم تتم الموافقة على طلب انضمامك كفني في :brand.",

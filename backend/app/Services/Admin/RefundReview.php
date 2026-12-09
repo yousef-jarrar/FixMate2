@@ -31,7 +31,9 @@ class RefundReview
                 'booking.payment',
             ]);
 
-        if ($search !== '') {
+        if (preg_match('/\A#([0-9]+)\z/', $search, $exactRefund)) {
+            $query->whereKey((int) $exactRefund[1]);
+        } elseif ($search !== '') {
             $labels = new LocalizedSearch($search);
             $query->where(function ($q) use ($search, $labels) {
                 $q->whereHas('booking', function ($booking) use ($search, $labels) {

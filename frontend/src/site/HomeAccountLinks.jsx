@@ -12,7 +12,9 @@ export default function HomeAccountLinks({ destination }) {
   const customer = user.role === 'customer'
   const notifications = useAdminQuery('/api/notifications', expireSession)
   const favorites = useAdminQuery(customer ? '/api/customer/favorites' : null, expireSession)
-  const unread = (notifications.data ?? notifications.latestData)?.unread ?? 0
+  const inbox = notifications.data ?? notifications.latestData
+  const { retry } = notifications
+  const unread = inbox?.unread ?? 0
   const saved = favorites.data?.meta.total ?? 0
 
   useEffect(() => {
@@ -25,6 +27,17 @@ export default function HomeAccountLinks({ destination }) {
     document.addEventListener('pointerdown', closeOutside)
     return () => document.removeEventListener('pointerdown', closeOutside)
   }, [])
+
+  useEffect(() => {
+    if (user.role !== 'admin') return
+
+    const interval = window.setInterval(retry, 20000)
+    window.addEventListener('focus', retry)
+    return () => {
+      window.clearInterval(interval)
+      window.removeEventListener('focus', retry)
+    }
+  }, [retry, user.role])
 
   function closeMenu(event) {
     if (event.key !== 'Escape') return
@@ -48,12 +61,16 @@ export default function HomeAccountLinks({ destination }) {
       </summary>
       <div className="site-account-popover">
         <strong>{t('Notifications')}</strong>
-        {notifications.status === 'loading' && <p role="status">{t('Loading notifications.')}</p>}
+        {!inbox && notifications.status === 'loading' && <p role="status">{t('Loading notifications.')}</p>}
         {notifications.status === 'error' && <p role="alert">{t('Could not load notifications.')}</p>}
-        {notifications.data?.data.slice(0, 5).map(notice => <div className="site-home-notice" key={notice.id} data-unread={!notice.is_read}>
-          <strong dir="auto">{notice.title}</strong><p dir="auto">{notice.message}</p>
-        </div>)}
-        {notifications.data?.data.length === 0 && <p>{t('No notifications yet.')}</p>}
+        {inbox?.data.slice(0, 5).map(notice => {
+          const content = <><strong dir="auto">{notice.title}</strong><p dir="auto">{notice.message}</p></>
+          const props = { className: 'site-home-notice', 'data-unread': !notice.is_read }
+          return notice.action_path
+            ? <Link key={notice.id} {...props} to={notice.action_path}>{content}</Link>
+            : <div key={notice.id} {...props}>{content}</div>
+        })}
+        {inbox?.data.length === 0 && <p>{t('No notifications yet.')}</p>}
         {(customer || user.role === 'vendor') && <Link to={customer ? '/profile/notifications' : '/vendor/notifications'}>{t('View all notifications')}</Link>}
       </div>
     </details>

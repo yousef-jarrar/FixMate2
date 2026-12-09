@@ -20,7 +20,7 @@ class NotificationController extends Controller
         $unread = (clone $notifications)->where('is_read', false)->count();
         $inbox = $notifications->with(['booking' => fn ($query) => $query->where('customer_id', $user->id)
             ->with('payment', 'vendorService:id,vendor_id')])
-            ->latest('id')->paginate(15, ['id', 'booking_id', 'type', 'title', 'message', 'created_at', 'is_read'])
+            ->latest('id')->paginate(15, ['id', 'booking_id', 'action_record_id', 'type', 'title', 'message', 'created_at', 'is_read'])
             ->through(function (Notification $notice) use ($user) {
                 $approval = $user->role === 'customer' && $notice->type === 'booking' && $notice->title === 'Booking approved';
                 $cancelled = $user->role === 'customer' && $notice->type === 'booking' && $notice->title === 'Technician cancelled the booking';
@@ -30,6 +30,7 @@ class NotificationController extends Controller
                     ...$notice->only(['id', 'type', 'created_at', 'is_read']),
                     'title' => $this->localizedTitle($notice),
                     'message' => $this->localizedMessage($notice),
+                    'action_path' => $user->role === 'admin' ? $this->adminActionPath($notice) : null,
                     'booking_approved' => $approval,
                     'booking_replacement_available' => $cancelled && $booking?->wasCancelledByTechnician(),
                     'booking' => $booking === null ? null : ['id' => $booking->id] + BookingResource::actions($booking),
@@ -37,6 +38,19 @@ class NotificationController extends Controller
             });
 
         return response()->json($inbox->toArray() + ['unread' => $unread])->header('Cache-Control', 'no-store, private');
+    }
+
+    private function adminActionPath(Notification $notice): ?string
+    {
+        if ($notice->action_record_id === null) {
+            return null;
+        }
+
+        return match ($notice->type) {
+            'vendor_application' => '/admin/admin-applications/'.$notice->action_record_id,
+            'refund' => '/admin/admin-refunds?search=%23'.$notice->action_record_id,
+            default => null,
+        };
     }
 
     private function localizedTitle(Notification $notice): string

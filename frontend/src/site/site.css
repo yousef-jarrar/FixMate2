@@ -270,6 +270,8 @@
 .site-home-notifications .site-account-popover { width: min(17rem, 65vw); max-height: 65vh; overflow: auto; }
 .site-home-notice { padding: .35rem .5rem; overflow-wrap: anywhere; }
 .site-home-notice[data-unread=true] { border-inline-start: 2px solid var(--site-mint); }
+.site-account-popover a.site-home-notice { color: inherit; }
+.site-account-popover a.site-home-notice:is(:hover, :focus-visible) { background: var(--site-bg); }
 .site-home-notice p { margin: .2rem 0 0; font-weight: 400; }
 .site-account-popover button { text-align: start; cursor: pointer; color: inherit; background: transparent; border: 0; padding: 0; }
 .site-account-popover :is(a, button):hover { text-decoration: underline; }
