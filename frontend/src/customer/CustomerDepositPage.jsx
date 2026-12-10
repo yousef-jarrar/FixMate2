@@ -2,7 +2,8 @@ import BookingNotice from '../shared/BookingNotice'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import useAdminQuery from '../admin/useAdminQuery'
-import { api } from '../api'
+import { bookingUrls } from '../api/bookings'
+import { checkoutBooking } from '../api/payments'
 import { bookingAlert } from '../shared/bookingDialogs'
 import useSiteLanguage from '../shared/useSiteLanguage'
 import useAuth from '../useAuth'
@@ -18,7 +19,7 @@ export default function CustomerDepositPage() {
   const navigate = useNavigate()
   const bookingLink = '/profile/bookings?booking=' + encodeURIComponent(bookingId)
   const invoiceLink = '/profile/bookings/' + encodeURIComponent(bookingId) + '/invoice'
-  const query = useAdminQuery('/api/customer/bookings?booking=' + encodeURIComponent(bookingId), expireSession)
+  const query = useAdminQuery(bookingUrls.customerBookingQuery(bookingId), expireSession)
   const booking = query.data?.data[0]
   const [busy, setBusy] = useState(false)
   const [now, setNow] = useState(Date.now)
@@ -42,8 +43,7 @@ export default function CustomerDepositPage() {
     const fields = Object.fromEntries(new FormData(event.currentTarget))
     setBusy(true)
     try {
-      await api.get('/sanctum/csrf-cookie')
-      await api.post('/api/customer/bookings/' + encodeURIComponent(booking.id) + '/checkout', {
+      await checkoutBooking(booking.id, {
         ...fields, phase: balance ? 'balance' : 'deposit', amount: payableAmount,
       })
       await bookingAlert({

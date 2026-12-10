@@ -10,6 +10,7 @@ import BookingLocation from '../shared/BookingLocation'
 import RecordPagination from '../shared/RecordPagination'
 import { confirmCancellation } from '../shared/bookingDialogs'
 import { selectedBookingFilters } from '../shared/bookingFilters'
+import { bookingUrls } from '../api/bookings'
 import useVendorRecords from './useVendorRecords'
 import '../admin/bookings/bookings.css'
 
@@ -48,7 +49,7 @@ function VendorBookingActions({ booking, records }) {
 
 function VendorBookingResults({ query, view }) {
   const { t, language } = useAdminLocale()
-  const records = useVendorRecords('/api/vendor/bookings', query ? '?' + query : '')
+  const records = useVendorRecords(bookingUrls.vendorBookings, query ? '?' + query : '')
   const { listing, reload } = records
 
   useEffect(() => {

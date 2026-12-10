@@ -1,3 +1,4 @@
+import { paymentUrls } from '../../api/payments'
 import { useAdminLocale } from '../adminLocale'
 import AdminListing from '../shared/AdminListing'
 import AdminSummary from '../shared/AdminSummary'
@@ -13,7 +14,7 @@ const fields = [
 export default function RefundsPage({ onSessionExpired }) {
   const { t } = useAdminLocale()
   return (
-    <AdminListing title={t('Refunds')} endpoint="/api/admin/refunds" fields={fields} onSessionExpired={onSessionExpired}
+    <AdminListing title={t('Refunds')} endpoint={paymentUrls.adminRefunds} fields={fields} onSessionExpired={onSessionExpired}
       summary={({ stats }) => <AdminSummary items={[
         [t('Total requests'), stats.total], [t('Pending'), stats.pending], [t('Accepted'), stats.accepted], [t('Rejected'), stats.rejected],
       ]} />}>

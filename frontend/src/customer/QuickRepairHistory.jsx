@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { api } from '../api'
+import { removeQuickRepair } from '../api/bookings'
 import AdminIcon from '../admin/shared/AdminIcon'
 import { bookingAlert } from '../shared/bookingDialogs'
 import RecordPagination from '../shared/RecordPagination'
@@ -34,8 +34,7 @@ export default function QuickRepairHistory({ history, onPageChange, money, clock
       })
       if (!isConfirmed) return
 
-      await api.get('/sanctum/csrf-cookie')
-      await api.delete('/api/customer/dispatch/' + item.id)
+      await removeQuickRepair(item.id)
       if (page.current_page > 1 && page.data.length === 1) onPageChange(page.current_page - 1)
       else refresh()
       setFeedback({ message: 'Expired request deleted.', error: false })

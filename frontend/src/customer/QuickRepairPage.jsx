@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { api } from '../api'
+import { bookingUrls, requestQuickRepair } from '../api/bookings'
 import AdminIcon from '../admin/shared/AdminIcon'
 import useAdminQuery from '../admin/useAdminQuery'
 import useAuth from '../useAuth'
@@ -13,14 +13,12 @@ import QuickRepairHistory from './QuickRepairHistory'
 import '../shared/booking-actions.css'
 import './quick-repair.css'
 
-const endpoint = '/api/customer/dispatch'
-
 export default function QuickRepairPage() {
   const { t, language } = useSiteLanguage()
   const { expireSession } = useAuth()
   const [params, setParams] = useSearchParams()
-  const options = useAdminQuery(endpoint + '/options', expireSession)
-  const history = useAdminQuery(endpoint + '?page=' + encodeURIComponent(params.get('page') ?? '1'), expireSession)
+  const options = useAdminQuery(bookingUrls.quickRepair + '/options', expireSession)
+  const history = useAdminQuery(bookingUrls.quickRepair + '?page=' + encodeURIComponent(params.get('page') ?? '1'), expireSession)
   const refreshHistory = history.retry
   const form = useRef(null)
   const results = useRef(null)
@@ -75,8 +73,7 @@ export default function QuickRepairPage() {
     setReceipt(null)
     setBusy(true)
     try {
-      await api.get('/sanctum/csrf-cookie')
-      const { data } = await api.post(endpoint, {
+      const data = await requestQuickRepair({
         ...fields, latitude: position[0], longitude: position[1],
         quoted_rapid_fee: options.data.rapid_fee,
       })

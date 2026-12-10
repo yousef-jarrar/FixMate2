@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { currentUser, signIn, signOut } from './auth'
+import { currentUser, signIn, signOut } from './api/auth'
 import { AuthContext } from './useAuth'
 
 export default function AuthProvider({ children }) {

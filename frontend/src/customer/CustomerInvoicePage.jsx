@@ -1,4 +1,5 @@
 import { Link, useParams } from 'react-router-dom'
+import { bookingUrls } from '../api/bookings'
 import useAdminQuery from '../admin/useAdminQuery'
 import useAuth from '../useAuth'
 import useSiteLanguage from '../shared/useSiteLanguage'
@@ -11,7 +12,7 @@ export default function CustomerInvoicePage() {
   const { expireSession, user } = useAuth()
   const { bookingId } = useParams()
   const path = '/profile/bookings/' + encodeURIComponent(bookingId)
-  const query = useAdminQuery('/api/customer/bookings?booking=' + encodeURIComponent(bookingId), expireSession)
+  const query = useAdminQuery(bookingUrls.customerBookingQuery(bookingId), expireSession)
   const booking = query.data?.data[0]
   const locale = language === 'ar' ? 'ar-JO' : 'en-JO'
   const money = new Intl.NumberFormat(locale, { style: 'currency', currency: 'JOD', minimumFractionDigits: 2, maximumFractionDigits: 2 })

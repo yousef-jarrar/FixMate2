@@ -1,4 +1,4 @@
-import { api } from './api'
+import { api, prepareCsrf } from './index'
 
 export async function currentUser(signal) {
   const { data } = await api.get('/api/user', { signal })
@@ -6,16 +6,16 @@ export async function currentUser(signal) {
 }
 
 export async function signIn(credentials) {
-  await api.get('/sanctum/csrf-cookie')
+  await prepareCsrf()
   await api.post('/login', credentials)
 }
 
 export async function registerAccount(details) {
-  await api.get('/sanctum/csrf-cookie')
+  await prepareCsrf()
   await api.post('/register', details)
 }
 
 export async function signOut() {
-  await api.get('/sanctum/csrf-cookie')
+  await prepareCsrf()
   await api.post('/logout')
 }

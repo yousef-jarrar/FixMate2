@@ -1,3 +1,4 @@
+import { paymentUrls } from '../../api/payments'
 import { useAdminLocale } from '../adminLocale'
 import { Link, useParams } from 'react-router-dom'
 import AdminFields from '../shared/AdminFields'
@@ -10,7 +11,7 @@ export default function PaymentDetailsPage({ onSessionExpired }) {
   const { recordId } = useParams()
 
   return (
-    <AdminRecordPage title={t('Payment #{id}', { id: recordId })} endpoint={`/api/admin/payments/${encodeURIComponent(recordId)}`}
+    <AdminRecordPage title={t('Payment #{id}', { id: recordId })} endpoint={paymentUrls.adminPayment(recordId)}
       back="/admin/payments" backLabel={t('Back to payments')} onSessionExpired={onSessionExpired}>
       {payment => (
         <>

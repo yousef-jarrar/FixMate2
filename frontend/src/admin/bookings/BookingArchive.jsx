@@ -1,6 +1,7 @@
 import { useAdminLocale } from '../adminLocale'
 import AdminIconAction from '../shared/AdminIconAction'
 import { useRef } from 'react'
+import { bookingUrls } from '../../api/bookings'
 import useAdminMutation from '../useAdminMutation'
 
 export default function BookingArchive({ bookingId, onArchived, onSessionExpired }) {
@@ -11,7 +12,7 @@ export default function BookingArchive({ bookingId, onArchived, onSessionExpired
   async function archive() {
     const result = await run({
       method: 'delete',
-      url: `/api/admin/bookings/${bookingId}`,
+      url: bookingUrls.adminBooking(bookingId),
       failureMessage: t('Could not archive the booking. Try again.'),
     })
     if (result.ok || result.status === 404) {

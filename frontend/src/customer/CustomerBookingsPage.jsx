@@ -4,6 +4,7 @@ import { useEffect } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import AdminIcon from '../admin/shared/AdminIcon'
 import { amount, label } from '../admin/shared/adminDisplay'
+import { bookingUrls } from '../api/bookings'
 import useAdminQuery from '../admin/useAdminQuery'
 import RecordPagination from '../shared/RecordPagination'
 import { formatBookingAppointment } from '../shared/bookingAppointment'
@@ -63,7 +64,7 @@ function CustomerBookingCard({ booking, onChanged }) {
 function CustomerBookingResults({ queryString, hasSearch, onPageChange }) {
   const { t } = useSiteLanguage()
   const { expireSession } = useAuth()
-  const bookings = useAdminQuery('/api/customer/bookings?' + queryString, expireSession)
+  const bookings = useAdminQuery(bookingUrls.customerBookings + '?' + queryString, expireSession)
   const { retry } = bookings
   const data = bookings.data ?? bookings.latestData
 

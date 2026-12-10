@@ -5,6 +5,7 @@ import BookingDepositSettings from './BookingDepositSettings'
 import BookingFilters from './BookingFilters'
 import { selectedBookingFilters } from '../../shared/bookingFilters'
 import BookingList from '../../shared/BookingList'
+import { bookingUrls } from '../../api/bookings'
 import useAdminQuery from '../useAdminQuery'
 import './bookings.css'
 
@@ -44,7 +45,7 @@ export default function BookingsPage({ onSessionExpired }) {
   const requestedPage = Number(search.get('page'))
   const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1
   const query = bookingSearch(filters, view, page)
-  const endpoint = query.size ? `/api/admin/bookings?${query}` : '/api/admin/bookings'
+  const endpoint = query.size ? bookingUrls.adminBookings + '?' + query : bookingUrls.adminBookings
   const { status, data, latestData, errors, retry } = useAdminQuery(endpoint, onSessionExpired)
 
   function applyFilters(event) {

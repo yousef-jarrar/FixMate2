@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { api } from '../api'
+import { diagnosisAreasUrl, runDiagnosis } from '../api/diagnosis'
 import useAuth from '../useAuth'
 import useAdminQuery from '../admin/useAdminQuery'
 import AdminIcon from '../admin/shared/AdminIcon'
@@ -9,34 +9,10 @@ import DiagnosisResults, { DiagnosisOffers } from './DiagnosisResults'
 
 const photoTypes = ['image/jpeg', 'image/png', 'image/webp']
 
-async function readDiagnosis(stream, onOffers) {
-  const reader = stream.pipeThrough(new TextDecoderStream()).getReader()
-  let buffer = ''
-  try {
-    for (;;) {
-      const { done, value } = await reader.read()
-      if (done) throw new Error('Diagnosis stream ended before the result.')
-      buffer += value
-      const lines = buffer.split('\n')
-      buffer = lines.pop()
-      for (const line of lines) {
-        if (!line.trim()) continue
-        const frame = JSON.parse(line)
-        if (frame.type === 'offers') onOffers(frame.data)
-        if (frame.type === 'result') return frame.data
-        if (frame.type === 'error') throw new Error('Diagnosis failed.')
-      }
-    }
-  } finally {
-    await reader.cancel().catch(() => {})
-    reader.releaseLock()
-  }
-}
-
 export default function DiagnosisPage() {
   const { t, language } = useSiteLanguage()
   const { expireSession } = useAuth()
-  const areas = useAdminQuery('/api/customer/diagnosis/areas', expireSession)
+  const areas = useAdminQuery(diagnosisAreasUrl, expireSession)
   const upload = useRef(null)
   const choosePhoto = useRef(null)
   const request = useRef(null)
@@ -124,14 +100,7 @@ export default function DiagnosisPage() {
     request.current = controller
     let receivedOffers = false
     try {
-      await api.get('/sanctum/csrf-cookie', { signal: controller.signal })
-      const { data } = await api.post('/api/customer/diagnosis/live', fields, {
-        adapter: 'fetch',
-        responseType: 'stream',
-        signal: controller.signal,
-        timeout: 100000,
-      })
-      const diagnosis = await readDiagnosis(data, (matches) => {
+      const diagnosis = await runDiagnosis(fields, controller.signal, matches => {
         receivedOffers = true
         setOffers(matches)
       })

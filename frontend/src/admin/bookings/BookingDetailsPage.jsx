@@ -2,6 +2,7 @@ import { useAdminLocale } from '../adminLocale'
 import AdminIcon from '../shared/AdminIcon'
 import AdminIconAction from '../shared/AdminIconAction'
 import { Link, useLocation, useParams } from 'react-router-dom'
+import { bookingUrls } from '../../api/bookings'
 import useAdminQuery from '../useAdminQuery'
 import BookingArchive from './BookingArchive'
 import BookingDetails from './BookingDetails'
@@ -12,7 +13,7 @@ export default function BookingDetailsPage({ onSessionExpired }) {
   const { bookingId } = useParams()
   const { search } = useLocation()
   const { status, data, httpStatus, retry } = useAdminQuery(
-    `/api/admin/bookings/${encodeURIComponent(bookingId)}`,
+    bookingUrls.adminBooking(bookingId),
     onSessionExpired,
   )
   const booking = data?.data

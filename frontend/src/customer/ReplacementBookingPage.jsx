@@ -1,7 +1,7 @@
 import BookingNotice from '../shared/BookingNotice'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { api } from '../api'
+import { bookingUrls, draftReplacementSummary, requestReplacement } from '../api/bookings'
 import useAdminQuery from '../admin/useAdminQuery'
 import useAuth from '../useAuth'
 import useSiteLanguage from '../shared/useSiteLanguage'
@@ -13,8 +13,7 @@ export default function ReplacementBookingPage() {
   const { t, language } = useSiteLanguage()
   const { expireSession } = useAuth()
   const navigate = useNavigate()
-  const endpoint = '/api/customer/bookings/' + encodeURIComponent(bookingId) + '/replacement'
-  const query = useAdminQuery(endpoint, expireSession)
+  const query = useAdminQuery(bookingUrls.replacement(bookingId), expireSession)
   const preview = query.data?.data
   const [selected, setSelected] = useState(null)
   const [summary, setSummary] = useState('')
@@ -31,10 +30,9 @@ export default function ReplacementBookingPage() {
     setDraftStatus('loading')
     setReviewed(false)
     try {
-      await api.get('/sanctum/csrf-cookie')
-      const { data } = await api.post(endpoint + '/summary')
-      setSummary(current => current === summary ? data.data.summary : current)
-      setDraftStatus(data.data.generated ? 'generated' : 'fallback')
+      const draft = await draftReplacementSummary(bookingId)
+      setSummary(current => current === summary ? draft.summary : current)
+      setDraftStatus(draft.generated ? 'generated' : 'fallback')
     } catch (failure) {
       if ([401, 419].includes(failure.response?.status)) expireSession()
       setDraftStatus('error')
@@ -53,8 +51,7 @@ export default function ReplacementBookingPage() {
     setSaving(true)
     setError('')
     try {
-      await api.get('/sanctum/csrf-cookie')
-      const { data } = await api.post(endpoint, {
+      const booking = await requestReplacement(bookingId, {
         offer_id: offer.id,
         date: offer.appointment.date,
         availability_id: offer.appointment.availability_id,
@@ -63,7 +60,7 @@ export default function ReplacementBookingPage() {
         quoted_duration: offer.duration_minutes,
         replacement_summary: summary.trim(),
       })
-      navigate('/profile/bookings?booking=' + data.data.id, { replace: true, state: { booked: true } })
+      navigate('/profile/bookings?booking=' + booking.id, { replace: true, state: { booked: true } })
     } catch (failure) {
       const { status, data } = failure.response ?? {}
       if ([401, 419].includes(status)) expireSession()

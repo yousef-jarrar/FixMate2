@@ -1,3 +1,4 @@
+import { paymentUrls } from '../../api/payments'
 import { useAdminLocale } from '../adminLocale'
 import { Link } from 'react-router-dom'
 import AdminListing from '../shared/AdminListing'
@@ -16,7 +17,7 @@ const fields = [
 export default function PaymentsPage({ onSessionExpired }) {
   const { t } = useAdminLocale()
   return (
-    <AdminListing title={t('Payments')} endpoint="/api/admin/payments" fields={fields}
+    <AdminListing title={t('Payments')} endpoint={paymentUrls.adminPayments} fields={fields}
       onSessionExpired={onSessionExpired} summary={data => <AdminSummary items={[
         [t('Paid total'), amount(data.paidTotal)], [t('Paid payments'), data.paidCount],
         [t('Pending'), data.pendingCount], [t('Refunded total'), amount(data.refundedTotal)],

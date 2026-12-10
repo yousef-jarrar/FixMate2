@@ -2,7 +2,7 @@ import useSiteLanguage from '../shared/useSiteLanguage'
 import useRatingScore from '../shared/useRatingScore'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { api } from '../api'
+import { changeBooking } from '../api/bookings'
 import useAuth from '../useAuth'
 import AdminIconAction from '../admin/shared/AdminIconAction'
 import { confirmCancellation } from '../shared/bookingDialogs'
@@ -25,8 +25,7 @@ export default function CustomerBookingActions({ booking, onChanged, fromNotific
     setBusy(true)
     setError('')
     try {
-      await api.get('/sanctum/csrf-cookie')
-      await api.post('/api/customer/bookings/' + booking.id + '/' + action, data)
+      await changeBooking(booking.id, action, data)
       if (action === 'refund') setRequestingRefund(false)
       onChanged()
     } catch (failure) {

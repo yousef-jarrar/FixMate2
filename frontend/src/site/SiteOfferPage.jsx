@@ -2,6 +2,7 @@ import BookingNotice from '../shared/BookingNotice'
 import useSiteLanguage from '../shared/useSiteLanguage'
 import { formatBookingAppointment } from '../shared/bookingAppointment'
 import { Link, useLocation, useParams } from 'react-router-dom'
+import { bookingUrls } from '../api/bookings'
 import useAdminQuery from '../admin/useAdminQuery'
 import AdminIcon from '../admin/shared/AdminIcon'
 import useAuth from '../useAuth'
@@ -13,7 +14,7 @@ export default function SiteOfferPage() {
   const { offerId } = useParams()
   const { state } = useLocation()
   const { user, checking, expireSession } = useAuth()
-  const query = useAdminQuery('/api/site/offers/' + encodeURIComponent(offerId), expireSession)
+  const query = useAdminQuery(bookingUrls.publicOffer(offerId), expireSession)
   const offer = query.data?.data
   const next = query.data?.next_appointment
   const appointment = next && formatBookingAppointment({ booking_date: next.date, start_time: next.time }, language)

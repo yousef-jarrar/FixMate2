@@ -1,6 +1,7 @@
 import useSiteLanguage from '../shared/useSiteLanguage'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import AdminIcon from '../admin/shared/AdminIcon'
+import { bookingUrls } from '../api/bookings'
 import useAdminQuery from '../admin/useAdminQuery'
 import useAuth from '../useAuth'
 import CustomerBookingForm from './CustomerBookingForm'
@@ -12,8 +13,7 @@ export default function CustomerOfferPage() {
   const { offerId } = useParams()
   const { state } = useLocation()
   const { expireSession } = useAuth()
-  const endpoint = '/api/customer/offers/' + encodeURIComponent(offerId)
-  const query = useAdminQuery(endpoint, expireSession)
+  const query = useAdminQuery(bookingUrls.customerOffer(offerId), expireSession)
   const details = query.data ?? (query.status === 'loading' ? query.latestData : null)
   const offer = String(details?.data.id) === offerId ? details.data : null
 
@@ -40,7 +40,7 @@ export default function CustomerOfferPage() {
             </dl>
             <p dir="auto">{offer.description}</p>
           </section>
-          <CustomerBookingForm key={offer.id} endpoint={endpoint} offer={offer}
+          <CustomerBookingForm key={offer.id} offer={offer}
             firstDate={details.first_date} lastDate={details.last_date} nextAvailableDate={details.next_available_date} updating={query.status === 'loading'} refreshOffer={query.retry} />
         </div>
       )}

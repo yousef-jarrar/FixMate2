@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
 import AdminIconAction from '../admin/shared/AdminIconAction'
 import useSiteLanguage from '../shared/useSiteLanguage'
+import { bookingUrls } from '../api/bookings'
 import useVendorRecords from './useVendorRecords'
 import VendorRecords from './VendorRecords'
 
 export default function VendorDispatchPage() {
   const { t, language } = useSiteLanguage()
   const [view, setView] = useState('all')
-  const records = useVendorRecords('/api/vendor/dispatch', '?view=' + view)
+  const records = useVendorRecords(bookingUrls.vendorDispatch, '?view=' + view)
   const { reload } = records
   useEffect(() => {
     const timer = window.setInterval(reload, 30000)

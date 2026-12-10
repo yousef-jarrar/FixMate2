@@ -1,3 +1,4 @@
+import { paymentUrls } from '../../api/payments'
 import BookingNotice from '../../shared/BookingNotice'
 import { useAdminLocale } from '../adminLocale'
 import AdminIconAction from '../shared/AdminIconAction'
@@ -15,7 +16,7 @@ function PolicyField({ initial, field, endpoint, title, help, label, savedMessag
     setSaved(false)
     const result = await run({
       method: 'put',
-      url: '/api/admin/booking-settings/' + endpoint,
+      url: paymentUrls.bookingSetting(endpoint),
       data: { [field]: Number(value) },
       failureMessage: t(failureMessage),
       field,

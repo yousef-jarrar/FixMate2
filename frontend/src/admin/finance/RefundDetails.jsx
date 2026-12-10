@@ -1,3 +1,4 @@
+import { paymentUrls } from '../../api/payments'
 import { useAdminLocale } from '../adminLocale'
 import AdminIconAction from '../shared/AdminIconAction'
 import { Link } from 'react-router-dom'
@@ -10,7 +11,7 @@ import { adminDate, amount, label } from '../shared/adminDisplay'
 export default function RefundDetails({ refund, retry, onSessionExpired }) {
   const { t } = useAdminLocale()
   const settlement = refund.settlement
-  const url = `/api/admin/refunds/${refund.id}`
+  const url = paymentUrls.adminRefund(refund.id)
 
   return (
     <AdminDialog label={t('View refund')} title={t('Refund #{id}', { id: refund.id })}>

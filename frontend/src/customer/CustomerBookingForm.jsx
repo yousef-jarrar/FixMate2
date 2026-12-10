@@ -3,13 +3,13 @@ import useSiteLanguage from '../shared/useSiteLanguage'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import useAdminQuery from '../admin/useAdminQuery'
-import { api } from '../api'
+import { bookingUrls, requestBooking } from '../api/bookings'
 import useAuth from '../useAuth'
 import CustomerQueryState from './CustomerQueryState'
 import LocationButton from '../shared/LocationButton'
 import LocationMap from '../shared/LocationMap'
 
-export default function CustomerBookingForm({ endpoint, offer, firstDate, lastDate, nextAvailableDate, updating, refreshOffer }) {
+export default function CustomerBookingForm({ offer, firstDate, lastDate, nextAvailableDate, updating, refreshOffer }) {
   const { t } = useSiteLanguage()
   const { expireSession } = useAuth()
   const navigate = useNavigate()
@@ -18,7 +18,7 @@ export default function CustomerBookingForm({ endpoint, offer, firstDate, lastDa
   const [error, setError] = useState('')
   const [position, setPosition] = useState(null)
   const validDate = date && date >= firstDate && date <= lastDate
-  const availability = useAdminQuery(validDate ? endpoint + '/availability?' + new URLSearchParams({ date }) : null, expireSession)
+  const availability = useAdminQuery(validDate ? bookingUrls.availability(offer.id, date) : null, expireSession)
   const hasAppointment = availability.status === 'ready' && availability.data.data.length > 0
   const canSubmit = hasAppointment && !saving && !updating
 
@@ -35,8 +35,7 @@ export default function CustomerBookingForm({ endpoint, offer, firstDate, lastDa
     setSaving(true)
     setError('')
     try {
-      await api.get('/sanctum/csrf-cookie')
-      await api.post(endpoint + '/bookings', {
+      await requestBooking(offer.id, {
         date,
         quoted_price: offer.price,
         quoted_duration: offer.duration_minutes,
