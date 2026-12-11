@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
-import { api } from '../api'
+import { saveCustomerProfile } from '../api/profiles'
 import useAuth from '../useAuth'
 import useSiteLanguage from '../shared/useSiteLanguage'
 import CustomerQueryState from './CustomerQueryState'
@@ -33,9 +33,7 @@ function ProfileForm({ profile, onSaved }) {
     try {
       const fields = new FormData(form)
       if (!fields.get('photo')?.size) fields.delete('photo')
-      await api.get('/sanctum/csrf-cookie')
-      const { data } = await api.post('/api/customer/profile', fields)
-      const updated = data?.data
+      const updated = await saveCustomerProfile(fields)
       if (!updated?.email) throw new Error('Unexpected profile response.')
       setDetails(updated)
       setEmail(updated.email)

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { api } from '../api'
+import { requestData } from '../api'
 import { useAdminLocale } from './adminLocale'
 
 export default function useAdminQuery(url, onSessionExpired) {
@@ -15,7 +15,7 @@ export default function useAdminQuery(url, onSessionExpired) {
 
     async function load() {
       try {
-        const { data } = await api.get(url, { signal: controller.signal })
+        const data = await requestData(url, { signal: controller.signal })
         if (controller.signal.aborted) return
         setLatestData({ language, data })
         setResult({ url, attempt, language, status: 'ready', data })

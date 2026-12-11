@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { api } from '../api'
+import { requestData } from '../api'
 import useAuth from '../useAuth'
 import useSiteLanguage from '../shared/useSiteLanguage'
 
@@ -14,7 +14,7 @@ export default function useVendorListing(endpoint, page, search, revision) {
 
     async function load() {
       try {
-        const { data } = await api.get(endpoint, {
+        const data = await requestData(endpoint, {
           params: { page, search: search || undefined },
           signal: controller.signal,
         })

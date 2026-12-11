@@ -1,21 +1,17 @@
-import { api, prepareCsrf } from './index'
+import { requestData, sendRequest } from './index'
 
-export async function currentUser(signal) {
-  const { data } = await api.get('/api/user', { signal })
-  return data
+export function currentUser(signal) {
+  return requestData('/api/user', { signal })
 }
 
 export async function signIn(credentials) {
-  await prepareCsrf()
-  await api.post('/login', credentials)
+  await sendRequest({ method: 'post', url: '/login', data: credentials })
 }
 
 export async function registerAccount(details) {
-  await prepareCsrf()
-  await api.post('/register', details)
+  await sendRequest({ method: 'post', url: '/register', data: details })
 }
 
 export async function signOut() {
-  await prepareCsrf()
-  await api.post('/logout')
+  await sendRequest({ method: 'post', url: '/logout' })
 }

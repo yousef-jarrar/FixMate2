@@ -1,6 +1,6 @@
 import { useAdminLocale } from './adminLocale'
 import { useState } from 'react'
-import { api } from '../api'
+import { sendRequest } from '../api'
 
 export default function useAdminMutation(onSessionExpired) {
   const { t } = useAdminLocale()
@@ -12,8 +12,7 @@ export default function useAdminMutation(onSessionExpired) {
     setPending(true)
 
     try {
-      await api.get('/sanctum/csrf-cookie')
-      await api.request({ method, url, data })
+      await sendRequest({ method, url, data })
       return { ok: true }
     } catch (failure) {
       const response = failure.response

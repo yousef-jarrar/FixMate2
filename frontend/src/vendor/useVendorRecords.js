@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { api } from '../api'
+import { sendRequest } from '../api'
 import useAuth from '../useAuth'
 import useVendorListing from './useVendorListing'
 
@@ -19,8 +19,7 @@ export default function useVendorRecords(endpoint, filters = '', search = '') {
     setSaving(true)
     setError('')
     try {
-      await api.get('/sanctum/csrf-cookie')
-      await api.request({ method, url: id ? `${endpoint}/${id}` : endpoint, data: fields })
+      await sendRequest({ method, url: id ? `${endpoint}/${id}` : endpoint, data: fields })
       if (method === 'post' || (method === 'delete' && listing.items?.length === 1)) setPage(1)
       reload()
       return true

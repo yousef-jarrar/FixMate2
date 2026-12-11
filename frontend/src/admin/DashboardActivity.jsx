@@ -2,7 +2,7 @@ import { useAdminLocale } from './adminLocale'
 import AdminIconAction from './shared/AdminIconAction'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { api } from '../api'
+import { getDashboardActivity } from '../api/dashboard'
 import AdminDialog from './shared/AdminDialog'
 import AdminTable from './shared/AdminTable'
 import { adminDate, label } from './shared/adminDisplay'
@@ -39,7 +39,7 @@ function ActivityFeed({ type, title, preview, onSessionExpired }) {
     setLoading(true)
     setError('')
     try {
-      const { data } = await api.get(`/api/admin/dashboard/activity/${type}?page=${next}`)
+      const data = await getDashboardActivity(type, next)
       setMore(current => [...current, ...data.data])
       setNext(data.next_page)
     } catch (failure) {

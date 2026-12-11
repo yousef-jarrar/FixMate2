@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { api } from '../api'
+import { coverageUrl, saveCoverage } from '../api/technicians'
 import useAdminQuery from '../admin/useAdminQuery'
 import LocationMap from '../shared/LocationMap'
 import LocationButton from '../shared/LocationButton'
@@ -28,8 +28,7 @@ function CoverageForm({ data }) {
     setSaved(false)
     setError('')
     try {
-      await api.get('/sanctum/csrf-cookie')
-      await api.put('/api/vendor/coverage', {
+      await saveCoverage({
         service_areas: areas, base_latitude: position?.[0] ?? null, base_longitude: position?.[1] ?? null,
       })
       setSaved(true)
@@ -76,7 +75,7 @@ function CoverageForm({ data }) {
 export default function VendorCoveragePage() {
   const { t } = useSiteLanguage()
   const { expireSession } = useAuth()
-  const query = useAdminQuery('/api/vendor/coverage', expireSession)
+  const query = useAdminQuery(coverageUrl, expireSession)
   return <>
     <header className="dashboard-heading"><div><h1>{t('Service coverage')}</h1><p>{t('Coverage tells customers where you can visit and which quick requests you receive.')}</p></div></header>
     {query.status === 'loading' && <p role="status">{t('Loading your coverage.')}</p>}

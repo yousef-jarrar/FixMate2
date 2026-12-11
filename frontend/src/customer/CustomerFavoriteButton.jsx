@@ -1,6 +1,6 @@
 import useSiteLanguage from '../shared/useSiteLanguage'
 import { useState } from 'react'
-import { api } from '../api'
+import { setFavorite } from '../api/favorites'
 import AdminIcon from '../admin/shared/AdminIcon'
 import useAuth from '../useAuth'
 
@@ -16,8 +16,7 @@ export default function CustomerFavoriteButton({ offerId, initialSaved, compact 
     setBusy(true)
     setError('')
     try {
-      await api.get('/sanctum/csrf-cookie')
-      await api.put('/api/customer/favorites/' + offerId, { saved: !saved })
+      await setFavorite(offerId, !saved)
       setSaved(!saved)
       onSavedChange?.(!saved)
     } catch (failure) {

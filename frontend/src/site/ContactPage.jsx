@@ -1,7 +1,7 @@
 import useSiteLanguage from '../shared/useSiteLanguage'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { api } from '../api'
+import { sendContactMessage } from '../api/contact'
 import useAuth from '../useAuth'
 import AdminIcon from '../admin/shared/AdminIcon'
 
@@ -29,8 +29,7 @@ export default function ContactPage() {
     setSent(false)
 
     try {
-      await api.get('/sanctum/csrf-cookie')
-      await api.post('/api/site/contact', message)
+      await sendContactMessage(message)
       form.reset()
       setSent(true)
     } catch (failure) {

@@ -6,7 +6,7 @@ import AdminTable from '../admin/shared/AdminTable'
 import AdminIconAction from '../admin/shared/AdminIconAction'
 import useAuth from '../useAuth'
 import RecordPagination from './RecordPagination'
-import { api } from '../api'
+import { getNotifications, markNotificationsRead, notificationsUrl } from '../api/notifications'
 import CustomerBookingActions from '../customer/CustomerBookingActions'
 import VendorNotificationInbox from '../vendor/VendorNotificationInbox'
 import './booking-actions.css'
@@ -35,7 +35,7 @@ export default function NotificationsPage({ vendor = false }) {
   const hasFilters = Object.keys(activeFilters).length > 0
   const page = params.get('page') ?? '1'
   const requestParams = new URLSearchParams({ ...activeFilters, page })
-  const query = useAdminQuery('/api/notifications?' + requestParams, expireSession)
+  const query = useAdminQuery(notificationsUrl + '?' + requestParams, expireSession)
   const [error, setError] = useState('')
   const [marking, setMarking] = useState(false)
   const { retry } = query
@@ -62,11 +62,10 @@ export default function NotificationsPage({ vendor = false }) {
     setMarking(true)
     try {
       const latest = vendor && (hasFilters || inbox.current_page !== 1)
-        ? (await api.get('/api/notifications')).data
+        ? await getNotifications()
         : inbox
       if (latest.data.length === 0) return
-      await api.get('/sanctum/csrf-cookie')
-      await api.patch('/api/notifications', { through: latest.data[0].id })
+      await markNotificationsRead(latest.data[0].id)
       retry()
     } catch (failure) {
       if ([401, 419].includes(failure.response?.status)) expireSession()

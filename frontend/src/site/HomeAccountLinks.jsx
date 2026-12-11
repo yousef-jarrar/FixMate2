@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import AdminIcon from '../admin/shared/AdminIcon'
+import { favoritesUrl } from '../api/favorites'
+import { notificationsUrl } from '../api/notifications'
 import useAdminQuery from '../admin/useAdminQuery'
 import useAuth from '../useAuth'
 import useSiteLanguage from '../shared/useSiteLanguage'
@@ -10,8 +12,8 @@ export default function HomeAccountLinks({ destination }) {
   const { t } = useSiteLanguage()
   const menus = useRef(null)
   const customer = user.role === 'customer'
-  const notifications = useAdminQuery('/api/notifications', expireSession)
-  const favorites = useAdminQuery(customer ? '/api/customer/favorites' : null, expireSession)
+  const notifications = useAdminQuery(notificationsUrl, expireSession)
+  const favorites = useAdminQuery(customer ? favoritesUrl : null, expireSession)
   const inbox = notifications.data ?? notifications.latestData
   const { retry } = notifications
   const unread = inbox?.unread ?? 0

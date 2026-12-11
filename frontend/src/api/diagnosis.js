@@ -1,10 +1,12 @@
-import { api, prepareCsrf } from './index'
+import { sendRequest } from './index'
 
 export const diagnosisAreasUrl = '/api/customer/diagnosis/areas'
 
 export async function runDiagnosis(fields, signal, onOffers) {
-  await prepareCsrf(signal)
-  const { data } = await api.post('/api/customer/diagnosis/live', fields, {
+  const { data } = await sendRequest({
+    method: 'post',
+    url: '/api/customer/diagnosis/live',
+    data: fields,
     adapter: 'fetch',
     responseType: 'stream',
     signal,

@@ -1,12 +1,11 @@
 import useSiteLanguage from '../shared/useSiteLanguage'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { api } from '../api'
+import { getTechnicianApplication, submitTechnicianApplication } from '../api/technicians'
 import useAuth from '../useAuth'
 import TechnicianApplicationForm from './TechnicianApplicationForm'
 import '../App.css'
 
-const endpoint = '/api/technician-application'
 const statusLabels = { pending: 'Pending review', approved: 'Approved', rejected: 'Rejected' }
 
 export default function TechnicianApplicationPage() {
@@ -31,8 +30,7 @@ export default function TechnicianApplicationPage() {
 
     async function loadStatus() {
       try {
-        const { data } = await api.get(endpoint, { signal: controller.signal })
-        setApplication(data.data)
+        setApplication(await getTechnicianApplication(controller.signal))
       } catch (failure) {
         if (controller.signal.aborted) return
         if (failure.response?.status === 401) expireSession()
@@ -54,9 +52,7 @@ export default function TechnicianApplicationPage() {
     setSubmitError('')
 
     try {
-      await api.get('/sanctum/csrf-cookie')
-      const { data } = await api.post(endpoint, form)
-      setApplication(data.data)
+      setApplication(await submitTechnicianApplication(form))
     } catch (failure) {
       const status = failure.response?.status
       if (status === 401 || status === 419) {

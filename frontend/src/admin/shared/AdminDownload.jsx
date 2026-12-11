@@ -1,7 +1,7 @@
 import { useAdminLocale } from '../adminLocale'
 import AdminIconAction from './AdminIconAction'
 import { useState } from 'react'
-import { api } from '../../api'
+import { downloadDocument } from '../../api/documents'
 
 function filenameFrom(header, fallback) {
   const match = /filename=(?:"([^"]+)"|([^;]+))/i.exec(header ?? '')
@@ -17,7 +17,7 @@ export default function AdminDownload({ label, url, fallbackName, onSessionExpir
     setPending(true)
     setError('')
     try {
-      const { data, headers } = await api.get(url, { responseType: 'blob' })
+      const { data, headers } = await downloadDocument(url)
       const href = URL.createObjectURL(data)
       const link = document.createElement('a')
       link.href = href

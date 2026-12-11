@@ -1,4 +1,4 @@
-import { api, prepareCsrf } from './index'
+import { sendRequest } from './index'
 
 const customerBookings = '/api/customer/bookings'
 const adminBookings = '/api/admin/bookings'
@@ -21,34 +21,28 @@ export const bookingUrls = {
 }
 
 export async function requestBooking(offerId, details) {
-  await prepareCsrf()
-  await api.post(customerOffer(offerId) + '/bookings', details)
+  await sendRequest({ method: 'post', url: customerOffer(offerId) + '/bookings', data: details })
 }
 
 export async function changeBooking(bookingId, action, details) {
-  await prepareCsrf()
-  await api.post(customerBooking(bookingId) + '/' + action, details)
+  await sendRequest({ method: 'post', url: customerBooking(bookingId) + '/' + action, data: details })
 }
 
 export async function draftReplacementSummary(bookingId) {
-  await prepareCsrf()
-  const { data } = await api.post(bookingUrls.replacement(bookingId) + '/summary')
+  const { data } = await sendRequest({ method: 'post', url: bookingUrls.replacement(bookingId) + '/summary' })
   return data.data
 }
 
 export async function requestReplacement(bookingId, details) {
-  await prepareCsrf()
-  const { data } = await api.post(bookingUrls.replacement(bookingId), details)
+  const { data } = await sendRequest({ method: 'post', url: bookingUrls.replacement(bookingId), data: details })
   return data.data
 }
 
 export async function requestQuickRepair(details) {
-  await prepareCsrf()
-  const { data } = await api.post(quickRepair, details)
+  const { data } = await sendRequest({ method: 'post', url: quickRepair, data: details })
   return data
 }
 
 export async function removeQuickRepair(id) {
-  await prepareCsrf()
-  await api.delete(quickRepair + '/' + encodeURIComponent(id))
+  await sendRequest({ method: 'delete', url: quickRepair + '/' + encodeURIComponent(id) })
 }

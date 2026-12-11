@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { api } from '../api'
+import { archiveVendorOffer, saveVendorOffer, vendorServicesUrl } from '../api/catalog'
 import AdminIconAction from '../admin/shared/AdminIconAction'
 import useSiteLanguage from '../shared/useSiteLanguage'
 import AdminTable from '../admin/shared/AdminTable'
@@ -8,8 +8,6 @@ import VendorOfferDialog from './VendorOfferDialog'
 import RecordPagination from '../shared/RecordPagination'
 import useVendorListing from './useVendorListing'
 
-const endpoint = '/api/vendor/services'
-const suggestionsEndpoint = `${endpoint}/suggestions`
 const statusLabels = { active: 'Active', inactive: 'Archived', pending: 'Pending review', rejected: 'Rejected' }
 
 export default function VendorServicesPage() {
@@ -21,7 +19,7 @@ export default function VendorServicesPage() {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
-  const offers = useVendorListing(endpoint, page, '', revision)
+  const offers = useVendorListing(vendorServicesUrl, page, '', revision)
 
   function select(item) {
     setError('')
@@ -29,15 +27,14 @@ export default function VendorServicesPage() {
     setSelection(item)
   }
 
-  async function changeOffer(method, url, fields, message) {
+  async function changeOffer(request, message, resetPage = false) {
     setSaving(true)
     setError('')
     setNotice('')
     try {
-      await api.get('/sanctum/csrf-cookie')
-      await api.request({ method, url, data: fields })
+      await request()
       setSelection(null)
-      if (url === endpoint || url === suggestionsEndpoint) setPage(1)
+      if (resetPage) setPage(1)
       setRevision(value => value + 1)
       setNotice(message)
     } catch (failure) {
@@ -55,19 +52,12 @@ export default function VendorServicesPage() {
   }
 
   function saveOffer(fields) {
-    if (selection.suggestion) {
-      if (selection.offer) {
-        fields.set('_method', 'PATCH')
-        return changeOffer('post', `${suggestionsEndpoint}/${selection.offer.id}`, fields, 'Service suggestion sent for review again.')
-      }
-      return changeOffer('post', suggestionsEndpoint, fields, 'Service suggestion sent for review.')
-    }
-    if (selection.offer) {
-      fields.set('_method', 'PATCH')
-      return changeOffer('post', `${endpoint}/${selection.offer.id}`, fields, 'Offer updated.')
-    }
-    fields.set('service_id', selection.service.id)
-    return changeOffer('post', endpoint, fields, 'Offer published.')
+    const { offer, service, suggestion } = selection
+    const message = suggestion
+      ? (offer ? 'Service suggestion sent for review again.' : 'Service suggestion sent for review.')
+      : (offer ? 'Offer updated.' : 'Offer published.')
+    const details = { offerId: offer?.id, serviceId: service?.id, suggestion }
+    return changeOffer(() => saveVendorOffer(fields, details), message, !offer)
   }
 
   const columns = [
@@ -88,7 +78,7 @@ export default function VendorServicesPage() {
         <div className="admin-record-actions">
           <AdminIconAction icon="edit" label="Edit offer" disabled={saving} onClick={() => select({ offer })} />
           <AdminIconAction icon="archive" label="Archive offer" danger disabled={saving}
-            onClick={() => changeOffer('delete', endpoint + '/' + offer.id, undefined, 'Offer archived.')} />
+            onClick={() => changeOffer(() => archiveVendorOffer(offer.id), 'Offer archived.')} />
         </div>
       )
     }],

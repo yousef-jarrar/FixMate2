@@ -10,8 +10,14 @@ export const api = axios.create({
   withXSRFToken: true,
 })
 
-export function prepareCsrf(signal) {
-  return api.get('/sanctum/csrf-cookie', { signal })
+export async function requestData(url, config) {
+  const { data } = await api.get(url, config)
+  return data
+}
+
+export async function sendRequest(config) {
+  await api.get('/sanctum/csrf-cookie', { signal: config.signal })
+  return api.request(config)
 }
 
 api.interceptors.request.use(request => {

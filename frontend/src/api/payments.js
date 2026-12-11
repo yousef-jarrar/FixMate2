@@ -1,4 +1,4 @@
-import { api, prepareCsrf } from './index'
+import { sendRequest } from './index'
 
 const adminPayments = '/api/admin/payments'
 const adminRefunds = '/api/admin/refunds'
@@ -12,6 +12,5 @@ export const paymentUrls = {
 }
 
 export async function checkoutBooking(bookingId, details) {
-  await prepareCsrf()
-  await api.post('/api/customer/bookings/' + encodeURIComponent(bookingId) + '/checkout', details)
+  await sendRequest({ method: 'post', url: '/api/customer/bookings/' + encodeURIComponent(bookingId) + '/checkout', data: details })
 }

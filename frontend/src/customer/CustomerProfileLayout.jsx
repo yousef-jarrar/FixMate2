@@ -3,6 +3,7 @@ import { NavLink, Outlet } from 'react-router-dom'
 import AdminIcon from '../admin/shared/AdminIcon'
 import useAuth from '../useAuth'
 import useSiteLanguage from '../shared/useSiteLanguage'
+import { profileUrls } from '../api/profiles'
 import useAdminQuery from '../admin/useAdminQuery'
 import RouteLoading from '../shared/RouteLoading'
 import '../admin/shared/records.css'
@@ -18,7 +19,7 @@ const tabs = [
 export default function CustomerProfileLayout() {
   const { user, expireSession } = useAuth()
   const { t } = useSiteLanguage()
-  const profile = useAdminQuery('/api/customer/profile', expireSession)
+  const profile = useAdminQuery(profileUrls.customer, expireSession)
   const [savedProfile, setSavedProfile] = useState(null)
   const photo = savedProfile?.photo_url ?? user.profile_photo_url ?? profile.latestData?.data.photo_url
   return <section className="site-wrap site-section">

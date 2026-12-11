@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { api } from '../api'
+import { getTechnicianProfile, saveTechnicianProfile } from '../api/profiles'
 import AdminIcon from '../admin/shared/AdminIcon'
 import useSiteLanguage from '../shared/useSiteLanguage'
 import VendorProfileHeader, { VendorAvatar } from './VendorProfileHeader'
@@ -63,13 +63,10 @@ function PersonalDetailsForm({ initialProfile, expireSession, updateUser }) {
     setUpdated(false)
     setErrors({})
     try {
-      await api.get('/sanctum/csrf-cookie')
-      const response = await api.post('/api/vendor/profile', data)
-      let result = response.data?.data
+      let result = await saveTechnicianProfile(data)
       if (!result?.email) {
         // The local PHP server can emit an upload notice before the JSON response.
-        const current = await api.get('/api/vendor/profile')
-        result = current.data?.data
+        result = await getTechnicianProfile()
         if (!result?.email || (photo && (!result.photo_url || result.photo_url === saved.photo_url))
           || fields.some(([name]) => String(result[name] ?? '') !== String(data.get(name) ?? '').trim())) {
           throw new Error('Could not verify the saved profile.')

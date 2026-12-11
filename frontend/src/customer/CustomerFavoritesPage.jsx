@@ -1,5 +1,6 @@
 import useSiteLanguage from '../shared/useSiteLanguage'
 import { Link, useSearchParams } from 'react-router-dom'
+import { favoritesUrl } from '../api/favorites'
 import useAdminQuery from '../admin/useAdminQuery'
 import useAuth from '../useAuth'
 import RecordPagination from '../shared/RecordPagination'
@@ -10,7 +11,7 @@ export default function CustomerFavoritesPage() {
   const { t } = useSiteLanguage()
   const [params, setParams] = useSearchParams()
   const { expireSession } = useAuth()
-  const query = useAdminQuery('/api/customer/favorites?page=' + encodeURIComponent(params.get('page') ?? '1'), expireSession)
+  const query = useAdminQuery(favoritesUrl + '?page=' + encodeURIComponent(params.get('page') ?? '1'), expireSession)
 
   return <>
     <header className="site-section-heading">
