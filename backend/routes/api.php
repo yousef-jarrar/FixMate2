@@ -159,10 +159,10 @@ Route::prefix('vendor')->name('api.vendor.')->middleware(['auth:sanctum', Active
     Route::put('coverage', [CoverageController::class, 'update'])->name('coverage.update');
     Route::get('dispatch', [VendorDispatchController::class, 'index'])->name('dispatch.index');
     Route::post('dispatch/{rapid}', [VendorDispatchController::class, 'accept'])->whereNumber('rapid')->name('dispatch.accept');
-    Route::get('portfolio', [PortfolioController::class, 'index']);
+    Route::get('portfolio', [PortfolioController::class, 'index'])->name('portfolio.index');
     Route::get('portfolio/{image}/photo', [PortfolioController::class, 'image'])->whereNumber('image')->name('portfolio.image');
-    Route::post('portfolio', [PortfolioController::class, 'store'])->middleware('throttle:10,1,portfolio-create:');
-    Route::delete('portfolio/{project}', [PortfolioController::class, 'destroy'])->whereNumber('project');
+    Route::post('portfolio', [PortfolioController::class, 'store'])->middleware('throttle:10,1,portfolio-create:')->name('portfolio.store');
+    Route::delete('portfolio/{project}', [PortfolioController::class, 'destroy'])->whereNumber('project')->name('portfolio.destroy');
     Route::get('availability', [VendorAvailabilityController::class, 'index'])->name('availability.index');
     Route::post('availability', [VendorAvailabilityController::class, 'store'])->name('availability.store');
     Route::patch('availability/{window}', [VendorAvailabilityController::class, 'update'])->whereNumber('window')->name('availability.update');

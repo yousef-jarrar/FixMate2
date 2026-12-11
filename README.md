@@ -25,7 +25,7 @@ For a different frontend origin, update `FRONTEND_URL` and include its host and 
 - Run `php artisan migrate` against the local development schema to add the dispatch tables. Run `php artisan schedule:work` from `backend` to expire unanswered bookings and notify the customer. Run one scheduler per local instance.
 - Configure the deposit percentage in the admin booking settings. After technician approval, the customer can pay the deposit in JOD using the prefilled local test card. When both parties confirm the visit is complete, the customer can pay any remaining balance using the same form. The invoice updates after each payment, and settlement records 10% of the service price as platform commission.
 - Technicians with approved profiles can set service coverage and an approximate business location from Service coverage. Customers grant location access or select a point on the map to find matching technicians. Quick repair also checks the requested service, the budget and available slots.
-- Run Ollama locally with the `gemma4:12b` vision model for customer diagnosis. Set `FIXMATE_OLLAMA_URL` or `FIXMATE_OLLAMA_MODEL` in the Laravel environment to change the configured local model.
+- Run Ollama locally and download the default vision model with `ollama pull gemma3:4b`. Laravel connects to `http://127.0.0.1:11434` by default. Set `FIXMATE_OLLAMA_URL` and `FIXMATE_OLLAMA_MODEL` in `backend/.env` if your Ollama server or model differs.
 
 ## Open the admin dashboard
 
@@ -42,6 +42,17 @@ php artisan db:seed --class=AdminWalkthroughSeeder --no-interaction
 This optional seeder requires the local `fixmat2_dev` schema and its dedicated account on XAMPP MariaDB at `127.0.0.1:3306`. It adds fictional users, catalog records, and connected service and financial histories. It preserves matching records on rerun, so admin decisions made during a walkthrough remain recorded. The demo users have random passwords. Sign in with the local administrator you created separately.
 
 Walk through pending technician applications, service suggestions, and refunds, or use the existing completed and cancelled bookings to inspect payment and wallet history. The demo catalog labels are available in Arabic and English. Authored bios, notes, and messages render as stored.
+
+## Seed dashboard demo data
+
+After running migrations and creating a local administrator, run these commands from `backend`.
+
+```powershell
+php artisan db:seed --class=MarketplaceDemoSeeder --no-interaction
+php artisan db:seed --class=DashboardVolumeSeeder --no-interaction
+```
+
+`MarketplaceDemoSeeder` prepares demo technicians, offers and working hours. `DashboardVolumeSeeder` uses those offers to add synthetic bookings, quick repair requests, payments, wallet entries, refund requests and notifications for the dashboards. Run it again to verify the demo data without duplicating existing records. Open quick repair requests expire after 15 minutes and can then be found in the request history. In the admin dashboard, open **View all notifications** from the bell to browse and filter the full inbox.
 
 ## Image storage
 

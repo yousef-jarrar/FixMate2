@@ -42,7 +42,7 @@ class ReplacementBookingTest extends TestCase
             ->assertJsonPath('data.payment_status', 'refunded')->assertJsonPath('data.refund_amount', '20.00')
             ->assertJsonPath('data.options.0.id', $alternative->id)->assertJsonPath('data.options.0.deposit', '12.00')
             ->assertJsonPath('data.options.0.appointment.date', '2026-12-07')
-            ->assertJsonPath('data.options.0.appointment.start_time', '09:00:00');
+            ->assertJsonPath('data.options.0.appointment.start_time', '11:45:00');
 
         Http::fake(['*/api/chat' => Http::response(['message' => ['content' => '{"summary":"Check the leak below the sink."}']])]);
         $this->postJson($path.'/summary')->assertOk()->assertJsonPath('data.generated', true)
@@ -51,7 +51,7 @@ class ReplacementBookingTest extends TestCase
             && ! str_contains($request['messages'][1]['content'], $original->customer->email));
 
         $fields = [
-            'offer_id' => $alternative->id, 'date' => '2026-12-07', 'start_time' => '09:00:00',
+            'offer_id' => $alternative->id, 'date' => '2026-12-07', 'start_time' => '11:45:00',
             'availability_id' => RecurringAvailability::where('vendor_id', $alternative->vendor_id)->sole()->id,
             'quoted_price' => '40.00', 'quoted_duration' => 60,
         ];
@@ -60,13 +60,13 @@ class ReplacementBookingTest extends TestCase
         $this->postJson($path, array_replace($fields, ['quoted_price' => '35.00']) + ['replacement_summary' => $summary])->assertConflict();
         $busy = $original->replicate()->forceFill([
             'customer_id' => User::factory()->create()->id, 'vendor_service_id' => $alternative->id,
-            'availability_id' => $fields['availability_id'], 'start_time' => '09:00:00', 'end_time' => '10:00:00',
+            'availability_id' => $fields['availability_id'], 'start_time' => '11:45:00', 'end_time' => '12:45:00',
             'status' => 'confirmed',
         ]);
         $busy->save();
         $this->postJson($path, $fields + ['replacement_summary' => $summary])->assertConflict();
-        $this->getJson($path)->assertJsonPath('data.options.0.appointment.start_time', '10:00:00');
-        $fields['start_time'] = '10:00:00';
+        $this->getJson($path)->assertJsonPath('data.options.0.appointment.start_time', '12:45:00');
+        $fields['start_time'] = '12:45:00';
         $newId = $this->postJson($path, $fields + ['replacement_summary' => $summary])->assertCreated()->json('data.id');
         $this->postJson($path, $fields + ['replacement_summary' => $summary])->assertConflict();
         $this->getJson($path)->assertJsonPath('data.replacement_id', $newId);
@@ -122,7 +122,7 @@ class ReplacementBookingTest extends TestCase
             'application_status' => 'approved', 'service_areas' => [$area],
         ]);
         RecurringAvailability::forceCreate([
-            'vendor_id' => $vendor->id, 'day_of_week' => 1, 'start_time' => '09:00:00', 'end_time' => '12:00:00', 'is_active' => true,
+            'vendor_id' => $vendor->id, 'day_of_week' => 1, 'start_time' => '09:00:00', 'end_time' => '14:00:00', 'is_active' => true,
         ]);
 
         return VendorService::forceCreate([

@@ -275,7 +275,7 @@ class MarketplaceWorkflowTest extends TestCase
 
         $diagnosis = [
             'in_scope' => true,
-            'problem' => 'Faulty panel', 'analysis' => 'Ask a technician to inspect it.', 'suggested_solutions' => [],
+            'problem' => 'Faulty electrical panel', 'analysis' => 'Ask a technician to inspect it.', 'suggested_solutions' => [],
             'suggested_service_id' => $first->service_id,
         ];
         Http::fake(['*/api/chat' => function () use (&$diagnosis) {
@@ -329,7 +329,7 @@ class MarketplaceWorkflowTest extends TestCase
         $this->assertNotContains($offers[2]->id, $previewIds);
         $this->assertEquals(70, (float) $preview['data']['offers'][0]['price']);
         $this->assertSame('result', $final['type']);
-        $this->assertSame('Faulty panel', $final['data']['problem']);
+        $this->assertSame('Faulty electrical panel', $final['data']['problem']);
         $this->assertSame(45, $final['data']['cost_max']);
         $this->assertSame($diagnosis['repair_steps'], $final['data']['repair_steps']);
         $this->assertSame('Medium', $final['data']['confidence']);
@@ -401,7 +401,7 @@ class MarketplaceWorkflowTest extends TestCase
         $unrelated->service->forceFill(['name' => 'Electrical panel inspection', 'is_active' => true])->save();
         $this->signIn($fixture->customer, 'customer');
         Http::fake(['*/api/chat' => Http::response(['message' => ['content' => json_encode([
-            'in_scope' => true, 'problem' => 'Air conditioner inspection', 'analysis' => 'Check cooling.',
+            'in_scope' => true, 'problem' => 'Air conditioner inspection', 'analysis' => 'Check cooling.', 'visible_subject' => 'Air conditioner',
             'suggested_solutions' => ['Air conditioner inspection'], 'suggested_service_ids' => [$offer->service_id],
         ])]])]);
         $path = '/api/customer/diagnosis';
@@ -410,7 +410,7 @@ class MarketplaceWorkflowTest extends TestCase
             ->assertJsonPath('offers.0.id', $offer->id);
         $image = UploadedFile::fake()->createWithContent('issue.png',
             base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='));
-        $this->post($path, ['image' => $image], ['Accept' => 'application/json'])->assertOk()
+        $this->post($path, ['image' => $image], ['Accept' => 'application/json', 'Accept-Language' => 'en'])->assertOk()
             ->assertJsonPath('offers.0.id', $offer->id);
 
         $catalogs = Http::recorded()->map(fn (array $pair) => json_decode(explode("\nCatalog: ", $pair[0]->data()['messages'][0]['content'], 2)[1], true, flags: JSON_THROW_ON_ERROR));
