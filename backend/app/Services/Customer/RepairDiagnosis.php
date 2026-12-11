@@ -31,7 +31,7 @@ class RepairDiagnosis
 
     private const ADDITIONAL_MAINTENANCE_SUBJECTS = '/سقف|ارضيات|بلاط|سخان|مدف[اأ]|انار[هة]|مصباح|نافذ[هة]|شباك|مزراب|مرحاض|تواليت|خزان مياه|مضخ[هة]|فرن|جلاي[هة]|نشاف[هة]|تهوي[هة]|باب|انذار|\b(?:ceilings?|roofs?|tiles?|floors?|water heaters?|boilers?|radiators?|thermostats?|lights?|lighting|lamps?|windows?|gutters?|toilets?|showers?|bathtubs?|water tanks?|pumps?|ovens?|dishwashers?|dryers?|vents?|doors?|wiring|switches?|fuses?|insulation|mold|mould)\b/u';
 
-    private const UNRELATED_DIAGNOSIS_TITLE = '/تفاح[هة]?|موز[هة]?|برتقال[هة]?|فواكه|فاكه[هة]|طعام|وصف[هة] طبخ|\b(?:apples?|bananas?|oranges?|fruits?|foods?|recipes?)\b/u';
+    private const UNRELATED_SUBJECT = '/تفاح[هة]?|موز[هة]?|برتقال[هة]?|فواكه|فاكه[هة]|طعام|وصف[هة] طبخ|\b(?:apples?|bananas?|oranges?|fruits?|foods?|recipes?)\b/u';
 
     private const GENERIC_TERMS = [
         'صوره', 'صورة', 'مشكله', 'مشكلة', 'الصيانه', 'الصيانة', 'المنزل', 'البيت',
@@ -87,7 +87,12 @@ class RepairDiagnosis
         }
 
         $catalog = $this->relatedCatalog($description, hasPhoto: $image !== null);
+        $photoOnly = $image !== null && trim($description) === '';
         $schema = self::RESULT_SCHEMA;
+        if ($photoOnly) {
+            $schema['properties']['visible_subject'] = ['type' => ['string', 'null']];
+            $schema['required'][] = 'visible_subject';
+        }
         if ($catalog->isEmpty()) {
             $schema['properties']['suggested_service_ids']['maxItems'] = 0;
             $schema['properties']['suggested_solutions']['maxItems'] = 0;
@@ -121,11 +126,10 @@ class RepairDiagnosis
         cleaning chemicals or mixing household products.
         For gas, electrical, structural, or similar hazards, recommend qualified help and give no DIY repair steps.
         PROMPT;
-        $photoOnly = $image !== null && trim($description) === '';
         $language = $this->responseLanguage($description);
         $photoInstruction = $language === 'Arabic'
-            ? 'شخّص عطل الصيانة المنزلية الظاهر في الصورة فقط. اكتب العنوان والتحليل وكل خطوة بالعربية.'
-            : 'Diagnose only a home maintenance issue visible in this photo. Write the title, analysis and every step in English.';
+            ? 'حدّد الشيء الرئيسي الظاهر فعليًا في الصورة وسجّله في visible_subject. إذا لم تُظهر الصورة عطل صيانة منزلية، ارفض الطلب. اكتب العنوان والتحليل والخطوات بالعربية.'
+            : 'Identify the primary object actually visible in the photo in visible_subject. Reject the request unless the photo shows a real home maintenance issue. Write the title, analysis and each step in English.';
         $message = ['role' => 'user', 'content' => $photoOnly ? $photoInstruction : 'Description: '.$description];
         if ($image !== null) {
             $message['images'] = [base64_encode($image->get())];
@@ -156,7 +160,8 @@ class RepairDiagnosis
             return $this->catalogFallback($description, $area, $neighborhood, $position, $preview);
         }
 
-        if (! $this->isMaintenanceDiagnosis($result['problem'], $result['analysis'])) {
+        if (! $this->isMaintenanceDiagnosis($result['problem'], $result['analysis'])
+            || ($photoOnly && ! $this->hasMaintenancePhotoEvidence($result))) {
             return $this->outOfScope();
         }
 
@@ -270,11 +275,24 @@ class RepairDiagnosis
     private function isMaintenanceDiagnosis(string $problem, string $analysis): bool
     {
         $title = $this->normalizeServiceText($problem);
-        if (preg_match(self::UNRELATED_DIAGNOSIS_TITLE, $title) === 1) {
+        if (preg_match(self::UNRELATED_SUBJECT, $title) === 1) {
             return false;
         }
 
         return $this->mentionsMaintenanceSubject($problem.' '.$analysis);
+    }
+
+    private function hasMaintenancePhotoEvidence(array $result): bool
+    {
+        $subject = $result['visible_subject'] ?? null;
+        if (! is_string($subject) || trim($subject) === '') {
+            return false;
+        }
+
+        $reason = $result['confidence_reason'] ?? null;
+        $evidence = $subject.' '.$result['analysis'].' '.(is_string($reason) ? $reason : '');
+
+        return preg_match(self::UNRELATED_SUBJECT, $this->normalizeServiceText($evidence)) !== 1;
     }
 
     private function mentionsMaintenanceSubject(string $text): bool
