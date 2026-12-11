@@ -22,9 +22,9 @@
   border-radius: .65rem;
 }
 .portfolio-banner-icon { color: #ffce69; background: #ffca6120; border: 1px solid #ffca6155; }
-.dashboard-layout .portfolio-banner h1 { color: inherit; font-size: clamp(1.45rem, 3.6cqi, 2.2rem); }
+[data-dashboard-shell] .portfolio-banner h1 { color: inherit; font-size: clamp(1.45rem, 3.6cqi, 2.2rem); }
 .portfolio-banner p { margin: .28rem 0 0; color: #dce5f4; font-size: .88rem; }
-.dashboard-layout .portfolio-action {
+[data-dashboard-shell] .portfolio-action {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -83,8 +83,8 @@
 .portfolio-card-copy :is(h3, p) { margin: 0; max-width: 100%; overflow-wrap: anywhere; }
 .portfolio-card-copy h3 { color: var(--ink); font-size: clamp(1.05rem, 2.2cqi, 1.45rem); }
 .portfolio-card-copy p { color: var(--muted); white-space: pre-wrap; line-height: 1.65; }
-.dashboard-layout .portfolio-hide { margin-block-start: .3rem; border: 1px solid var(--line); }
-.dashboard-layout .portfolio-hide:hover { background: var(--admin-hover); }
+[data-dashboard-shell] .portfolio-hide { margin-block-start: .3rem; border: 1px solid var(--line); }
+[data-dashboard-shell] .portfolio-hide:hover { background: var(--admin-hover); }
 .portfolio-notice {
   display: flex;
   align-items: center;
@@ -102,7 +102,7 @@
 .portfolio-form { display: grid; gap: .75rem; }
 .portfolio-form p { margin: 0; }
 .portfolio-form-actions { padding-block-start: .75rem; border-block-start: 1px solid var(--line); }
-.dashboard-layout .portfolio-cancel { min-height: 44px; border-radius: .6rem; }
+[data-dashboard-shell] .portfolio-cancel { min-height: 44px; border-radius: .6rem; }
 .portfolio-upload {
   position: relative;
   display: grid;

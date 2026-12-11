@@ -1,7 +1,7 @@
 .quick-repair { display: grid; gap: clamp(.85rem, 2vw, 1.35rem); }
 .quick-hero { --quick-hero-image: url('/fixmate/hero-repair-960.webp'); display: flex; flex-wrap: wrap; align-items: center; gap: .85rem; padding: clamp(1rem, 2.5vw, 1.85rem); color: #f7faff; background: linear-gradient(105deg, #141d2d 25%, #141d2de8 68%, #141d2da1), var(--quick-hero-image) center 45% / cover; border-radius: 1rem; }
 .quick-hero > div:nth-child(2) { flex: 1 1 15rem; }
-.site .quick-hero h1 { font-size: clamp(1.7rem, 4vw, 3.2rem); margin-block-end: .35rem; }
+[data-site-shell] .quick-hero h1 { font-size: clamp(1.7rem, 4vw, 3.2rem); margin-block-end: .35rem; }
 .quick-hero p { color: #d7e2ef; margin: 0; }
 .quick-hero a { border: 1px solid #8496b0; border-radius: .6rem; padding: .55rem .7rem; font-size: .85rem; color: #fff; }
 .quick-hero a:hover { background: #ffffff18; }
@@ -10,7 +10,7 @@
 .quick-step span { display: grid; place-items: center; flex: none; width: 1.9rem; aspect-ratio: 1; border-radius: .5rem; background: #ffedbb; color: #634708; font-size: .95rem; }
 .quick-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); align-items: stretch; gap: .85rem; }
 .quick-card { background: var(--site-panel); border: 1px solid var(--site-line); border-radius: .9rem; padding: clamp(.85rem, 2.2vw, 1.45rem); min-width: 0; box-shadow: 0 8px 24px #2439550b; }
-.site .quick-card h2 { font-size: clamp(1.18rem, 2.6vw, 1.72rem); margin-block-end: .65rem; }
+[data-site-shell] .quick-card h2 { font-size: clamp(1.18rem, 2.6vw, 1.72rem); margin-block-end: .65rem; }
 .quick-card p { margin: .35rem 0 .65rem; color: var(--site-muted); }
 .quick-form, .quick-fields { display: grid; gap: 1rem; }
 .quick-form { gap: .75rem; }
@@ -19,7 +19,7 @@
 .quick-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: .75rem; }
 .quick-budget-help { margin-block-start: -.4rem; color: var(--site-muted); font-size: .78rem; }
 .quick-form label { min-inline-size: 0; display: grid; align-content: start; gap: .35rem; font-size: .88rem; font-weight: 700; }
-.site .quick-form :is(select, input) { min-width: 0; width: 100%; min-height: 44px; border: 1px solid var(--site-line); border-radius: .54rem; padding: .45rem .65rem; background: var(--site-bg); color: var(--site-ink); }
+[data-site-shell] .quick-form :is(select, input) { min-width: 0; width: 100%; min-height: 44px; border: 1px solid var(--site-line); border-radius: .54rem; padding: .45rem .65rem; background: var(--site-bg); color: var(--site-ink); }
 .quick-map-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; }
 .quick-active-request, .quick-search { margin-block-start: 1rem; }
 .quick-search { width: 100%; justify-content: center; }
@@ -80,7 +80,7 @@
 .quick-history-item-details:empty { display: none; }
 .quick-history-item-details strong { color: var(--site-ink); }
 .quick-history-item-actions { margin-block-start: auto; padding-block-start: .55rem; border-block-start: 1px solid var(--site-line); font-size: .87rem; }
-.site .quick-history-delete {
+[data-site-shell] .quick-history-delete {
   display: inline-flex;
   align-items: center;
   gap: .4rem;
@@ -97,7 +97,7 @@
 .quick-history-delete:hover { border-color: #cf5567; }
 .quick-history-delete:disabled { opacity: .6; cursor: default; }
 .quick-history-empty { padding: .65rem; border: 1px dashed var(--site-line); border-radius: .55rem; }
-.quick-history .record-pagination, .quick-history-list:not(:first-child) { margin-block-start: .6rem; }
+.quick-history [data-record-pagination], .quick-history-list:not(:first-child) { margin-block-start: .6rem; }
 
 @media (max-width: 760px) {
   .quick-hero { --quick-hero-image: url('/fixmate/hero-repair-480.webp'); }

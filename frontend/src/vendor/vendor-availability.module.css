@@ -10,7 +10,7 @@
   border-radius: 1rem;
   background: radial-gradient(ellipse at 20% 130%, #354d6e, transparent 70%), #151f30;
 }
-.dashboard-layout .availability-heading h1 { color: #f5f7fc; }
+[data-dashboard-shell] .availability-heading h1 { color: #f5f7fc; }
 .availability-heading p { margin: .35rem 0 0; color: #dce6f6; }
 .availability-heading-copy { flex: 1 1 12rem; min-width: 0; }
 .availability-current-date {
@@ -36,7 +36,7 @@
   background: #ffbf3829;
   color: #ffca61;
 }
-.availability-week .dashboard-panel-heading, .availability-day .dashboard-panel-heading { margin-block-end: .75rem; gap: .45rem .65rem; }
+.availability-week [data-dashboard-panel-heading], .availability-day [data-dashboard-panel-heading] { margin-block-end: .75rem; gap: .45rem .65rem; }
 .availability-week-total { color: var(--muted); font-size: .82rem; }
 .availability-days {
   display: grid;
@@ -125,7 +125,7 @@
 .availability-feedback { margin-block: 0 .65rem; color: var(--muted); }
 .availability-empty { padding: .8rem; border: 1px dashed var(--line-strong); border-radius: .6rem; }
 .availability-time-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
-.availability-time-fields .admin-record-field, .availability-time-fields input { min-width: 0; }
+.availability-time-fields [data-admin-record-field], .availability-time-fields input { min-width: 0; }
 .availability-dialog .admin-record-form { margin-block-start: .9rem; }
 @container (max-width: 560px) {
   .availability-days { grid-template-columns: repeat(4, minmax(0, 1fr)); }

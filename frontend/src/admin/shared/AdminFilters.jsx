@@ -2,6 +2,8 @@ import { useAdminLocale } from '../adminLocale'
 import AdminIconAction from './AdminIconAction'
 import { useId, useState } from 'react'
 import { label } from './adminDisplay'
+import adminStyles from '../admin.module.css'
+import recordsStyles from './records.module.css'
 
 export default function AdminFilters({ fields, filters, data, onApply }) {
   const { t } = useAdminLocale()
@@ -19,7 +21,7 @@ export default function AdminFilters({ fields, filters, data, onApply }) {
   }
 
   return (
-    <form className="dashboard-panel admin-record-filters" role="search" aria-label={t('Filters')} onSubmit={submit}>
+    <form className={`${adminStyles['dashboard-panel']} ${recordsStyles['admin-record-filters']}`} data-dashboard-panel="" role="search" aria-label={t('Filters')} onSubmit={submit}>
       {fields.map(field => {
         const { name, type = 'search', min, maxLength, options, placeholder } = field
         const value = draft[name] ?? ''
@@ -27,7 +29,7 @@ export default function AdminFilters({ fields, filters, data, onApply }) {
         const choices = typeof options === 'function' ? options(data) : options
 
         return (
-          <div className="admin-record-field" key={name}>
+          <div className={recordsStyles['admin-record-field']} data-admin-record-field="" key={name}>
             <label htmlFor={input.id}>{field.label}</label>
             {choices ? (
               <select {...input}>
@@ -42,7 +44,7 @@ export default function AdminFilters({ fields, filters, data, onApply }) {
           </div>
         )
       })}
-      <div className="admin-record-actions">
+      <div className={recordsStyles['admin-record-actions']} data-admin-record-actions="">
         <AdminIconAction icon="filter" label="Apply filters" type="submit" />
         <AdminIconAction icon="clear" label="Clear" onClick={() => {
           setDraft({})

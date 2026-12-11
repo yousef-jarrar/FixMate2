@@ -7,6 +7,7 @@ import AdminDialog from '../shared/AdminDialog'
 import AdminDownload from '../shared/AdminDownload'
 import AdminFields from '../shared/AdminFields'
 import { adminDate, amount, label } from '../shared/adminDisplay'
+import recordsStyles from '../shared/records.module.css'
 
 export default function RefundDetails({ refund, retry, onSessionExpired }) {
   const { t } = useAdminLocale()
@@ -37,7 +38,7 @@ export default function RefundDetails({ refund, retry, onSessionExpired }) {
               ] : []),
             ]} />
           )}
-          <div className="admin-record-actions">
+          <div className={recordsStyles['admin-record-actions']} data-admin-record-actions="">
             <AdminIconAction icon="close" label="Close" onClick={close} />
             {refund.status === 'pending' && (
               <>

@@ -54,7 +54,7 @@
 }
 .customer-booking-details-body dt { color: var(--muted); font-size: .8rem; }
 .customer-booking-details-body dd { margin: .18rem 0 0; min-width: 0; overflow-wrap: anywhere; }
-.customer-booking-details-body .admin-status { white-space: normal; }
+.customer-booking-details-body [data-admin-status] { white-space: normal; }
 .customer-booking-appointment {
   padding: .55rem .65rem;
   border-inline-start: 3px solid var(--fm-accent);

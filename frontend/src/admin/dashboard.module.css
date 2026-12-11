@@ -45,8 +45,8 @@
     overflow-wrap: anywhere;
 }
 
-.dashboard-layout .admin-revenue .admin-icon-button { color: #e4faeb; }
-.dashboard-layout .admin-revenue .admin-icon-button:hover { color: #fff; }
+[data-dashboard-shell] .admin-revenue .admin-icon-button { color: #e4faeb; }
+[data-dashboard-shell] .admin-revenue .admin-icon-button:hover { color: #fff; }
 
 .admin-overview-metrics {
     display: grid;
@@ -66,7 +66,7 @@
 
 .admin-revenue .admin-tile-icon { color: #e4faeb; }
 
-.dashboard-layout .admin-metric-card {
+[data-dashboard-shell] .admin-metric-card {
     display: flex;
     align-items: center;
     gap: .75rem;
@@ -79,7 +79,7 @@
     text-decoration: none;
 }
 
-.dashboard-layout .admin-metric-card:hover {
+[data-dashboard-shell] .admin-metric-card:hover {
     border-color: var(--line-strong);
     background: var(--admin-hover);
 }
@@ -159,7 +159,7 @@
 
 .admin-review-queue ul { display: grid; gap: .55rem; }
 
-.dashboard-layout .admin-review-queue a {
+[data-dashboard-shell] .admin-review-queue a {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto auto;
     align-items: center;
@@ -174,7 +174,7 @@
     text-decoration: none;
 }
 
-.dashboard-layout .admin-review-queue a:hover { background: var(--admin-hover); }
+[data-dashboard-shell] .admin-review-queue a:hover { background: var(--admin-hover); }
 .admin-review-queue .admin-tile-icon { inline-size: 2rem; block-size: 2rem; border-radius: .55rem; }
 .admin-review-queue .admin-tile-icon svg { width: 1rem; }
 .admin-review-queue strong { color: var(--admin-link); }
@@ -221,7 +221,7 @@
     margin-block-end: .85rem;
 }
 
-.dashboard-layout .admin-section-link {
+[data-dashboard-shell] .admin-section-link {
     background: var(--fm-accent);
     color: var(--fm-accent-ink);
 }
@@ -234,7 +234,7 @@
     scroll-margin-block-start: calc(var(--topbar-h) + 1rem);
 }
 
-.admin-feed-grid > .dashboard-panel { margin-block-end: 0; }
+.admin-feed-grid > [data-dashboard-panel] { margin-block-end: 0; }
 .admin-feed-item { padding: .9rem 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 .admin-feed-item:last-child { border-bottom: 0; padding-bottom: 0; }
 .admin-feed-item p { margin: .5rem 0; white-space: pre-wrap; }

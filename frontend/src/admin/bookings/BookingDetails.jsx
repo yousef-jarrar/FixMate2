@@ -3,6 +3,9 @@ import AdminIcon from '../shared/AdminIcon'
 import AdminIconAction from '../shared/AdminIconAction'
 import { adminDate, amount, label } from '../shared/adminDisplay'
 import BookingLocation from '../../shared/BookingLocation'
+import adminStyles from '../admin.module.css'
+import bookingsStyles from './bookings.module.css'
+import recordsStyles from '../shared/records.module.css'
 
 const eventLabels = {
   created: 'Booking created',
@@ -22,7 +25,7 @@ function DetailField({ label, children }) {
 }
 
 function BookingSectionTitle({ icon, id, children }) {
-  return <h2 className="booking-section-title" id={id}><AdminIcon name={icon} />{children}</h2>
+  return <h2 className={bookingsStyles['booking-section-title']} id={id}><AdminIcon name={icon} />{children}</h2>
 }
 
 function BookingFinances({ booking }) {
@@ -31,17 +34,17 @@ function BookingFinances({ booking }) {
   const refundStatus = refund?.status ?? (Number(cancellation?.refund_amount) > 0 ? 'refunded' : null)
 
   return (
-    <section className="dashboard-panel booking-detail-finances" aria-labelledby="booking-finances-title">
+    <section className={`${adminStyles['dashboard-panel']} ${bookingsStyles['booking-detail-finances']}`} data-dashboard-panel="" aria-labelledby="booking-finances-title">
       <BookingSectionTitle icon="payments" id="booking-finances-title">{t('Payment and refund')}</BookingSectionTitle>
       {payment && (
-        <dl className="booking-payment-summary">
+        <dl className={bookingsStyles['booking-payment-summary']}>
           <DetailField label={t('Payment status')}>
-            <span className="admin-status" data-status={payment.status}>{t(label(payment.status))}</span>
+            <span className={recordsStyles['admin-status']} data-admin-status="" data-status={payment.status}>{t(label(payment.status))}</span>
           </DetailField>
           <DetailField label={t('Remaining amount')}><bdi>{amount(payment.remaining_amount)}</bdi></DetailField>
         </dl>
       )}
-      <dl className="booking-detail-fields">
+      <dl className={bookingsStyles['booking-detail-fields']}>
         {!payment && <DetailField label={t('Payment status')}>{t('No payment recorded')}</DetailField>}
         {payment && (
           <>
@@ -84,20 +87,20 @@ function BookingFinances({ booking }) {
 export default function BookingDetails({ booking }) {
   const { t } = useAdminLocale()
   return (
-    <div className="booking-detail">
+    <div className={bookingsStyles['booking-detail']}>
       {booking.archived_at && (
-        <p className="dashboard-message booking-archived" role="status">
+        <p className={`${adminStyles['dashboard-message']} ${bookingsStyles['booking-archived']}`} data-dashboard-message="" role="status">
           <strong>{t('Archived')}</strong> <BookingTime value={booking.archived_at} />
         </p>
       )}
-      <header className="booking-detail-hero">
-        <div className="booking-hero-meta">
+      <header className={bookingsStyles['booking-detail-hero']}>
+        <div className={bookingsStyles['booking-hero-meta']}>
           <span><AdminIcon name="bookings" size={18} />{t('Booking #{id}', { id: booking.id })}</span>
-          <span className="admin-status" data-status={booking.status}>{t(label(booking.status))}</span>
+          <span className={recordsStyles['admin-status']} data-admin-status="" data-status={booking.status}>{t(label(booking.status))}</span>
         </div>
         <h1 dir="auto">{booking.service_name || t('Booking details')}</h1>
-        {booking.service_description && <p className="booking-service-description" dir="auto">{booking.service_description}</p>}
-        <dl className="booking-detail-summary">
+        {booking.service_description && <p className={bookingsStyles['booking-service-description']} dir="auto">{booking.service_description}</p>}
+        <dl className={bookingsStyles['booking-detail-summary']}>
           <DetailField label={t('Visit date and time')}>
             <BookingTime value={booking.booking_date} />
             {booking.start_time && booking.end_time && (
@@ -108,10 +111,10 @@ export default function BookingDetails({ booking }) {
           {Number(booking.rapid_fee) > 0 && <DetailField label={t('Quick repair fee')}><bdi>{amount(booking.rapid_fee)}</bdi></DetailField>}
         </dl>
       </header>
-      <div className="booking-detail-grid">
-        <section className="dashboard-panel booking-detail-visit" aria-labelledby="booking-participants-title">
+      <div className={bookingsStyles['booking-detail-grid']}>
+        <section className={`${adminStyles['dashboard-panel']} ${bookingsStyles['booking-detail-visit']}`} data-dashboard-panel="" aria-labelledby="booking-participants-title">
           <BookingSectionTitle icon="users" id="booking-participants-title">{t('Participants')}</BookingSectionTitle>
-          <dl className="booking-detail-fields booking-people">
+          <dl className={`${bookingsStyles['booking-detail-fields']} ${bookingsStyles['booking-people']}`}>
             <DetailField label={t('Customer')}>
               <bdi>{booking.customer_name || '-'}</bdi>
               {booking.customer_email && <small><bdi>{booking.customer_email}</bdi></small>}
@@ -121,17 +124,17 @@ export default function BookingDetails({ booking }) {
               {booking.technician_email && <small><bdi>{booking.technician_email}</bdi></small>}
             </DetailField>
           </dl>
-          {(booking.visit_area || booking.location) && <div className="booking-visit-location">
+          {(booking.visit_area || booking.location) && <div className={bookingsStyles['booking-visit-location']}>
             <h3><AdminIcon name="pin" size={18} />{t('Visit location')}</h3>
             {booking.visit_area && <p dir="auto">{booking.visit_area}</p>}
             <BookingLocation location={booking.location} />
           </div>}
         </section>
         <BookingFinances booking={booking} />
-        <section className="dashboard-panel booking-detail-history" aria-labelledby="booking-timeline-title">
+        <section className={`${adminStyles['dashboard-panel']} ${bookingsStyles['booking-detail-history']}`} data-dashboard-panel="" aria-labelledby="booking-timeline-title">
           <BookingSectionTitle icon="refunds" id="booking-timeline-title">{t('Timeline')}</BookingSectionTitle>
           {booking.timeline.length > 0 ? (
-            <ol className="booking-timeline">
+            <ol className={bookingsStyles['booking-timeline']}>
               {booking.timeline.map(({ event, at }) => (
                 <li key={event}>
                   <strong>{t(eventLabels[event] ?? event)}</strong>
@@ -140,7 +143,7 @@ export default function BookingDetails({ booking }) {
               ))}
             </ol>
           ) : <p>{t('No events recorded.')}</p>}
-          {(booking.cancelled_by || booking.cancellation_penalty != null) && <dl className="booking-detail-fields">
+          {(booking.cancelled_by || booking.cancellation_penalty != null) && <dl className={bookingsStyles['booking-detail-fields']}>
             {booking.cancelled_by && <DetailField label={t('Cancelled by')}><bdi>{booking.cancelled_by}</bdi></DetailField>}
             {booking.cancellation_penalty != null && (
               <DetailField label={t('Cancellation penalty')}>{amount(booking.cancellation_penalty)}</DetailField>

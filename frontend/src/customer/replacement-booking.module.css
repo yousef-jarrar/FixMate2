@@ -1,5 +1,5 @@
 .replacement-page, .replacement-form { display: grid; gap: 1rem; min-inline-size: 0; }
-.replacement-page .dashboard-panel, .replacement-page .dashboard-message { margin: 0; }
+.replacement-page [data-dashboard-panel], .replacement-page [data-dashboard-message] { margin: 0; }
 .replacement-hero { padding: clamp(1rem, 3vw, 1.8rem); border-inline-start: .25rem solid var(--site-mint); border-radius: 1rem; background: #192435; color: #f8f8fb; }
 .replacement-hero a { display: inline-block; margin-block-end: .5rem; color: #ffd273; text-decoration: underline; }
 .replacement-hero p, .replacement-deposit p, .replacement-draft p { margin: .3rem 0 0; }

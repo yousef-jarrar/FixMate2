@@ -8,6 +8,10 @@ import useSiteLanguage from '../shared/useSiteLanguage'
 import useAuth from '../useAuth'
 import CustomerBookingActions from './CustomerBookingActions'
 import CustomerQueryState from './CustomerQueryState'
+import quickRepairStyles from './quick-repair.module.css'
+import homeMaintenanceHouseStyles from '../site/home-maintenance-house.module.css'
+import siteStyles from '../site/site.module.css'
+import techniciansStyles from '../site/technicians.module.css'
 
 export default function QuickRepairHistory({ history, onPageChange, money, clock }) {
   const { t } = useSiteLanguage()
@@ -50,48 +54,48 @@ export default function QuickRepairHistory({ history, onPageChange, money, clock
     }
   }
 
-  return <section className="quick-card quick-history" id="quick-history">
-    <div className="site-section-heading">
+  return <section className={`${quickRepairStyles['quick-card']} ${quickRepairStyles['quick-history']}`} id="quick-history">
+    <div className={`${quickRepairStyles['site-section-heading']} ${homeMaintenanceHouseStyles['site-section-heading']} ${siteStyles['site-section-heading']}`}>
       <h2>{t('Quick repair requests')}</h2>
-      <button className="quick-secondary" type="button" onClick={refresh} disabled={history.status === 'loading'}>
+      <button className={quickRepairStyles['quick-secondary']} type="button" onClick={refresh} disabled={history.status === 'loading'}>
         <AdminIcon name="retry" size={17} />{t('Refresh')}
       </button>
     </div>
-    {feedback && <p className={feedback.error ? 'quick-alert' : 'quick-success'} role={feedback.error ? 'alert' : 'status'}>{t(feedback.message)}</p>}
+    {feedback && <p className={feedback.error ? quickRepairStyles['quick-alert'] : quickRepairStyles['quick-success']} role={feedback.error ? 'alert' : 'status'}>{t(feedback.message)}</p>}
     {(history.status !== 'loading' || !page) && <CustomerQueryState query={history} loading="Loading requests." error="Could not load your requests." />}
-    {page && (page.data.length > 0 ? <ul className="quick-history-list">
+    {page && (page.data.length > 0 ? <ul className={quickRepairStyles['quick-history-list']}>
       {page.data.map(item => {
         const status = item.booking_id ? 'booked' : item.expired ? 'expired' : 'pending'
-        return <li className="quick-history-item" key={item.id}>
-          <div className="quick-history-item-head">
-            <span className="quick-history-icon"><AdminIcon name="tool" size={20} /></span>
+        return <li className={quickRepairStyles['quick-history-item']} key={item.id}>
+          <div className={quickRepairStyles['quick-history-item-head']}>
+            <span className={quickRepairStyles['quick-history-icon']}><AdminIcon name="tool" size={20} /></span>
             <div>
               <h3><bdi>{item.service?.name ?? t('Quick repair')}</bdi></h3>
               <p><bdi>#{item.id}</bdi> · <bdi>{item.area}</bdi></p>
             </div>
-            <span className="quick-status" data-status={status}>
+            <span className={quickRepairStyles['quick-status']} data-status={status}>
               <AdminIcon name={status === 'booked' ? 'check' : status === 'expired' ? 'close' : 'bookings'} size={14} />
               {t(status === 'booked' ? 'Booking created' : status === 'expired' ? 'Expired' : 'Waiting for a technician')}
             </span>
           </div>
-          <div className="quick-history-item-details">
+          <div className={quickRepairStyles['quick-history-item-details']}>
             {Number(item.rapid_fee) > 0 && <span>{t('Quick repair fee')} <strong><bdi>{money.format(item.rapid_fee)}</bdi></strong></span>}
             {status === 'pending' && <span>{t('Respond by')} <strong><bdi>{clock.format(new Date(item.expires_at))}</bdi></strong></span>}
           </div>
-          {status === 'booked' && <div className="quick-history-item-actions">
+          {status === 'booked' && <div className={quickRepairStyles['quick-history-item-actions']}>
             {item.booking && <CustomerBookingActions booking={item.booking} onChanged={refresh} fromNotification />}
-            <Link className="site-text-link" to={'/profile/bookings?booking=' + item.booking_id}>
+            <Link className={`${siteStyles['site-text-link']} ${techniciansStyles['site-text-link']}`} to={'/profile/bookings?booking=' + item.booking_id}>
               {t('View booking')} <bdi>#{item.booking_id}</bdi>
             </Link>
           </div>}
-          {status === 'expired' && <div className="quick-history-item-actions">
-            <button className="quick-history-delete" type="button" disabled={removing !== null || history.status === 'loading'} onClick={() => remove(item)}>
+          {status === 'expired' && <div className={quickRepairStyles['quick-history-item-actions']}>
+            <button className={quickRepairStyles['quick-history-delete']} type="button" disabled={removing !== null || history.status === 'loading'} onClick={() => remove(item)}>
               <AdminIcon name="delete" size={17} />{t(removing === item.id ? 'Deleting request…' : 'Delete request')}
             </button>
           </div>}
         </li>
       })}
-    </ul> : <p className="quick-history-empty">{t('No quick requests yet.')}</p>)}
+    </ul> : <p className={quickRepairStyles['quick-history-empty']}>{t('No quick requests yet.')}</p>)}
     {page?.last_page > 1 && <RecordPagination pagination={page} label="Quick repair pages" onPageChange={onPageChange} />}
   </section>
 }

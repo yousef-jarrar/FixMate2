@@ -6,6 +6,10 @@ import AdminIcon from '../admin/shared/AdminIcon'
 import useSiteLanguage from '../shared/useSiteLanguage'
 import LocationMap from '../shared/LocationMap'
 import DiagnosisResults, { DiagnosisOffers } from './DiagnosisResults'
+import diagnosisStyles from '../site/diagnosis.module.css'
+import homeSectionsStyles from '../site/home-sections.module.css'
+import siteStyles from '../site/site.module.css'
+import techniciansStyles from '../site/technicians.module.css'
 
 const photoTypes = ['image/jpeg', 'image/png', 'image/webp']
 
@@ -124,26 +128,26 @@ export default function DiagnosisPage() {
   }
 
   return <>
-    <form className="diagnosis-card diagnosis-form" onSubmit={submit} aria-busy={busy}>
-      <div className="diagnosis-form-heading"><span className="diagnosis-icon"><AdminIcon name="sparkles" /></span>
+    <form className={`${diagnosisStyles['diagnosis-card']} ${diagnosisStyles['diagnosis-form']}`} onSubmit={submit} aria-busy={busy}>
+      <div className={diagnosisStyles['diagnosis-form-heading']}><span className={diagnosisStyles['diagnosis-icon']}><AdminIcon name="sparkles" /></span>
         <h3>{t('What problem did you notice?')}</h3>
       </div>
       <label>{t('Description')}
         <textarea name="problem" maxLength={1000} rows={3} placeholder={t('Example: The AC runs but does not cool.')} disabled={busy} />
       </label>
       <input ref={upload} name="image" type="file" accept="image/jpeg,image/png,image/webp" hidden disabled={busy} onChange={changePhoto} />
-      <div className="diagnosis-upload">
+      <div className={diagnosisStyles['diagnosis-upload']}>
         {preview ? <img src={preview.url} alt={t('Attached photo preview')} width="60" height="60" />
-          : <span className="diagnosis-icon"><AdminIcon name="image" /></span>}
-        <div>{preview && <p className="diagnosis-photo-name" dir="auto">{preview.name}</p>}
+          : <span className={diagnosisStyles['diagnosis-icon']}><AdminIcon name="image" /></span>}
+        <div>{preview && <p className={diagnosisStyles['diagnosis-photo-name']} dir="auto">{preview.name}</p>}
           <button ref={choosePhoto} type="button" onClick={() => upload.current.click()} disabled={busy}>
             {t(preview ? 'Change photo' : 'Attach a photo')}
           </button>
           {!preview && <small>{t('JPG, PNG, or WebP up to 5 MB')}</small>}
         </div>
-        {preview && <button className="diagnosis-remove" type="button" onClick={removePhoto} disabled={busy}>{t('Remove photo')}</button>}
+        {preview && <button className={diagnosisStyles['diagnosis-remove']} type="button" onClick={removePhoto} disabled={busy}>{t('Remove photo')}</button>}
       </div>
-      <div className="diagnosis-fields">
+      <div className={diagnosisStyles['diagnosis-fields']}>
         <label>{t('City')}
           <select name="city" value={city} required disabled={busy || !areas.data} onChange={event => {
             setCity(event.target.value)
@@ -161,39 +165,39 @@ export default function DiagnosisPage() {
             <option key={arabic} value={language === 'ar' ? arabic : english} />)}</datalist>
         </label>
       </div>
-      {city && <details className="diagnosis-map" onToggle={event => setMapOpen(event.currentTarget.open)}>
+      {city && <details className={diagnosisStyles['diagnosis-map']} onToggle={event => setMapOpen(event.currentTarget.open)}>
         <summary>{t('Pin a visit location (optional)')}{position && <span> · {t('Visit location pinned')}</span>}</summary>
         {mapOpen && <>
           <p>{t('Pin an address to compare approximate distances, or continue using your city and area.')}</p>
           <LocationMap position={position} onPick={busy ? undefined : pickPosition} />
-          {position && <button type="button" className="diagnosis-pin-remove" disabled={busy} onClick={() => setPosition(null)}>{t('Remove pin')}</button>}
+          {position && <button type="button" className={diagnosisStyles['diagnosis-pin-remove']} disabled={busy} onClick={() => setPosition(null)}>{t('Remove pin')}</button>}
         </>}
       </details>}
-      {areas.status === 'error' && <div className="diagnosis-location-row">
+      {areas.status === 'error' && <div className={diagnosisStyles['diagnosis-location-row']}>
         <p role="alert">{t('Could not load cities.')}</p>
         <button type="button" onClick={areas.retry}>{t('Try again')}</button>
       </div>}
-      <button className="site-button diagnosis-submit" disabled={busy || !areas.data}>
+      <button className={`${siteStyles['site-button']} ${diagnosisStyles['diagnosis-submit']}`} data-site-button="" disabled={busy || !areas.data}>
         <AdminIcon name="sparkles" size={19} />{busy ? t('Analyzing.') : t('Analyze issue')}
       </button>
-      {error && <p className="diagnosis-error" role="alert">{t(error)}</p>}
+      {error && <p className={diagnosisStyles['diagnosis-error']} role="alert">{t(error)}</p>}
     </form>
-    {(busy || hasOutput) && <section className="diagnosis-result" aria-label={t('Diagnosis result')} ref={resultsStart} tabIndex={-1}>
-      {busy && <div className="diagnosis-card diagnosis-loading" role="status">
-        <span className="diagnosis-icon" aria-hidden="true"><AdminIcon name="sparkles" size={20} /></span>
+    {(busy || hasOutput) && <section className={`${diagnosisStyles['diagnosis-result']} ${homeSectionsStyles['diagnosis-result']}`} aria-label={t('Diagnosis result')} ref={resultsStart} tabIndex={-1}>
+      {busy && <div className={`${diagnosisStyles['diagnosis-card']} ${diagnosisStyles['diagnosis-loading']}`} role="status">
+        <span className={diagnosisStyles['diagnosis-icon']} aria-hidden="true"><AdminIcon name="sparkles" size={20} /></span>
         <div>
           <strong>{t('Analyzing.')}</strong>
           <p>{t(offers ? 'The AI is still analyzing your issue.' : 'Finding nearby technicians and analyzing the issue.')}</p>
         </div>
-        <span className="diagnosis-loading-track" aria-hidden="true" />
+        <span className={diagnosisStyles['diagnosis-loading-track']} aria-hidden="true" />
       </div>}
       {displayedOffers?.visit_area && <DiagnosisOffers result={displayedOffers} preliminary={!useFinalOffers || result?.analysis_source === 'catalog'} pending={busy}>
-        <div className="diagnosis-progress">
-          {analysisError && <p className="diagnosis-error" role="alert">{t(analysisError)}</p>}
-          {result && <p role="status"><a className="site-text-link" href={'#' + analysisHeading}>{t(result.analysis_source === 'catalog' ? 'See preliminary review' : 'See the diagnosis')}</a></p>}
+        <div className={diagnosisStyles['diagnosis-progress']}>
+          {analysisError && <p className={diagnosisStyles['diagnosis-error']} role="alert">{t(analysisError)}</p>}
+          {result && <p role="status"><a className={`${siteStyles['site-text-link']} ${techniciansStyles['site-text-link']}`} href={'#' + analysisHeading}>{t(result.analysis_source === 'catalog' ? 'See preliminary review' : 'See the diagnosis')}</a></p>}
         </div>
       </DiagnosisOffers>}
-      {outOfScope ? <div className="diagnosis-card">
+      {outOfScope ? <div className={diagnosisStyles['diagnosis-card']}>
         <h3>{t('Home maintenance requests only')}</h3>
         <p>{t('Describe a problem at home or attach a photo that shows the issue.')}</p>
       </div> : result && <DiagnosisResults result={result} headingId={analysisHeading} />}

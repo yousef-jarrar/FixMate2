@@ -1,3 +1,8 @@
+import adminStyles from '../admin/admin.module.css'
+import recordsStyles from '../admin/shared/records.module.css'
+import bookingNoticeStyles from './booking-notice.module.css'
+import siteStyles from '../site/site.module.css'
+import techniciansStyles from '../site/technicians.module.css'
 import useSiteLanguage from '../shared/useSiteLanguage'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -9,15 +14,15 @@ import RecordPagination from './RecordPagination'
 import { getNotifications, markNotificationsRead, notificationsUrl } from '../api/notifications'
 import CustomerBookingActions from '../customer/CustomerBookingActions'
 import VendorNotificationInbox from '../vendor/VendorNotificationInbox'
-import './booking-actions.css'
+import bookingActionsStyles from './booking-actions.module.css'
 
 const columns = (t, language, retry) => [
   ['Notification', item => <strong dir="auto">{item.title}</strong>],
   ['Details', item => <>
     <span dir="auto">{item.message}</span>
-    {(item.booking_approved || item.booking_replacement_available) && <div className="notification-booking">
+    {(item.booking_approved || item.booking_replacement_available) && <div className={bookingActionsStyles['notification-booking']}>
       {item.booking && <CustomerBookingActions booking={item.booking} onChanged={retry} fromNotification />}
-      <Link className="site-text-link" to={item.booking ? '/profile/bookings?booking=' + item.booking.id : '/profile/bookings'}>
+      <Link className={`${siteStyles['site-text-link']} ${techniciansStyles['site-text-link']}`} to={item.booking ? '/profile/bookings?booking=' + item.booking.id : '/profile/bookings'}>
         {t(item.booking ? 'View booking' : 'My bookings')}
       </Link>
     </div>}
@@ -83,10 +88,10 @@ export default function NotificationsPage({ vendor = false }) {
     error={error} marking={marking} onMarkRead={markRead} onPageChange={changePage} unread={unread} filters={activeFilters} onSearch={updateSearch} />
 
   return <>
-    <header className="dashboard-heading"><h1>{t('Notifications')}</h1></header>
-    <section className="dashboard-panel booking-actions-table">
+    <header className={adminStyles['dashboard-heading']} data-dashboard-heading=""><h1>{t('Notifications')}</h1></header>
+    <section className={`${adminStyles['dashboard-panel']} ${bookingActionsStyles['booking-actions-table']} ${bookingNoticeStyles['booking-actions-table']}`} data-dashboard-panel="">
       {!inbox && query.status === 'loading' && <p role="status">{t('Loading notifications.')}</p>}
-      {query.status === 'error' && <div className="admin-record-actions"><p role="alert">{t('Could not load notifications.')}</p><AdminIconAction icon="retry" label="Try again" onClick={retry} /></div>}
+      {query.status === 'error' && <div className={recordsStyles['admin-record-actions']} data-admin-record-actions=""><p role="alert">{t('Could not load notifications.')}</p><AdminIconAction icon="retry" label="Try again" onClick={retry} /></div>}
       {inbox && <>
         {inbox.unread > 0 && <AdminIconAction icon="check" label="Mark notifications as read" disabled={marking} onClick={markRead} />}
         {error && <p role="alert">{error}</p>}

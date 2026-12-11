@@ -7,6 +7,9 @@ import useAuth from '../useAuth'
 import VendorOfferDialog from './VendorOfferDialog'
 import RecordPagination from '../shared/RecordPagination'
 import useVendorListing from './useVendorListing'
+import adminStyles from '../admin/admin.module.css'
+import recordsStyles from '../admin/shared/records.module.css'
+import vendorServicesStyles from './vendor-services.module.css'
 
 const statusLabels = { active: 'Active', inactive: 'Archived', pending: 'Pending review', rejected: 'Rejected' }
 
@@ -61,12 +64,12 @@ export default function VendorServicesPage() {
   }
 
   const columns = [
-    ['Service', offer => <div className="vendor-offer-info">{offer.image_url && <img className="vendor-offer-image" src={offer.image_url} alt="" loading="lazy" decoding="async" />}
+    ['Service', offer => <div className={vendorServicesStyles['vendor-offer-info']}>{offer.image_url && <img className={vendorServicesStyles['vendor-offer-image']} src={offer.image_url} alt="" loading="lazy" decoding="async" />}
       <div><strong dir="auto">{offer.name}</strong><p dir="auto">{offer.description}</p>
-      {offer.status === 'rejected' && offer.rejection_reason && <p className="vendor-rejection-note" dir="auto">{offer.rejection_reason}</p>}</div></div>],
+      {offer.status === 'rejected' && offer.rejection_reason && <p className={vendorServicesStyles['vendor-rejection-note']} dir="auto">{offer.rejection_reason}</p>}</div></div>],
     ['Price', offer => <bdi>{offer.price} {t("JOD")}</bdi>],
     ['Duration', offer => offer.duration_minutes && <bdi>{offer.duration_minutes} {t("min")}</bdi>],
-    ['Status', offer => <span className="admin-status" data-status={offer.status}>{t(statusLabels[offer.status] ?? offer.status)}</span>],
+    ['Status', offer => <span className={recordsStyles['admin-status']} data-admin-status="" data-status={offer.status}>{t(statusLabels[offer.status] ?? offer.status)}</span>],
     ['Actions', offer => {
       if (offer.can_resubmit_suggestion) {
         return <AdminIconAction icon="edit" label="Edit rejected suggestion" showLabel aria-haspopup="dialog"
@@ -75,7 +78,7 @@ export default function VendorServicesPage() {
       if (offer.status !== 'active') return null
 
       return (
-        <div className="admin-record-actions">
+        <div className={recordsStyles['admin-record-actions']} data-admin-record-actions="">
           <AdminIconAction icon="edit" label="Edit offer" disabled={saving} onClick={() => select({ offer })} />
           <AdminIconAction icon="archive" label="Archive offer" danger disabled={saving}
             onClick={() => changeOffer(() => archiveVendorOffer(offer.id), 'Offer archived.')} />
@@ -86,22 +89,22 @@ export default function VendorServicesPage() {
 
   return (
     <div aria-busy={saving}>
-      <header className="dashboard-heading">
+      <header className={adminStyles['dashboard-heading']} data-dashboard-heading="">
         <h1>{t('My services')}</h1>
-        <div className="admin-record-actions">
-          <AdminIconAction className="vendor-primary-action" icon="plus" label="Add service" aria-haspopup="dialog" showLabel disabled={saving} onClick={() => select({})} />
+        <div className={recordsStyles['admin-record-actions']} data-admin-record-actions="">
+          <AdminIconAction className={vendorServicesStyles['vendor-primary-action']} icon="plus" label="Add service" aria-haspopup="dialog" showLabel disabled={saving} onClick={() => select({})} />
           <AdminIconAction icon="requests" label="Suggest a new service" aria-haspopup="dialog" showLabel disabled={saving} onClick={() => select({ suggestion: true })} />
         </div>
       </header>
-      {notice && <p className="dashboard-message" role="status">{t(notice)}</p>}
-      {error && !selection && <p className="dashboard-message admin-record-error" role="alert">{t(error)}</p>}
-      <section className="dashboard-panel admin-record-results vendor-responsive-records" aria-labelledby="vendor-offers-title">
-        <header className="dashboard-panel-heading vendor-section-heading">
+      {notice && <p className={adminStyles['dashboard-message']} data-dashboard-message="" role="status">{t(notice)}</p>}
+      {error && !selection && <p className={`${adminStyles['dashboard-message']} ${recordsStyles['admin-record-error']}`} data-dashboard-message="" role="alert">{t(error)}</p>}
+      <section className={`${adminStyles['dashboard-panel']} ${recordsStyles['admin-record-results']} ${vendorServicesStyles['vendor-responsive-records']}`} data-dashboard-panel="" aria-labelledby="vendor-offers-title">
+        <header className={`${adminStyles['dashboard-panel-heading']} ${vendorServicesStyles['vendor-section-heading']}`} data-dashboard-panel-heading="">
           <h2 id="vendor-offers-title">{t('Your offers')}</h2>
-          {offers.pagination && <span className="vendor-result-count">{offers.pagination.total} {t(offers.pagination.total === 1 ? 'offer' : 'offers')}</span>}
+          {offers.pagination && <span className={vendorServicesStyles['vendor-result-count']}>{offers.pagination.total} {t(offers.pagination.total === 1 ? 'offer' : 'offers')}</span>}
         </header>
         {offers.loading && <p role="status">{t("Loading your offers.")}</p>}
-        {offers.error && <div className="dashboard-message"><p role="alert">{t(offers.error)}</p>
+        {offers.error && <div className={adminStyles['dashboard-message']} data-dashboard-message=""><p role="alert">{t(offers.error)}</p>
           <AdminIconAction icon="retry" label="Try again" onClick={() => setRevision(value => value + 1)} /></div>}
         {offers.items && <AdminTable label={t('Your offers')} columns={columns.map(([heading, cell]) => [t(heading), cell])} rows={offers.items} emptyMessage={t('You have no offers yet.')} />}
         <RecordPagination pagination={offers.pagination} label="Offer pages" onPageChange={setPage} />

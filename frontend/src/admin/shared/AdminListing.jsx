@@ -4,6 +4,8 @@ import { useSearchParams } from 'react-router-dom'
 import useAdminQuery from '../useAdminQuery'
 import AdminFilters from './AdminFilters'
 import AdminRequestStatus from './AdminRequestStatus'
+import adminStyles from '../admin.module.css'
+import recordsStyles from './records.module.css'
 
 function AdminPagination({ pagination, filters }) {
   const { t } = useAdminLocale()
@@ -19,7 +21,7 @@ function AdminPagination({ pagination, filters }) {
   if (last <= 1) return null
 
   return (
-    <nav className="admin-record-actions admin-record-pagination" aria-label={t('Pagination')}>
+    <nav className={`${recordsStyles['admin-record-actions']} ${recordsStyles['admin-record-pagination']}`} data-admin-record-actions="" aria-label={t('Pagination')}>
       {current > 1 && <AdminIconAction icon="back" label="Previous" directional to={pageLink(current - 1)} rel="prev" />}
       <span>{t('Page {current} of {last}', { current, last })}</span>
       {current < last && <AdminIconAction icon="next" label="Next" directional to={pageLink(current + 1)} rel="next" />}
@@ -48,7 +50,7 @@ export default function AdminListing({ title, endpoint, fields = [], onSessionEx
 
   return (
     <>
-      <header className="dashboard-heading">
+      <header className={adminStyles['dashboard-heading']} data-dashboard-heading="">
         <h1>{title}</h1>
         {data && headerAction?.(data, retry)}
       </header>
@@ -59,7 +61,7 @@ export default function AdminListing({ title, endpoint, fields = [], onSessionEx
       {data && (
         <>
           {summary?.(data)}
-          <section className="dashboard-panel admin-record-results" aria-label={`${title} results`}>
+          <section className={`${adminStyles['dashboard-panel']} ${recordsStyles['admin-record-results']}`} data-dashboard-panel="" aria-label={`${title} results`}>
             <p>{data.pagination.total} {data.pagination.total === 1 ? t('result') : t('results')}</p>
             {children({ data, retry, search: search.toString() })}
             <AdminPagination pagination={data.pagination} filters={filters} />

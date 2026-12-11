@@ -2,6 +2,8 @@ import useSiteLanguage from '../shared/useSiteLanguage'
 import { useState } from 'react'
 import useAuth from '../useAuth'
 import useAdminQuery from '../admin/useAdminQuery'
+import accountEntryStyles from './account-entry.module.css'
+import authStyles from '../App.module.css'
 
 export default function TechnicianApplicationForm({ onSubmit, saving, errors }) {
   const { t } = useSiteLanguage()
@@ -21,7 +23,7 @@ export function TechnicianApplicationFields({ errors, requireCountry = false }) 
   const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Amman', dateStyle: 'short' }).format(new Date())
 
   function fieldError(name) {
-    return errors[name] && <small id={`${name}-error`} className="auth-error">{errors[name][0]}</small>
+    return errors[name] && <small id={`${name}-error`} className={`${authStyles['auth-error']} ${accountEntryStyles['auth-error']}`}>{errors[name][0]}</small>
   }
 
   function errorProps(name) {

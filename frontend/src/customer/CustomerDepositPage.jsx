@@ -1,3 +1,10 @@
+import adminStyles from '../admin/admin.module.css'
+import recordsStyles from '../admin/shared/records.module.css'
+import customerStyles from './customer.module.css'
+import bookingNoticeStyles from '../shared/booking-notice.module.css'
+import siteStyles from '../site/site.module.css'
+import techniciansStyles from '../site/technicians.module.css'
+import vendorAvailabilityStyles from '../vendor/vendor-availability.module.css'
 import BookingNotice from '../shared/BookingNotice'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
@@ -8,7 +15,7 @@ import { bookingAlert } from '../shared/bookingDialogs'
 import useSiteLanguage from '../shared/useSiteLanguage'
 import useAuth from '../useAuth'
 import CustomerQueryState from './CustomerQueryState'
-import './checkout.css'
+import checkoutStyles from './checkout.module.css'
 
 export default function CustomerDepositPage() {
   const { t, language } = useSiteLanguage()
@@ -70,18 +77,18 @@ export default function CustomerDepositPage() {
     }
   }
 
-  return <div className="payment-page">
-    <Link className="site-text-link" to={bookingLink}>{t('My bookings')}</Link>
-    <header className="payment-heading">
+  return <div className={checkoutStyles['payment-page']}>
+    <Link className={`${siteStyles['site-text-link']} ${techniciansStyles['site-text-link']}`} to={bookingLink}>{t('My bookings')}</Link>
+    <header className={`${checkoutStyles['payment-heading']} ${bookingNoticeStyles['payment-heading']}`}>
       <h1>{t(balance ? 'Pay the remaining balance' : 'Confirm booking and pay')}</h1>
       <BookingNotice><p>{t(balance ? 'Pay the remaining amount after the visit is complete.' : 'Pay the deposit to confirm the booking.')}</p></BookingNotice>
     </header>
     <CustomerQueryState query={query} loading="Loading bookings." error="Could not load your bookings." />
     {query.status === 'ready' && !booking && <p role="status">{t('Booking unavailable.')}</p>}
-    {booking && <div className="payment-grid" aria-busy={busy}>
-      <section className="dashboard-panel payment-panel">
+    {booking && <div className={checkoutStyles['payment-grid']} aria-busy={busy}>
+      <section className={`${adminStyles['dashboard-panel']} ${checkoutStyles['payment-panel']}`} data-dashboard-panel="">
         <h2>{t('Booking summary')}</h2>
-        <dl className="payment-summary">
+        <dl className={checkoutStyles['payment-summary']}>
           <div><dt>{t('Service')}</dt><dd dir="auto">{booking.service_name}</dd></div>
           <div><dt>{t('Technician')}</dt><dd dir="auto">{booking.technician}</dd></div>
           <div><dt>{t('Appointment (Amman)')}</dt><dd><bdi>{booking.booking_date} · {booking.start_time.slice(0, 5)}</bdi></dd></div>
@@ -94,24 +101,24 @@ export default function CustomerDepositPage() {
             : booking.deposit_amount !== null && <div><dt>{t('Remaining after deposit')}</dt><dd><bdi>{money.format(booking.balance_due)}</bdi></dd></div>}
         </dl>
       </section>
-      <section className="dashboard-panel payment-panel">
+      <section className={`${adminStyles['dashboard-panel']} ${checkoutStyles['payment-panel']}`} data-dashboard-panel="">
         <h2>{t('Payment confirmation')}</h2>
-        <div className="payment-amount"><span>{t(balance ? 'Remaining balance' : 'Deposit')}</span>
+        <div className={checkoutStyles['payment-amount']}><span>{t(balance ? 'Remaining balance' : 'Deposit')}</span>
           <strong>{payableAmount === null ? '—' : <bdi>{money.format(payableAmount)}</bdi>}</strong>
         </div>
-        {canPay ? <form onSubmit={pay} autoComplete="off" className="admin-record-form payment-form">
+        {canPay ? <form onSubmit={pay} autoComplete="off" className={`${recordsStyles['admin-record-form']} ${vendorAvailabilityStyles['admin-record-form']} ${checkoutStyles['payment-form']}`}>
           <BookingNotice><p>{t('The test card is already filled in. No real money is charged.')}</p></BookingNotice>
-          <label className="admin-record-field">{t('Name on the test card')}
+          <label className={recordsStyles['admin-record-field']} data-admin-record-field="">{t('Name on the test card')}
             <input name="card_name" defaultValue={t('Tekram test card')} required maxLength={100} disabled={busy} />
           </label>
-          <label className="admin-record-field">{t('Test card number')}
+          <label className={recordsStyles['admin-record-field']} data-admin-record-field="">{t('Test card number')}
             <input name="card_number" defaultValue="4242 4242 4242 4242" dir="ltr" inputMode="numeric" readOnly />
           </label>
-          <button type="submit" className="customer-action payment-submit" disabled={busy}>
+          <button type="submit" className={`${customerStyles['customer-action']} ${checkoutStyles['payment-submit']}`} data-customer-action="" disabled={busy}>
             {t(busy ? 'Processing payment…' : 'Pay')} <bdi>{money.format(payableAmount)}</bdi>
           </button>
-          {secondsLeft !== null && <p className="payment-deadline">{t('Time left to pay')} <bdi role="timer">{Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, '0')}</bdi></p>}
-        </form> : alreadyPaid ? <Link className="site-text-link" to={invoiceLink}>{t('View invoice')}</Link>
+          {secondsLeft !== null && <p className={checkoutStyles['payment-deadline']}>{t('Time left to pay')} <bdi role="timer">{Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, '0')}</bdi></p>}
+        </form> : alreadyPaid ? <Link className={`${siteStyles['site-text-link']} ${techniciansStyles['site-text-link']}`} to={invoiceLink}>{t('View invoice')}</Link>
           : <p role="status">{t(booking.status === 'expired' || secondsLeft === 0 ? 'The deposit payment window ended.'
             : balance ? 'Both parties must confirm completion before the remaining balance can be paid.'
               : booking.awaiting_deposit && booking.deposit_amount === null ? 'The admin has not set the deposit percentage yet.'

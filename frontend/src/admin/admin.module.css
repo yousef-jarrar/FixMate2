@@ -1,8 +1,8 @@
 @import url("https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap");
 
-html:has(.dashboard-layout) { font-size: 16px; }
+html:has([data-dashboard-shell]) { font-size: 16px; }
 
-.dashboard-layout {
+[data-dashboard-shell] {
   --page: #f7f7f4;
   --panel: #fff;
   --admin-field: #f3f5f9;
@@ -33,7 +33,7 @@ html:has(.dashboard-layout) { font-size: 16px; }
   letter-spacing: normal;
 }
 
-.dashboard-layout[data-theme="dark"] {
+[data-dashboard-shell][data-theme="dark"] {
   --page: #111827;
   --panel: #1c283b;
   --admin-field: #172235;
@@ -51,12 +51,12 @@ html:has(.dashboard-layout) { font-size: 16px; }
   color-scheme: dark;
 }
 
-.dashboard-layout, .dashboard-layout * { box-sizing: border-box; }
-.dashboard-layout a { color: var(--admin-link); text-decoration: none; }
-.dashboard-layout :focus-visible { outline: 2px solid var(--admin-chart); outline-offset: 3px; }
-.dashboard-layout :is(bdi, time) { font-variant-numeric: tabular-nums; }
+[data-dashboard-shell], [data-dashboard-shell] * { box-sizing: border-box; }
+[data-dashboard-shell] a { color: var(--admin-link); text-decoration: none; }
+[data-dashboard-shell] :focus-visible { outline: 2px solid var(--admin-chart); outline-offset: 3px; }
+[data-dashboard-shell] :is(bdi, time) { font-variant-numeric: tabular-nums; }
 
-.dashboard-layout button {
+[data-dashboard-shell] button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -73,10 +73,10 @@ html:has(.dashboard-layout) { font-size: 16px; }
   cursor: pointer;
 }
 
-.dashboard-layout button:hover { background: var(--admin-hover); }
-.dashboard-layout button:disabled { opacity: .65; cursor: wait; }
+[data-dashboard-shell] button:hover { background: var(--admin-hover); }
+[data-dashboard-shell] button:disabled { opacity: .65; cursor: wait; }
 
-.dashboard-layout .dashboard-skip {
+[data-dashboard-shell] .dashboard-skip {
   position: fixed;
   z-index: 60;
   inset-block-start: .5rem;
@@ -86,7 +86,7 @@ html:has(.dashboard-layout) { font-size: 16px; }
   background: var(--fm-accent);
   color: var(--fm-accent-ink);
 }
-.dashboard-layout .dashboard-skip:focus { transform: none; }
+[data-dashboard-shell] .dashboard-skip:focus { transform: none; }
 
 .admin-topbar {
   position: sticky;
@@ -106,7 +106,7 @@ html:has(.dashboard-layout) { font-size: 16px; }
   padding-inline: clamp(.75rem, 2.2vw, 2rem);
 }
 .admin-brand, .admin-topbar-actions { display: flex; align-items: center; gap: .65rem; }
-.dashboard-layout .admin-brand { color: var(--ink); font-size: 1.25rem; font-weight: 900; }
+[data-dashboard-shell] .admin-brand { color: var(--ink); font-size: 1.25rem; font-weight: 900; }
 .admin-brand img { flex: none; }
 .dashboard-site-link {
   display: inline-flex;
@@ -129,7 +129,7 @@ html:has(.dashboard-layout) { font-size: 16px; }
   color: var(--ink);
 }
 .dashboard-account-links .site-home-notice[data-unread=true] { border-inline-start-color: var(--fm-accent); }
-.dashboard-layout .dashboard-account-links .site-account-popover button {
+[data-dashboard-shell] .dashboard-account-links .site-account-popover button {
   justify-content: flex-start;
   min-block-size: 2rem;
   border: 0;
@@ -159,7 +159,7 @@ html:has(.dashboard-layout) { font-size: 16px; }
   font-size: .75rem;
   font-weight: 700;
 }
-.dashboard-layout .dashboard-sidebar a {
+[data-dashboard-shell] .dashboard-sidebar a {
   display: flex;
   align-items: center;
   gap: .65rem;
@@ -172,7 +172,7 @@ html:has(.dashboard-layout) { font-size: 16px; }
 }
 .dashboard-sidebar a:hover { background: #293951; }
 .dashboard-sidebar a:focus-visible { outline-color: var(--fm-accent); }
-.dashboard-layout .dashboard-sidebar a[aria-current] { background: var(--fm-accent); color: var(--fm-accent-ink); }
+[data-dashboard-shell] .dashboard-sidebar a[aria-current] { background: var(--fm-accent); color: var(--fm-accent-ink); }
 .dashboard-sidebar svg { flex: none; }
 .dashboard-main { min-inline-size: 0; padding: clamp(1.125rem, 2.35vw, 2.25rem); }
 
@@ -184,9 +184,9 @@ html:has(.dashboard-layout) { font-size: 16px; }
   gap: .85rem 1.25rem;
 }
 .dashboard-heading { margin-block-end: calc(var(--admin-gap) + .25rem); }
-.dashboard-layout :is(h1, h2) { margin: 0; color: var(--ink); font-family: inherit; letter-spacing: normal; }
-.dashboard-layout h1 { font-size: clamp(1.65rem, 3vw, 2.5rem); font-weight: 900; line-height: 1.25; }
-.dashboard-layout h2 { font-size: 1.15rem; font-weight: 800; line-height: 1.3; }
+[data-dashboard-shell] :is(h1, h2) { margin: 0; color: var(--ink); font-family: inherit; letter-spacing: normal; }
+[data-dashboard-shell] h1 { font-size: clamp(1.65rem, 3vw, 2.5rem); font-weight: 900; line-height: 1.25; }
+[data-dashboard-shell] h2 { font-size: 1.15rem; font-weight: 800; line-height: 1.3; }
 .dashboard-heading p { margin-block-start: .35rem; color: var(--muted); }
 
 .dashboard-panel, .dashboard-message {
@@ -200,7 +200,7 @@ html:has(.dashboard-layout) { font-size: 16px; }
 .dashboard-message button { margin-block-start: .6rem; }
 
 @media (max-width: 800px) {
-  .dashboard-layout { --topbar-h: 51px; }
+  [data-dashboard-shell] { --topbar-h: 51px; }
   .admin-shell { grid-template-columns: minmax(0, 1fr); }
   .admin-topbar-inner { position: relative; }
   .dashboard-mobile-brand { display: flex; align-items: center; gap: .4rem; }
@@ -213,7 +213,7 @@ html:has(.dashboard-layout) { font-size: 16px; }
     padding-block-start: .5rem;
     border-block-start: 1px solid #ffffff30;
   }
-  .dashboard-layout .dashboard-mobile-preferences :is(.dashboard-language, .admin-icon-button) { color: #f0f4fb; }
+  [data-dashboard-shell] .dashboard-mobile-preferences :is(.dashboard-language, .admin-icon-button) { color: #f0f4fb; }
   .dashboard-sidebar {
     display: none;
     position: fixed;
@@ -230,11 +230,11 @@ html:has(.dashboard-layout) { font-size: 16px; }
 }
 
 @media (max-width: 550px) {
-  .dashboard-layout .dashboard-mobile-brand .admin-icon-button {
+  [data-dashboard-shell] .dashboard-mobile-brand .admin-icon-button {
     min-inline-size: 36px;
     min-block-size: 36px;
     padding-inline: 4px;
   }
-  .dashboard-layout .admin-brand { gap: .35rem; font-size: 1.05rem; }
+  [data-dashboard-shell] .admin-brand { gap: .35rem; font-size: 1.05rem; }
   .admin-brand img { inline-size: 1.8rem; block-size: 1.8rem; }
 }

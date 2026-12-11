@@ -14,6 +14,6 @@
 .booking-notice-icon { display: grid; place-items: center; width: 1.85rem; aspect-ratio: 1; border-radius: .45rem; background: var(--notice-accent); color: #261a05; }
 .booking-notice-copy { display: grid; gap: .3rem; align-self: center; line-height: 1.6; overflow-wrap: anywhere; }
 .booking-notice-copy strong { font-size: .9rem; }
-.site .booking-notice-copy p, .dashboard-layout .booking-notice-copy p { margin: 0; color: inherit; font-size: .84rem; }
+[data-site-shell] .booking-notice-copy p, [data-dashboard-shell] .booking-notice-copy p { margin: 0; color: inherit; font-size: .84rem; }
 .booking-actions-table > .booking-notice { margin-block-end: .85rem; }
 .payment-heading .booking-notice, .replacement-deposit .booking-notice, .booking-deposit .booking-notice { margin-block-start: .65rem; }

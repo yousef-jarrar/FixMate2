@@ -5,6 +5,7 @@ import AdminDownload from '../shared/AdminDownload'
 import AdminFields from '../shared/AdminFields'
 import AdminRecordPage from '../shared/AdminRecordPage'
 import { adminDate, label } from '../shared/adminDisplay'
+import recordsStyles from '../shared/records.module.css'
 
 export default function ApplicationDetailsPage({ onSessionExpired }) {
   const { t } = useAdminLocale()
@@ -33,7 +34,7 @@ export default function ApplicationDetailsPage({ onSessionExpired }) {
             ...documentFields,
           ]}>
             {application.status === 'pending' && (
-              <div className="admin-record-actions">
+              <div className={recordsStyles['admin-record-actions']} data-admin-record-actions="">
                 <AdminAction label={t('Approve')} title={t('Approve application?')} method="put" url={`${endpoint}/approve`}
                   formData={form => ({ permit_reviewed: form.has('permit_reviewed') })}
                   onComplete={retry} onSessionExpired={onSessionExpired}>

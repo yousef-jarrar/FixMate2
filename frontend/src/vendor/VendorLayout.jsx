@@ -1,8 +1,10 @@
+import adminStyles from '../admin/admin.module.css'
+import brandStyles from '../shared/brand.module.css'
+import dashboardThemeStyles from '../shared/dashboard-theme.module.css'
 import { NavLink } from 'react-router-dom'
 import AdminIcon from '../admin/shared/AdminIcon'
 import DashboardShell from '../shared/DashboardShell'
 import useSiteLanguage from '../shared/useSiteLanguage'
-import './vendor-services.css'
 
 const navigation = [
   ['', [['Overview', '/vendor', 'overview']]],
@@ -25,10 +27,10 @@ const navigation = [
 function VendorSidebar({ onNavigate, brand, mobileLinks }) {
   const { t } = useSiteLanguage()
   return (
-    <nav id="vendor-sidebar" className="dashboard-sidebar" aria-label={t('Technician workspace')}>
+    <nav id="vendor-sidebar" className={`${adminStyles['dashboard-sidebar']} ${brandStyles['dashboard-sidebar']} ${dashboardThemeStyles['dashboard-sidebar']}`} aria-label={t('Technician workspace')}>
       {brand}
       {navigation.map(([title, links]) => (
-        <div className="dashboard-nav-group" key={title}>
+        <div className={adminStyles['dashboard-nav-group']} key={title}>
           {title && <p>{t(title)}</p>}
           {links.map(([label, path, icon]) => (
             <NavLink key={path} to={path} end onClick={onNavigate}>

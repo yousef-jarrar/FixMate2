@@ -1,3 +1,4 @@
+import vendorServicesStyles from '../vendor/vendor-services.module.css'
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { Link, Outlet, useLocation, useOutletContext } from 'react-router-dom'
 import useAuth from '../useAuth'
@@ -8,9 +9,8 @@ import RouteLoading from './RouteLoading'
 import SiteLanguageButton from './SiteLanguageButton'
 import HomeAccountLinks from '../site/HomeAccountLinks'
 import Brand from './Brand'
-import '../admin/admin.css'
-import '../admin/shared/records.css'
-import './dashboard-theme.css'
+import adminStyles from '../admin/admin.module.css'
+import dashboardThemeStyles from './dashboard-theme.module.css'
 
 const themeKey = 'fixmate-admin-theme'
 
@@ -47,42 +47,42 @@ export default function DashboardShell({ brandTo, sidebarId, menuLabel, sidebar 
   }
 
   const preferences = <>
-    <SiteLanguageButton className="dashboard-language" />
+    <SiteLanguageButton className={adminStyles['dashboard-language']} />
     <AdminIconAction icon={dark ? 'sun' : 'moon'} label={dark ? 'Light mode' : 'Dark mode'} aria-pressed={dark} onClick={toggleTheme} />
   </>
 
-  const mobileLinks = mobileWorkspace && <div className="dashboard-nav-group dashboard-mobile-site-links">
+  const mobileLinks = mobileWorkspace && <div className={`${adminStyles['dashboard-nav-group']} dashboard-mobile-site-links`}>
     <p>{t('Main navigation')}</p>
     {siteLinks.map(([label, path]) => <Link key={path} to={path} onClick={closeSidebar}>{t(label)}</Link>)}
-    <div className="dashboard-mobile-preferences">{preferences}</div>
+    <div className={adminStyles['dashboard-mobile-preferences']}>{preferences}</div>
   </div>
 
-  const brandLink = <Brand className="admin-brand" to={brandTo} onClick={closeSidebar} />
+  const brandLink = <Brand className={`${adminStyles['admin-brand']} ${dashboardThemeStyles['admin-brand']}`} to={brandTo} onClick={closeSidebar} />
 
   return (
-    <div className="dashboard-layout dashboard-theme" lang={language} dir={language === 'ar' ? 'rtl' : 'ltr'} data-theme={dark ? 'dark' : 'light'} onKeyDown={closeOnEscape}>
-      <a className="dashboard-skip" href="#dashboard-content">{t('Skip to main content')}</a>
-      <header className="admin-topbar">
-        <div className="admin-topbar-inner">
+    <div className={dashboardThemeStyles['dashboard-theme']} data-dashboard-shell="" lang={language} dir={language === 'ar' ? 'rtl' : 'ltr'} data-theme={dark ? 'dark' : 'light'} onKeyDown={closeOnEscape}>
+      <a className={adminStyles['dashboard-skip']} href="#dashboard-content">{t('Skip to main content')}</a>
+      <header className={`${adminStyles['admin-topbar']} ${dashboardThemeStyles['admin-topbar']}`}>
+        <div className={adminStyles['admin-topbar-inner']}>
           {mobileWorkspace ? (
-            <div className="dashboard-mobile-brand">
+            <div className={`${adminStyles['dashboard-mobile-brand']} ${dashboardThemeStyles['dashboard-mobile-brand']}`}>
               <span ref={menuToggle}><AdminIconAction icon={sidebarOpen ? 'close' : 'menu'} label={sidebarOpen ? 'Close menu' : menuLabel}
                 aria-controls={sidebarId} aria-expanded={sidebarOpen} onClick={() => setSidebarRoute(sidebarOpen ? null : routeKey)} /></span>
               {brandLink}
             </div>
-          ) : <Link className="dashboard-site-link" to="/"><AdminIcon name="home" size={18} />{t('Main website')}</Link>}
-          <div className="admin-topbar-actions">
+          ) : <Link className={adminStyles['dashboard-site-link']} to="/"><AdminIcon name="home" size={18} />{t('Main website')}</Link>}
+          <div className={adminStyles['admin-topbar-actions']}>
             {!mobileWorkspace && preferences}
-            <div className="dashboard-account-links">
+            <div className={adminStyles['dashboard-account-links']}>
               <HomeAccountLinks destination={user.role === 'vendor' ? '/vendor/account' : brandTo} />
             </div>
           </div>
         </div>
       </header>
-      <div className="admin-shell" data-sidebar-open={sidebarOpen}>
-        {sidebar(closeSidebar, <div className="dashboard-sidebar-brand">{brandLink}</div>, mobileLinks)}
-        <main id="dashboard-content" className={user.role === 'vendor' ? 'dashboard-main vendor-workspace' : 'dashboard-main'} tabIndex={-1}>
-          {error && <p className="dashboard-message" role="alert">{error}</p>}
+      <div className={`${adminStyles['admin-shell']} ${dashboardThemeStyles['admin-shell']}`} data-sidebar-open={sidebarOpen}>
+        {sidebar(closeSidebar, <div className={dashboardThemeStyles['dashboard-sidebar-brand']}>{brandLink}</div>, mobileLinks)}
+        <main id="dashboard-content" className={user.role === 'vendor' ? `${adminStyles['dashboard-main']} ${dashboardThemeStyles['dashboard-main']} ${vendorServicesStyles['vendor-workspace']}` : `${adminStyles['dashboard-main']} ${dashboardThemeStyles['dashboard-main']}`} tabIndex={-1}>
+          {error && <p className={adminStyles['dashboard-message']} data-dashboard-message="" role="alert">{error}</p>}
           <Suspense fallback={<RouteLoading />}><Outlet /></Suspense>
         </main>
       </div>

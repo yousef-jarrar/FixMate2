@@ -3,6 +3,8 @@ import { useId, useState } from 'react'
 import AdminIconAction from '../admin/shared/AdminIconAction'
 import RecordPagination from '../shared/RecordPagination'
 import useVendorListing from './useVendorListing'
+import recordsStyles from '../admin/shared/records.module.css'
+import vendorServicesStyles from './vendor-services.module.css'
 
 export default function VendorCatalogPicker({ revision, onSelect }) {
   const { t } = useSiteLanguage()
@@ -19,7 +21,7 @@ export default function VendorCatalogPicker({ revision, onSelect }) {
 
   return (
     <div className="vendor-catalog">
-      <label className="admin-record-field" htmlFor={inputId}>
+      <label className={recordsStyles['admin-record-field']} data-admin-record-field="" htmlFor={inputId}>
         {t("Catalog service")}
         <select autoFocus id={inputId} value="" onChange={chooseService} disabled={result.loading || !services.length}>
           <option value="" disabled>{result.loading ? 'Loading services…' : 'Choose a service'}</option>
@@ -30,11 +32,11 @@ export default function VendorCatalogPicker({ revision, onSelect }) {
           ))}
         </select>
       </label>
-      {result.error && <div className="vendor-catalog-message"><p role="alert">{result.error}</p>
+      {result.error && <div className={vendorServicesStyles['vendor-catalog-message']}><p role="alert">{result.error}</p>
         <AdminIconAction icon="retry" label="Try again" onClick={() => setRetry(value => value + 1)} /></div>}
-      {result.items?.length === 0 && <p className="vendor-catalog-message" role="status">{t("The catalog has no approved services yet.")}</p>}
+      {result.items?.length === 0 && <p className={vendorServicesStyles['vendor-catalog-message']} role="status">{t("The catalog has no approved services yet.")}</p>}
       {services.length > 0 && services.every(service => service.has_existing_offer) && (
-        <p className="vendor-catalog-message" role="status">{t("Services on this page already have an offer.")}</p>
+        <p className={vendorServicesStyles['vendor-catalog-message']} role="status">{t("Services on this page already have an offer.")}</p>
       )}
       <RecordPagination pagination={result.pagination} label="Catalog pages" onPageChange={setPage} />
     </div>

@@ -1,3 +1,5 @@
+import adminStyles from '../admin/admin.module.css'
+import recordsStyles from '../admin/shared/records.module.css'
 import { useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useAdminLocale } from '../admin/adminLocale'
@@ -12,7 +14,7 @@ import { confirmCancellation } from '../shared/bookingDialogs'
 import { selectedBookingFilters } from '../shared/bookingFilters'
 import { bookingUrls } from '../api/bookings'
 import useVendorRecords from './useVendorRecords'
-import '../admin/bookings/bookings.css'
+import bookingsStyles from '../admin/bookings/bookings.module.css'
 
 const statuses = [
   'pending', 'awaiting_payment', 'confirmed', 'paid', 'in_progress', 'awaiting_balance',
@@ -61,14 +63,14 @@ function VendorBookingResults({ query, view }) {
     }
   }, [reload])
 
-  return <section className="bookings-results" aria-labelledby="vendor-booking-results" aria-busy={records.saving || listing.loading}>
-    <div className="dashboard-panel-heading">
+  return <section className={bookingsStyles['bookings-results']} aria-labelledby="vendor-booking-results" aria-busy={records.saving || listing.loading}>
+    <div className={adminStyles['dashboard-panel-heading']} data-dashboard-panel-heading="">
       <h2 id="vendor-booking-results">{t('Booking list')}</h2>
       {listing.pagination && <span><bdi>{listing.pagination.total.toLocaleString(language === 'ar' ? 'ar-JO' : 'en-JO')}</bdi> {listing.pagination.total === 1 ? t('result') : t('results')}</span>}
     </div>
-    {records.error && <p className="dashboard-message admin-record-error" role="alert">{t(records.error)}</p>}
-    {listing.loading && <p className="dashboard-message" role="status">{t('Loading bookings.')}</p>}
-    {listing.error && <div className="dashboard-message">
+    {records.error && <p className={`${adminStyles['dashboard-message']} ${recordsStyles['admin-record-error']}`} data-dashboard-message="" role="alert">{t(records.error)}</p>}
+    {listing.loading && <p className={adminStyles['dashboard-message']} data-dashboard-message="" role="status">{t('Loading bookings.')}</p>}
+    {listing.error && <div className={adminStyles['dashboard-message']} data-dashboard-message="">
       <p role="alert">{t(listing.error)}</p>
       <AdminIconAction icon="retry" label="Try again" onClick={reload} />
     </div>}
@@ -90,7 +92,7 @@ function VendorBookingResults({ query, view }) {
           </div>}
         </>}
         visit={booking => (booking.visit_notes || booking.location || booking.replacement_summary) && (
-          <div className="booking-card-visit">
+          <div className={bookingsStyles['booking-card-visit']}>
             {booking.replacement_summary && <div>
               <strong>{t('Reviewed request summary')}</strong>
               <p dir="auto">{booking.replacement_summary}</p>
@@ -126,9 +128,9 @@ export default function VendorBookingsPage() {
     setSearch(next)
   }
 
-  return <div className="booking-list-page">
-    <header className="booking-detail-hero booking-list-hero"><h1>{t('Bookings')}</h1></header>
-    <nav className="vendor-bookings-views" aria-label={t('Booking views')}>
+  return <div className={bookingsStyles['booking-list-page']}>
+    <header className={`${bookingsStyles['booking-detail-hero']} ${bookingsStyles['booking-list-hero']}`}><h1>{t('Bookings')}</h1></header>
+    <nav className={bookingsStyles['vendor-bookings-views']} aria-label={t('Booking views')}>
       <Link to={viewLink('current')} aria-current={view === 'current' ? 'page' : undefined}>{t('Current appointments')}</Link>
       <Link to={viewLink('past')} aria-current={view === 'past' ? 'page' : undefined}>{t('Past appointments')}</Link>
     </nav>

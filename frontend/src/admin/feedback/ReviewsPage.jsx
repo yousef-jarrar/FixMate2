@@ -2,6 +2,7 @@ import { useAdminLocale } from '../adminLocale'
 import AdminAction from '../shared/AdminAction'
 import AdminListing from '../shared/AdminListing'
 import AdminTable from '../shared/AdminTable'
+import recordsStyles from '../shared/records.module.css'
 
 export default function ReviewsPage({ onSessionExpired }) {
   const { t } = useAdminLocale()
@@ -17,7 +18,7 @@ export default function ReviewsPage({ onSessionExpired }) {
             const url = `/api/admin/reviews/${review.id}`
 
             return (
-              <div className="admin-record-actions">
+              <div className={recordsStyles['admin-record-actions']} data-admin-record-actions="">
                 <AdminAction icon={action === 'Hide' ? 'hidden' : 'view'} label={t(action)} title={t('{action} review #{id}?', { action: t(action), id: review.id })} method="put" url={url}
                   data={{ is_active: !review.is_active }} onComplete={retry} onSessionExpired={onSessionExpired} />
                 <AdminAction icon="delete" label={t('Delete')} title={t('Delete review #{id}?', { id: review.id })} method="delete" url={url}

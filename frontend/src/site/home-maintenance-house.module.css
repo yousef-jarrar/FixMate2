@@ -1,10 +1,10 @@
-.site-home .site-home-categories {
+[data-site-home] .site-home-categories {
   padding-block-start: clamp(1.3rem, 3vw, 2.65rem);
   scroll-margin-top: 5rem;
 }
-.site-home .site-home-categories .site-section-heading { margin-block-end: .85rem; }
-.site .home-maintenance-all { display: inline-flex; gap: .4rem; min-height: 44px; }
-.site-home[dir=rtl] :is(.home-maintenance-all, .home-maintenance-copy .site-button) svg { transform: scaleX(-1); }
+[data-site-home] .site-home-categories .site-section-heading { margin-block-end: .85rem; }
+[data-site-shell] .home-maintenance-all { display: inline-flex; gap: .4rem; min-height: 44px; }
+[data-site-home][dir=rtl] :is(.home-maintenance-all, .home-maintenance-copy [data-site-button]) svg { transform: scaleX(-1); }
 .home-maintenance-house {
   display: grid;
   grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
@@ -56,7 +56,7 @@
   justify-content: center;
   gap: .35rem;
 }
-.site .home-maintenance-choices button {
+[data-site-shell] .home-maintenance-choices button {
   min-height: 44px;
   padding: .35rem .65rem;
   border-radius: .6rem;
@@ -67,9 +67,9 @@
   font-weight: 700;
   cursor: pointer;
 }
-.site .home-maintenance-choices button:hover { border-color: var(--site-mint); }
-.site .home-maintenance-choices button[aria-pressed=true] { background: var(--site-mint); color: #181e2d; border-color: var(--site-mint); }
-.site .home-maintenance-picker :focus-visible { outline-color: #ffdd88; }
+[data-site-shell] .home-maintenance-choices button:hover { border-color: var(--site-mint); }
+[data-site-shell] .home-maintenance-choices button[aria-pressed=true] { background: var(--site-mint); color: #181e2d; border-color: var(--site-mint); }
+[data-site-shell] .home-maintenance-picker :focus-visible { outline-color: #ffdd88; }
 .home-maintenance-preview {
   display: grid;
   min-width: 0;
@@ -97,7 +97,7 @@
 }
 .home-maintenance-copy h3 { margin: 0; font-size: clamp(1.3rem, 2.5vw, 1.9rem); line-height: 1.3; }
 .home-maintenance-copy p { margin: .4rem 0 0; color: var(--site-muted); }
-.home-maintenance-copy .site-button { margin-block-start: auto; min-height: 44px; }
+.home-maintenance-copy [data-site-button] { margin-block-start: auto; min-height: 44px; }
 
 @media (prefers-reduced-motion: no-preference) {
   .home-maintenance-card { animation: home-maintenance-reveal .24s ease-out both; }

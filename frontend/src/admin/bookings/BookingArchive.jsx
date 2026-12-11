@@ -3,6 +3,7 @@ import AdminIconAction from '../shared/AdminIconAction'
 import { useRef } from 'react'
 import { bookingUrls } from '../../api/bookings'
 import useAdminMutation from '../useAdminMutation'
+import bookingsStyles from './bookings.module.css'
 
 export default function BookingArchive({ bookingId, onArchived, onSessionExpired }) {
   const { t } = useAdminLocale()
@@ -29,7 +30,7 @@ export default function BookingArchive({ bookingId, onArchived, onSessionExpired
       }} />
       <dialog
         ref={dialog}
-        className="booking-archive-dialog"
+        className={bookingsStyles['booking-archive-dialog']}
         aria-labelledby="booking-archive-title"
         aria-describedby="booking-archive-text"
         aria-busy={pending}
@@ -38,7 +39,7 @@ export default function BookingArchive({ bookingId, onArchived, onSessionExpired
         <h2 id="booking-archive-title">{t('Archive booking #{id}?', { id: bookingId })}</h2>
         <p id="booking-archive-text">{t('It will move to Archived. Its payment and refund records will remain available.')}</p>
         {error && <p role="alert">{error}</p>}
-        <div className="booking-archive-actions">
+        <div className={bookingsStyles['booking-archive-actions']}>
           <AdminIconAction icon="close" label="Cancel" disabled={pending} onClick={() => dialog.current.close()} />
           <AdminIconAction icon="archive" label={pending ? "Archiving." : "Confirm archive"} danger disabled={pending} onClick={archive} />
         </div>

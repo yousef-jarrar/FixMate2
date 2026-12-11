@@ -4,6 +4,7 @@ import AdminAction from '../shared/AdminAction'
 import AdminFields from '../shared/AdminFields'
 import AdminRecordPage from '../shared/AdminRecordPage'
 import { adminDate, label } from '../shared/adminDisplay'
+import recordsStyles from '../shared/records.module.css'
 
 export default function MessageDetailsPage({ onSessionExpired }) {
   const { t } = useAdminLocale()
@@ -20,7 +21,7 @@ export default function MessageDetailsPage({ onSessionExpired }) {
           [t('Status'), t(label(message.status))], [t('Reviewed at'), adminDate(message.reviewed_at)],
         ]}>
           {message.status === 'pending' && (
-            <div className="admin-record-actions">
+            <div className={recordsStyles['admin-record-actions']} data-admin-record-actions="">
               <AdminAction label={t('Mark as reviewed')} title={t('Mark this message as reviewed?')} method="patch" url={endpoint}
                 onComplete={retry} onSessionExpired={onSessionExpired} />
             </div>

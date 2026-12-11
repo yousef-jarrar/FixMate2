@@ -33,7 +33,7 @@
 
 .customer-technician,
 .customer-back,
-.dashboard-layout .customer-action {
+[data-dashboard-shell] .customer-action {
   display: inline-flex;
   align-items: center;
   gap: .45rem;
@@ -69,7 +69,7 @@
   font-size: .85rem;
 }
 
-.dashboard-layout .customer-action {
+[data-dashboard-shell] .customer-action {
   justify-self: start;
   min-block-size: 2.625rem;
   padding: .4rem .75rem;
@@ -80,8 +80,8 @@
   font-weight: 700;
 }
 
-.dashboard-layout .customer-action:hover { background: var(--fm-accent-hover); }
-.dashboard-layout button.customer-action:disabled { opacity: .55; cursor: default; }
+[data-dashboard-shell] .customer-action:hover { background: var(--fm-accent-hover); }
+[data-dashboard-shell] button.customer-action:disabled { opacity: .55; cursor: default; }
 
 .customer-back { margin-block-end: .65rem; font-weight: 650; }
 .customer-back:hover { text-decoration: underline; }

@@ -2,12 +2,17 @@ import { useState } from 'react'
 import { useAdminLocale } from '../admin/adminLocale'
 import map from './jordan-governorates.json'
 import { areaName, dashboardMoney, seriesTotal } from './dashboardReport'
+import adminOverviewStyles from '../admin/admin-overview.module.css'
+import adminStyles from '../admin/admin.module.css'
+import recordsStyles from '../admin/shared/records.module.css'
+import comparisonDashboardStyles from './comparison-dashboard.module.css'
+import vendorOverviewStyles from '../vendor/vendor-overview.module.css'
 
 export function DashboardRegionSelect({ regions, series, selected, onSelect, includeUnassigned = false }) {
   const { t } = useAdminLocale()
   const unassigned = includeUnassigned || (regions.unassigned ?? 0) > 0 || Object.keys(series.unassigned ?? {}).length > 0 || selected === 'unassigned'
 
-  return <label className="admin-record-field">
+  return <label className={recordsStyles['admin-record-field']} data-admin-record-field="">
     {t('Governorate')}
     <select value={selected} onChange={event => onSelect(event.target.value)}>
       <option value="all">{t('All governorates')}</option>
@@ -24,16 +29,16 @@ export default function DashboardRegionMap({ regions, series, start, days, selec
   const count = selected === 'all' ? Object.values(regions).reduce((sum, value) => sum + value, 0) : regions[selected] ?? 0
 
   return (
-    <section className="dashboard-panel comparison-map" aria-labelledby="comparison-map-title">
-      <header className="comparison-map-heading">
+    <section className={`${adminStyles['dashboard-panel']} ${comparisonDashboardStyles['comparison-map']}`} data-dashboard-panel="" aria-labelledby="comparison-map-title">
+      <header className={comparisonDashboardStyles['comparison-map-heading']}>
         <h2 id="comparison-map-title">{t('By governorate')}</h2>
         {showFilter && <DashboardRegionSelect regions={regions} series={series} selected={selected} onSelect={onSelect} />}
       </header>
-      {collapsible && <button type="button" className="comparison-map-toggle" aria-expanded={expanded}
+      {collapsible && <button type="button" className={adminOverviewStyles['comparison-map-toggle']} aria-expanded={expanded}
         aria-controls="comparison-map-canvas" onClick={() => setExpanded(value => !value)}>
         {t(expanded ? 'Hide map' : 'Show map')}
       </button>}
-      <div className="comparison-map-canvas" id="comparison-map-canvas"
+      <div className={`${adminOverviewStyles['comparison-map-canvas']} ${comparisonDashboardStyles['comparison-map-canvas']} ${vendorOverviewStyles['comparison-map-canvas']}`} id="comparison-map-canvas"
         data-collapsed={collapsible && !expanded}>
         <svg viewBox={map.viewBox} role="group" aria-label={t('Governorates of Jordan')}>
           {Object.entries(map.regions).map(([code, region]) => {
@@ -50,8 +55,8 @@ export default function DashboardRegionMap({ regions, series, start, days, selec
           })}
         </svg>
       </div>
-      <div className="comparison-map-summary" aria-live="polite">
-        <div className="comparison-map-context">
+      <div className={`${comparisonDashboardStyles['comparison-map-summary']} ${vendorOverviewStyles['comparison-map-summary']}`} aria-live="polite">
+        <div className={comparisonDashboardStyles['comparison-map-context']}>
           <span>{areaName(selected, t)}</span>
           <span>{number.format(count)} {t('Scheduled bookings')}</span>
         </div>

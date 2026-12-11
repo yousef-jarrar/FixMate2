@@ -1,3 +1,5 @@
+import adminStyles from './admin.module.css'
+import recordsStyles from './shared/records.module.css'
 import { Link, useLocation } from 'react-router-dom'
 import { useAdminLocale } from './adminLocale'
 import AdminIcon from './shared/AdminIcon'
@@ -6,8 +8,8 @@ import { adminDate, amount } from './shared/adminDisplay'
 import DashboardActivity from './DashboardActivity'
 import useAdminQuery from './useAdminQuery'
 import AdminPerformance from './AdminPerformance'
-import './dashboard.css'
-import './admin-overview.css'
+import dashboardStyles from './dashboard.module.css'
+import adminOverviewStyles from './admin-overview.module.css'
 
 const activityDetails = {
   booking_completed: ['Booking completed', 'check'],
@@ -19,7 +21,7 @@ const activityDetails = {
 
 function RecentActivity({ events }) {
   const { t } = useAdminLocale()
-  return <section className="dashboard-panel admin-recent-activity" aria-labelledby="admin-recent-title">
+  return <section className={`${adminStyles['dashboard-panel']} ${adminOverviewStyles['admin-recent-activity']}`} data-dashboard-panel="" aria-labelledby="admin-recent-title">
     <h2 id="admin-recent-title">{t('Recent activity')}</h2>
     {!events.length ? <p>{t('No recent activity.')}</p> : <ul>
       {events.map(event => {
@@ -27,12 +29,12 @@ function RecentActivity({ events }) {
         const to = event.type === 'refund_issued' ? '/admin/admin-refunds?search=' + event.id + '&status=accepted' : '/admin/bookings/' + event.booking_id
         return <li key={event.type + '-' + event.id}>
           <Link to={to}>
-            <span className="admin-overview-icon"><AdminIcon name={icon} size={18} /></span>
-            <span className="admin-event-description">
+            <span className={adminOverviewStyles['admin-overview-icon']}><AdminIcon name={icon} size={18} /></span>
+            <span className={adminOverviewStyles['admin-event-description']}>
               <strong>{t(title)}</strong>
               <span><bdi>{event.service || t('Booking #{id}', { id: event.booking_id })}</bdi></span>
             </span>
-            <span className="admin-event-meta">
+            <span className={adminOverviewStyles['admin-event-meta']}>
               {event.amount != null && <strong><bdi>{amount(event.amount)}</bdi></strong>}
               <time dateTime={event.date}>{adminDate(event.date)}</time>
             </span>
@@ -55,24 +57,24 @@ export default function DashboardPage({ onSessionExpired }) {
     ['Refund requests', 'refunds', data?.stats.pendingRefunds, '/admin/admin-refunds?status=pending'],
   ]
 
-  return <div className="admin-overview admin-command-overview">
-    <header className="admin-overview-header">
+  return <div className={`${dashboardStyles['admin-overview']} ${adminOverviewStyles['admin-command-overview']}`}>
+    <header className={adminOverviewStyles['admin-overview-header']}>
       <h1>{t('Overview')}</h1>
       <AdminIconAction icon="bookings" label="View bookings" to="/admin/bookings" showLabel />
     </header>
-    <section className="dashboard-panel admin-action-queue" aria-labelledby="admin-queue-title" aria-busy={status === 'loading'}>
+    <section className={`${adminStyles['dashboard-panel']} ${adminOverviewStyles['admin-action-queue']}`} data-dashboard-panel="" aria-labelledby="admin-queue-title" aria-busy={status === 'loading'}>
       <h2 id="admin-queue-title">{t('Awaiting action')}</h2>
       <ul>
         {queue.map(([title, icon, count, url]) => <li key={title}>
           <Link to={url} data-pending={count > 0}>
-            <span className="admin-overview-icon"><AdminIcon name={icon} size={18} /></span>
+            <span className={adminOverviewStyles['admin-overview-icon']}><AdminIcon name={icon} size={18} /></span>
             <span>{t(title)}</span>
             <strong><bdi>{count == null ? '—' : number.format(count)}</bdi></strong>
             <AdminIcon name="next" size={15} />
           </Link>
         </li>)}
       </ul>
-      {(status === 'error' || status === 'forbidden') && <div className="admin-record-actions">
+      {(status === 'error' || status === 'forbidden') && <div className={recordsStyles['admin-record-actions']} data-admin-record-actions="">
         <p role="alert">{t('The dashboard could not be loaded.')}</p>
         <AdminIconAction icon="retry" label="Try again" onClick={retry} />
       </div>}
@@ -80,7 +82,7 @@ export default function DashboardPage({ onSessionExpired }) {
     <AdminPerformance onSessionExpired={onSessionExpired} />
     {data && <>
       <RecentActivity events={data.recentActivity ?? []} />
-      <details open={hash === '#overview-activity'} className="admin-overview-details">
+      <details open={hash === '#overview-activity'} className={adminOverviewStyles['admin-overview-details']}>
         <summary>{t('More dashboard activity')}</summary>
         <DashboardActivity data={data} onSessionExpired={onSessionExpired} />
       </details>

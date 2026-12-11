@@ -3,6 +3,7 @@ import AdminIconAction from './AdminIconAction'
 import { useLocation } from 'react-router-dom'
 import useAdminQuery from '../useAdminQuery'
 import AdminRequestStatus from './AdminRequestStatus'
+import adminStyles from '../admin.module.css'
 
 export default function AdminRecordPage({ title, endpoint, back, backLabel, onSessionExpired, children }) {
   const { t } = useAdminLocale()
@@ -11,7 +12,7 @@ export default function AdminRecordPage({ title, endpoint, back, backLabel, onSe
 
   return (
     <>
-      <header className="dashboard-heading">
+      <header className={adminStyles['dashboard-heading']} data-dashboard-heading="">
         <h1>{title}</h1>
         <AdminIconAction icon="back" label={backLabel} directional to={{ pathname: back, search }} />
       </header>

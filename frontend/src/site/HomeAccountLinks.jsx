@@ -6,6 +6,8 @@ import { notificationsUrl } from '../api/notifications'
 import useAdminQuery from '../admin/useAdminQuery'
 import useAuth from '../useAuth'
 import useSiteLanguage from '../shared/useSiteLanguage'
+import adminStyles from '../admin/admin.module.css'
+import siteStyles from './site.module.css'
 
 export default function HomeAccountLinks({ destination }) {
   const { user, handleSignOut, busy, expireSession } = useAuth()
@@ -54,20 +56,20 @@ export default function HomeAccountLinks({ destination }) {
     if (menu) menu.open = false
   }
 
-  return <div className="site-home-account-links" ref={menus} onKeyDown={closeMenu} onClick={closeOnNavigate}>
-    <details className="site-account-menu site-home-notifications" onToggle={event => {
+  return <div className={`${adminStyles['site-home-account-links']} ${siteStyles['site-home-account-links']}`} ref={menus} onKeyDown={closeMenu} onClick={closeOnNavigate}>
+    <details className={`${adminStyles['site-account-menu']} ${siteStyles['site-account-menu']} ${siteStyles['site-home-notifications']}`} onToggle={event => {
       if (event.currentTarget.open && notifications.status !== 'loading') notifications.retry()
     }}>
-      <summary className="site-home-icon" aria-label={t('Notifications')}><AdminIcon name="bell" />
-        {unread > 0 && <span className="site-home-counter">{unread > 99 ? '99+' : unread}</span>}
+      <summary className={`${adminStyles['site-home-icon']} ${siteStyles['site-home-icon']}`} aria-label={t('Notifications')}><AdminIcon name="bell" />
+        {unread > 0 && <span className={`${adminStyles['site-home-counter']} ${siteStyles['site-home-counter']}`}>{unread > 99 ? '99+' : unread}</span>}
       </summary>
-      <div className="site-account-popover">
+      <div className={`${adminStyles['site-account-popover']} ${siteStyles['site-account-popover']}`}>
         <strong>{t('Notifications')}</strong>
         {!inbox && notifications.status === 'loading' && <p role="status">{t('Loading notifications.')}</p>}
         {notifications.status === 'error' && <p role="alert">{t('Could not load notifications.')}</p>}
         {inbox?.data.slice(0, 5).map(notice => {
           const content = <><strong dir="auto">{notice.title}</strong><p dir="auto">{notice.message}</p></>
-          const props = { className: 'site-home-notice', 'data-unread': !notice.is_read }
+          const props = { className: `${adminStyles['site-home-notice']} ${siteStyles['site-home-notice']}`, 'data-unread': !notice.is_read }
           return notice.action_path
             ? <Link key={notice.id} {...props} to={notice.action_path}>{content}</Link>
             : <div key={notice.id} {...props}>{content}</div>
@@ -76,14 +78,14 @@ export default function HomeAccountLinks({ destination }) {
         {(customer || user.role === 'vendor') && <Link to={customer ? '/profile/notifications' : '/vendor/notifications'}>{t('View all notifications')}</Link>}
       </div>
     </details>
-    {customer && <Link className="site-home-icon site-home-favorites" to="/profile/favorites" aria-label={t('Favorites')}>
-      <AdminIcon name="heart" />{saved > 0 && <span className="site-home-counter">{saved > 99 ? '99+' : saved}</span>}
+    {customer && <Link className={`${adminStyles['site-home-icon']} ${siteStyles['site-home-icon']} ${siteStyles['site-home-favorites']}`} to="/profile/favorites" aria-label={t('Favorites')}>
+      <AdminIcon name="heart" />{saved > 0 && <span className={`${adminStyles['site-home-counter']} ${siteStyles['site-home-counter']}`}>{saved > 99 ? '99+' : saved}</span>}
     </Link>}
-    <details className="site-account-menu">
-      <summary className="site-home-icon site-home-avatar" aria-label={t('Account menu')}>
+    <details className={`${adminStyles['site-account-menu']} ${siteStyles['site-account-menu']}`}>
+      <summary className={`${adminStyles['site-home-icon']} ${siteStyles['site-home-icon']} ${adminStyles['site-home-avatar']} ${siteStyles['site-home-avatar']}`} aria-label={t('Account menu')}>
         {user.profile_photo_url ? <img src={user.profile_photo_url} alt="" /> : Array.from(user.first_name ?? '')[0]}
       </summary>
-      <div className="site-account-popover">
+      <div className={`${adminStyles['site-account-popover']} ${siteStyles['site-account-popover']}`}>
         <Link to={destination}>{t(customer ? 'My profile' : 'My workspace')}</Link>
         <button type="button" onClick={handleSignOut} disabled={busy}>{t('Sign out')}</button>
       </div>

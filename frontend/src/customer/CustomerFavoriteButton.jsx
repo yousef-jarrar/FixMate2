@@ -3,6 +3,8 @@ import { useState } from 'react'
 import { setFavorite } from '../api/favorites'
 import AdminIcon from '../admin/shared/AdminIcon'
 import useAuth from '../useAuth'
+import customerStyles from './customer.module.css'
+import siteStyles from '../site/site.module.css'
 
 export default function CustomerFavoriteButton({ offerId, initialSaved, compact = false, onSavedChange }) {
   const { t } = useSiteLanguage()
@@ -28,7 +30,7 @@ export default function CustomerFavoriteButton({ offerId, initialSaved, compact 
   }
 
   return <>
-    <button className={compact ? 'site-favorite-toggle' : 'customer-action'} type="button" aria-pressed={saved} aria-label={label} title={label} disabled={busy} onClick={toggle}>
+    <button className={compact ? siteStyles['site-favorite-toggle'] : customerStyles['customer-action']} data-customer-action={compact ? undefined : ''} type="button" aria-pressed={saved} aria-label={label} title={label} disabled={busy} onClick={toggle}>
       <AdminIcon name="heart" size={17} />{!compact && label}
     </button>
     {error && <p role="alert">{t(error)}</p>}

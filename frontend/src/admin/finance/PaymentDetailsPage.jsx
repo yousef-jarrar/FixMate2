@@ -5,6 +5,8 @@ import AdminFields from '../shared/AdminFields'
 import AdminRecordPage from '../shared/AdminRecordPage'
 import { adminDate, amount, label } from '../shared/adminDisplay'
 import WalletTable from './WalletTable'
+import adminStyles from '../admin.module.css'
+import recordsStyles from '../shared/records.module.css'
 
 export default function PaymentDetailsPage({ onSessionExpired }) {
   const { t } = useAdminLocale()
@@ -15,7 +17,7 @@ export default function PaymentDetailsPage({ onSessionExpired }) {
       back="/admin/payments" backLabel={t('Back to payments')} onSessionExpired={onSessionExpired}>
       {payment => (
         <>
-          <div className="admin-record-grid">
+          <div className={recordsStyles['admin-record-grid']}>
             <AdminFields title={t('Payment details')} fields={[
               [t('Status'), t(label(payment.status))], [t('Initial payment'), amount(payment.amount)],
               [t('Total received'), amount(payment.total_received)],
@@ -32,7 +34,7 @@ export default function PaymentDetailsPage({ onSessionExpired }) {
               ]} />
             )}
           </div>
-          <section className="dashboard-panel">
+          <section className={adminStyles['dashboard-panel']} data-dashboard-panel="">
             <h2>{t('Wallet transactions')}</h2>
             <WalletTable rows={payment.transactions} />
           </section>

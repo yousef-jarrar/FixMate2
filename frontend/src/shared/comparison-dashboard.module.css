@@ -7,7 +7,7 @@
   align-items: stretch;
 }
 
-.comparison-dashboard > .dashboard-panel { margin: 0; }
+.comparison-dashboard > [data-dashboard-panel] { margin: 0; }
 .comparison-insights { grid-area: insights; }
 .comparison-chart { grid-area: chart; display: flex; flex-direction: column; }
 .comparison-map { grid-area: map; }
@@ -15,10 +15,10 @@
 .comparison-operations { grid-area: operations; align-self: start; }
 .comparison-feedback { grid-column: 1 / -1; margin: 0; }
 
-.comparison-dashboard .dashboard-panel-heading { margin-block-end: 1rem; }
-.comparison-dashboard .dashboard-panel-heading p { color: var(--muted); margin-block-start: .2rem; }
+.comparison-dashboard [data-dashboard-panel-heading] { margin-block-end: 1rem; }
+.comparison-dashboard [data-dashboard-panel-heading] p { color: var(--muted); margin-block-start: .2rem; }
 .comparison-dashboard h2 { font-size: clamp(1.2rem, 2vw, 1.55rem); }
-.comparison-dashboard .admin-record-field { font-weight: 600; font-size: .85rem; }
+.comparison-dashboard [data-admin-record-field] { font-weight: 600; font-size: .85rem; }
 .comparison-controls { display: flex; flex-wrap: wrap; gap: .65rem; }
 .comparison-wallet-link { display: inline-block; margin-block-start: .75rem; }
 
@@ -118,7 +118,7 @@
   column-gap: .65rem;
 }
 .comparison-map-heading { margin-block-end: .15rem; row-gap: .4rem; }
-.comparison-map-heading .admin-record-field { flex: 1 1 8rem; max-inline-size: 12rem; }
+.comparison-map-heading [data-admin-record-field] { flex: 1 1 8rem; max-inline-size: 12rem; }
 .comparison-map-canvas {
   display: grid;
   place-items: center;
@@ -144,8 +144,8 @@
 
 @media (max-width: 550px) {
   .comparison-dashboard { gap: .7rem; }
-  .comparison-dashboard > .dashboard-panel { padding: .85rem; }
-  .comparison-dashboard .dashboard-panel-heading { gap: .55rem; margin-block-end: .65rem; }
+  .comparison-dashboard > [data-dashboard-panel] { padding: .85rem; }
+  .comparison-dashboard [data-dashboard-panel-heading] { gap: .55rem; margin-block-end: .65rem; }
   .comparison-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; gap: .5rem; }
   .comparison-controls select, .comparison-map-heading select { min-block-size: 2.75rem; }
   .comparison-metrics { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .45rem; }

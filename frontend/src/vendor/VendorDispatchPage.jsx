@@ -4,6 +4,9 @@ import useSiteLanguage from '../shared/useSiteLanguage'
 import { bookingUrls } from '../api/bookings'
 import useVendorRecords from './useVendorRecords'
 import VendorRecords from './VendorRecords'
+import adminStyles from '../admin/admin.module.css'
+import recordsStyles from '../admin/shared/records.module.css'
+import vendorServicesStyles from './vendor-services.module.css'
 
 export default function VendorDispatchPage() {
   const { t, language } = useSiteLanguage()
@@ -28,35 +31,35 @@ export default function VendorDispatchPage() {
   })
 
   return <>
-    <header className="dashboard-heading"><div><h1>{t('Quick repair requests')}</h1>
+    <header className={adminStyles['dashboard-heading']} data-dashboard-heading=""><div><h1>{t('Quick repair requests')}</h1>
       <p>{t('Requests appear when your service, coverage, price and available hours match. The first technician to accept gets the booking.')}</p></div>
       <AdminIconAction icon="categories" label="Service coverage" showLabel to="/vendor/coverage" /></header>
     {records.error && <p role="alert">{t(records.error)}</p>}
-    <section className="dashboard-panel vendor-dispatch-panel">
-      <div className="vendor-dispatch-controls">
-        <label className="admin-record-field">{t('Show requests')}
+    <section className={`${adminStyles['dashboard-panel']} vendor-dispatch-panel`} data-dashboard-panel="">
+      <div className={vendorServicesStyles['vendor-dispatch-controls']}>
+        <label className={recordsStyles['admin-record-field']} data-admin-record-field="">{t('Show requests')}
           <select value={view} onChange={event => { records.setPage(1); setView(event.target.value) }}>
             <option value="all">{t('All matching requests')}</option>
             <option value="open">{t('Open to accept')}</option>
             <option value="history">{t('Request history')}</option>
           </select>
         </label>
-        <div className="admin-record-actions">
-          {records.listing.openCount != null && <strong className="vendor-dispatch-count">
+        <div className={recordsStyles['admin-record-actions']} data-admin-record-actions="">
+          {records.listing.openCount != null && <strong className={vendorServicesStyles['vendor-dispatch-count']}>
             <bdi>{records.listing.openCount}</bdi> {t('Open to accept')}
           </strong>}
           <AdminIconAction icon="retry" label="Refresh requests" onClick={reload} />
         </div>
       </div>
       <VendorRecords records={records} empty="No quick repair requests match your services." label="Quick repairs"
-        renderList={items => <ul className="vendor-request-list" aria-label={t('Quick repairs')}>
-          {items.map(item => <li key={item.id} className="vendor-request-card" data-status={item.status}>
+        renderList={items => <ul className={vendorServicesStyles['vendor-request-list']} aria-label={t('Quick repairs')}>
+          {items.map(item => <li key={item.id} className={vendorServicesStyles['vendor-request-card']} data-status={item.status}>
             <header>
               <div>
                 <p><bdi>#{item.id}</bdi> · <bdi>{item.area}</bdi>{item.example && <> · {t('Demo request')}</>}</p>
                 <h2 dir="auto">{item.service?.name}</h2>
               </div>
-              <span className="admin-status" data-status={item.status}>
+              <span className={recordsStyles['admin-status']} data-admin-status="" data-status={item.status}>
                 {t({ open: 'Open to accept', accepted: 'Accepted', expired: 'Expired' }[item.status] ?? item.status)}
               </span>
             </header>
@@ -66,7 +69,7 @@ export default function VendorDispatchPage() {
               </div>
               <div><dt>{t('Respond by')}</dt><dd><time dateTime={item.expires_at}>{moment.format(new Date(item.expires_at))}</time></dd></div>
             </dl>
-            {item.status === 'open' && <AdminIconAction className="vendor-primary-action" icon="check" label="Accept request" showLabel
+            {item.status === 'open' && <AdminIconAction className={vendorServicesStyles['vendor-primary-action']} icon="check" label="Accept request" showLabel
               disabled={records.saving} onClick={() => records.change('post', item.id)} />}
             {item.status === 'accepted' && <AdminIconAction icon="bookings" label="View bookings" showLabel to="/vendor/bookings" />}
           </li>)}

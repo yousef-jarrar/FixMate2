@@ -1,10 +1,12 @@
+import accountEntryStyles from './account-entry.module.css'
+import siteStyles from '../site/site.module.css'
 import useSiteLanguage from '../shared/useSiteLanguage'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getTechnicianApplication, submitTechnicianApplication } from '../api/technicians'
 import useAuth from '../useAuth'
 import TechnicianApplicationForm from './TechnicianApplicationForm'
-import '../App.css'
+import authStyles from '../App.module.css'
 
 const statusLabels = { pending: 'Pending review', approved: 'Approved', rejected: 'Rejected' }
 
@@ -71,12 +73,12 @@ export default function TechnicianApplicationPage() {
   }
 
   return (
-    <div className="auth-layout">
-      <section className="auth-card auth-card--application" aria-busy={loading || saving}>
-        <Link className="auth-link" to={user.role === 'vendor' ? '/vendor/account' : '/profile'}>{t("Back to account")}</Link>
+    <div className={`${authStyles['auth-layout']} ${siteStyles['auth-layout']}`}>
+      <section className={`${authStyles['auth-card']} ${accountEntryStyles['auth-card']} ${siteStyles['auth-card']} ${authStyles['auth-card--application']}`} aria-busy={loading || saving}>
+        <Link className={`${authStyles['auth-link']} ${accountEntryStyles['auth-link']}`} to={user.role === 'vendor' ? '/vendor/account' : '/profile'}>{t("Back to account")}</Link>
         <h1>{t("Technician application")}</h1>
         {loading && <p role="status">{t("Checking application status…")}</p>}
-        {loadError && <p className="auth-error" role="alert">{loadError}</p>}
+        {loadError && <p className={`${authStyles['auth-error']} ${accountEntryStyles['auth-error']}`} role="alert">{loadError}</p>}
         {application && (
           <div role="status">
             <p><strong>{statusLabels[application.status]}</strong></p>
@@ -89,7 +91,7 @@ export default function TechnicianApplicationPage() {
         )}
         {!loading && !loadError && !application && (user.role === 'customer' ? (
           <>
-            {submitError && <p className="auth-error" role="alert">{submitError}</p>}
+            {submitError && <p className={`${authStyles['auth-error']} ${accountEntryStyles['auth-error']}`} role="alert">{submitError}</p>}
             <TechnicianApplicationForm onSubmit={submitApplication} saving={saving} errors={errors} />
           </>
         ) : <p>{t("No application found for this account.")}</p>)}

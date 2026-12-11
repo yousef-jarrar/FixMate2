@@ -1,3 +1,4 @@
+import siteStyles from './site.module.css'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import AdminIcon from '../admin/shared/AdminIcon'
@@ -5,7 +6,7 @@ import useSiteLanguage from '../shared/useSiteLanguage'
 import NearViewportImage from './NearViewportImage'
 import serviceImage from './serviceImages'
 import house from './maintenance-house.svg'
-import './home-maintenance-house.css'
+import homeMaintenanceHouseStyles from './home-maintenance-house.module.css'
 
 const spots = [
   { name: 'Kitchen sink', category: /plumb|سباك|صيانة المياه/i, coordinates: [22, 44] },
@@ -25,21 +26,21 @@ export default function HomeMaintenanceHouse({ categories }) {
   })).filter(spot => spot.item)
   const selected = categories.find(category => category.id === selectedId) ?? availableSpots[0]?.item ?? categories[0]
 
-  return <div className="home-maintenance-house">
-    <div className="home-maintenance-picker">
+  return <div className={homeMaintenanceHouseStyles['home-maintenance-house']}>
+    <div className={homeMaintenanceHouseStyles['home-maintenance-picker']}>
       {availableSpots.length > 0 && <>
         <p id="home-maintenance-instruction">{t('Tap a spot in the house to see its services.')}</p>
-        <div className="home-maintenance-map" role="group" aria-labelledby="home-maintenance-instruction">
+        <div className={homeMaintenanceHouseStyles['home-maintenance-map']} role="group" aria-labelledby="home-maintenance-instruction">
           <img src={house} width={720} height={480} loading="lazy" decoding="async" alt="" />
           {availableSpots.map(({ name, item, coordinates: [x, y] }) => <button
-            key={name} type="button" className="home-maintenance-pin" style={{ left: x + '%', top: y + '%' }}
+            key={name} type="button" className={homeMaintenanceHouseStyles['home-maintenance-pin']} style={{ left: x + '%', top: y + '%' }}
             aria-label={t(name) + ' · ' + item.name} title={t(name)} aria-pressed={selected.id === item.id}
             onClick={() => setSelectedId(item.id)}>
             <AdminIcon name="plus" size={18} />
           </button>)}
         </div>
       </>}
-      <div className="home-maintenance-choices" role="group" aria-label={t('Choose the type of maintenance')}>
+      <div className={homeMaintenanceHouseStyles['home-maintenance-choices']} role="group" aria-label={t('Choose the type of maintenance')}>
         {categories.map(category => <button key={category.id} type="button"
           aria-pressed={selected.id === category.id} onClick={() => setSelectedId(category.id)}>
           {category.name}
@@ -47,15 +48,15 @@ export default function HomeMaintenanceHouse({ categories }) {
       </div>
     </div>
 
-    <div className="home-maintenance-preview" aria-live="polite">
-      <article key={selected.id} className="home-maintenance-card">
+    <div className={homeMaintenanceHouseStyles['home-maintenance-preview']} aria-live="polite">
+      <article key={selected.id} className={homeMaintenanceHouseStyles['home-maintenance-card']}>
         <NearViewportImage src={selected.image_url || serviceImage(selected.name)} width={640} height={346} />
-        <div className="home-maintenance-copy">
+        <div className={homeMaintenanceHouseStyles['home-maintenance-copy']}>
           <div>
             <h3><bdi>{selected.name}</bdi></h3>
             {selected.description && <p><bdi>{selected.description}</bdi></p>}
           </div>
-          <Link className="site-button" to={'/services?category=' + selected.id}>
+          <Link className={siteStyles['site-button']} data-site-button="" to={'/services?category=' + selected.id}>
             {t('View services')} <AdminIcon name="next" size={18} />
           </Link>
         </div>

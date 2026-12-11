@@ -4,6 +4,7 @@ import AdminListing from '../shared/AdminListing'
 import AdminTable from '../shared/AdminTable'
 import AdminAction from '../shared/AdminAction'
 import { label, recordLink } from '../shared/adminDisplay'
+import recordsStyles from '../shared/records.module.css'
 
 const fields = [
   { name: 'search', label: 'Search users', placeholder: 'Name or email' },
@@ -21,7 +22,7 @@ export default function UsersPage({ onSessionExpired }) {
         const columns = [
           [t('No.'), (_, index) => firstRow + index],
           [t('Name'), user => <Link to={recordLink(`/admin/Users/${user.id}`, search)}>{user.name}</Link>],
-          [t('Status'), user => <span className="admin-status" data-status={user.status}>{t(label(user.status))}</span>],
+          [t('Status'), user => <span className={recordsStyles['admin-status']} data-admin-status="" data-status={user.status}>{t(label(user.status))}</span>],
           [t('Gender'), user => t(label(user.gender))],
           [t('Email'), user => <bdi>{user.email}</bdi>],
           [t('Role'), user => t(label(user.role))],
@@ -32,7 +33,7 @@ export default function UsersPage({ onSessionExpired }) {
             const url = `/api/admin/users/${user.id}`
 
             return (
-              <div className="admin-record-actions">
+              <div className={recordsStyles['admin-record-actions']} data-admin-record-actions="">
                 <AdminAction label={t(statusAction)} icon="power" title={t('{action} {name}?', { action: t(statusAction), name: user.name })}
                   method="put" url={`${url}/status`} data={{ status: active ? 'inactive' : 'active' }}
                   onComplete={retry} onSessionExpired={onSessionExpired} />

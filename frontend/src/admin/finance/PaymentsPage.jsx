@@ -5,6 +5,7 @@ import AdminListing from '../shared/AdminListing'
 import AdminSummary from '../shared/AdminSummary'
 import AdminTable from '../shared/AdminTable'
 import { adminDate, amount, label, recordLink } from '../shared/adminDisplay'
+import recordsStyles from '../shared/records.module.css'
 
 const fields = [
   { name: 'q', label: 'Search payments', placeholder: 'Payment, booking, service, or customer', maxLength: 100 },
@@ -30,7 +31,7 @@ export default function PaymentsPage({ onSessionExpired }) {
           )],
           [t('Customer'), payment => payment.customer_name], [t('Total received'), payment => amount(payment.total_received)],
           [t('Method'), payment => t(label(payment.payment_method))], [t('Paid at'), payment => adminDate(payment.paid_at)],
-          [t('Status'), payment => <span className="admin-status" data-status={payment.status}>{t(label(payment.status))}</span>],
+          [t('Status'), payment => <span className={recordsStyles['admin-status']} data-admin-status="" data-status={payment.status}>{t(label(payment.status))}</span>],
         ]} />
       )}
     </AdminListing>

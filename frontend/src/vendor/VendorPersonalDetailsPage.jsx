@@ -1,3 +1,4 @@
+import recordsStyles from '../admin/shared/records.module.css'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getTechnicianProfile, saveTechnicianProfile } from '../api/profiles'
@@ -5,7 +6,7 @@ import AdminIcon from '../admin/shared/AdminIcon'
 import useSiteLanguage from '../shared/useSiteLanguage'
 import VendorProfileHeader, { VendorAvatar } from './VendorProfileHeader'
 import useVendorProfile from './useVendorProfile'
-import './vendor-profile.css'
+import vendorProfileStyles from './vendor-profile.module.css'
 
 const fields = [
   ['first_name', 'First name', 'text', 'given-name'],
@@ -85,44 +86,44 @@ function PersonalDetailsForm({ initialProfile, expireSession, updateUser }) {
     }
   }
 
-  return <form className="technician-personal-form" onSubmit={submit} aria-busy={busy}>
-    <section className="technician-account-panel technician-photo-panel" aria-labelledby="technician-photo-title">
+  return <form className={vendorProfileStyles['technician-personal-form']} onSubmit={submit} aria-busy={busy}>
+    <section className={`${vendorProfileStyles['technician-account-panel']} ${vendorProfileStyles['technician-photo-panel']}`} aria-labelledby="technician-photo-title">
       <h2 id="technician-photo-title">{t('Technician photo')}</h2>
-      <div className="technician-photo-preview"><VendorAvatar profile={values} src={photo ? preview : saved.photo_url} /></div>
+      <div className={vendorProfileStyles['technician-photo-preview']}><VendorAvatar profile={values} src={photo ? preview : saved.photo_url} /></div>
       <p>{t('Your photo appears on your public technician profile when it is published.')}</p>
-      <div className="technician-photo-actions">
-        <label className="technician-account-secondary technician-upload">
+      <div className={vendorProfileStyles['technician-photo-actions']}>
+        <label className={`${vendorProfileStyles['technician-account-secondary']} ${vendorProfileStyles['technician-upload']}`}>
           <input ref={fileInput} type="file" name="photo" accept="image/jpeg,image/png,image/webp" onChange={selectPhoto} disabled={busy} />
           <AdminIcon name="image" size={18} />{t(saved.photo_url || photo ? 'Change photo' : 'Add photo')}
         </label>
-        {photo && <button className="technician-photo-clear" type="button" onClick={clearPhotoSelection} disabled={busy}>{t('Cancel photo selection')}</button>}
+        {photo && <button className={vendorProfileStyles['technician-photo-clear']} type="button" onClick={clearPhotoSelection} disabled={busy}>{t('Cancel photo selection')}</button>}
       </div>
       <small>{t('JPG, PNG or WebP · up to 5 MB')}</small>
-      {errors.photo && <small className="technician-form-error" role="alert">{errors.photo[0]}</small>}
+      {errors.photo && <small className={vendorProfileStyles['technician-form-error']} role="alert">{errors.photo[0]}</small>}
     </section>
-    <section className="technician-account-panel technician-details-panel" aria-labelledby="technician-details-title">
-      <div className="technician-account-section-title"><h2 id="technician-details-title">{t('Edit personal details')}</h2></div>
-      <div className="technician-personal-fields">
-        {fields.map(([name, label, type, autoComplete]) => <label className="admin-record-field" key={name}>{t(label)}
+    <section className={`${vendorProfileStyles['technician-account-panel']} technician-details-panel`} aria-labelledby="technician-details-title">
+      <div className={vendorProfileStyles['technician-account-section-title']}><h2 id="technician-details-title">{t('Edit personal details')}</h2></div>
+      <div className={vendorProfileStyles['technician-personal-fields']}>
+        {fields.map(([name, label, type, autoComplete]) => <label className={recordsStyles['admin-record-field']} data-admin-record-field="" key={name}>{t(label)}
           <input name={name} type={type} autoComplete={autoComplete} dir={['tel', 'email'].includes(type) ? 'ltr' : 'auto'}
             value={values[name] ?? ''} required={name !== 'area'} disabled={busy}
             maxLength={name === 'email' ? 255 : name === 'phone' ? 16 : 100}
             aria-invalid={Boolean(errors[name])} aria-describedby={errors[name] ? 'technician-error-' + name : undefined}
             onChange={event => { setValues({ ...values, [name]: event.target.value }); setUpdated(false) }} />
-          {errors[name] && <small id={'technician-error-' + name} className="technician-form-error">{errors[name][0]}</small>}
+          {errors[name] && <small id={'technician-error-' + name} className={vendorProfileStyles['technician-form-error']}>{errors[name][0]}</small>}
         </label>)}
-        {emailChanged && <label className="admin-record-field technician-password-field">{t('Current password to change email')}
+        {emailChanged && <label className={`${recordsStyles['admin-record-field']} ${vendorProfileStyles['technician-password-field']}`} data-admin-record-field="">{t('Current password to change email')}
           <input name="current_password" type="password" autoComplete="current-password" required disabled={busy} />
-          {errors.current_password && <small className="technician-form-error">{errors.current_password[0]}</small>}
+          {errors.current_password && <small className={vendorProfileStyles['technician-form-error']}>{errors.current_password[0]}</small>}
         </label>}
       </div>
-      <div className="technician-form-footer">
-        <button type="submit" className="technician-account-primary" disabled={busy || !dirty}>
+      <div className={vendorProfileStyles['technician-form-footer']}>
+        <button type="submit" className={vendorProfileStyles['technician-account-primary']} disabled={busy || !dirty}>
           <AdminIcon name="save" size={18} />{t(busy ? 'Saving…' : 'Save changes')}
         </button>
-        {updated && <span className="technician-form-success" role="status">{t('Profile updated.')}</span>}
-        {errors.form && <span className="technician-form-error" role="alert">{t(errors.form[0])}</span>}
-        {Object.keys(errors).some(key => key !== 'form' && key !== 'photo') && <span className="technician-form-error" role="alert">{t('Check the highlighted fields.')}</span>}
+        {updated && <span className={vendorProfileStyles['technician-form-success']} role="status">{t('Profile updated.')}</span>}
+        {errors.form && <span className={vendorProfileStyles['technician-form-error']} role="alert">{t(errors.form[0])}</span>}
+        {Object.keys(errors).some(key => key !== 'form' && key !== 'photo') && <span className={vendorProfileStyles['technician-form-error']} role="alert">{t('Check the highlighted fields.')}</span>}
       </div>
     </section>
   </form>
@@ -132,9 +133,9 @@ export default function VendorPersonalDetailsPage() {
   const { t } = useSiteLanguage()
   const { user, query, expireSession, updateUser } = useVendorProfile()
   const profile = query.latestData?.data
-  return <div className="technician-account">
+  return <div className={vendorProfileStyles['technician-account']}>
     <VendorProfileHeader profile={{ ...profile, ...user, photo_url: user.profile_photo_url ?? profile?.photo_url }} title="Personal details">
-      <Link className="technician-account-secondary" to="/vendor/account">{t('Back to account')}</Link>
+      <Link className={vendorProfileStyles['technician-account-secondary']} to="/vendor/account">{t('Back to account')}</Link>
     </VendorProfileHeader>
     {!profile && query.status === 'loading' && <p role="status">{t('Loading account details.')}</p>}
     {!profile && query.status === 'error' && <p role="alert">{t('Could not load account details.')} <button type="button" onClick={query.retry}>{t('Try again')}</button></p>}

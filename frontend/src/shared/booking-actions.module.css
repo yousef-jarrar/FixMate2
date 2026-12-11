@@ -5,7 +5,7 @@
   margin-block: .25rem;
 }
 
-.booking-actions :is(.customer-action, .booking-cancel), .booking-actions-table .booking-cancel {
+.booking-actions :is([data-customer-action], .booking-cancel), .booking-actions-table .booking-cancel {
   min-height: 44px;
   box-sizing: border-box;
 }
@@ -21,10 +21,10 @@
 }
 
 .booking-actions-table .booking-cancel:disabled { opacity: .55; }
-.site[data-home-theme=dark] .booking-actions-table { --booking-cancel: #ffb6b5; }
+[data-site-shell][data-home-theme=dark] .booking-actions-table { --booking-cancel: #ffb6b5; }
 .booking-icon-row { display: flex; align-items: center; gap: .55rem; }
 .booking-actions .admin-icon-button, .booking-actions-table .booking-cancel { min-width: 44px; min-height: 44px; }
-.site .booking-actions .booking-pay-icon { background: var(--site-mint); color: var(--site-forest); }
+[data-site-shell] .booking-actions .booking-pay-icon { background: var(--site-mint); color: var(--site-forest); }
 
 @media (max-width: 820px) {
   .booking-actions-table .admin-record-table,

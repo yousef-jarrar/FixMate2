@@ -1,3 +1,4 @@
+import siteStyles from '../site/site.module.css'
 import useSiteLanguage from '../shared/useSiteLanguage'
 import { useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
@@ -5,8 +6,8 @@ import useAdminQuery from '../admin/useAdminQuery'
 import { registerAccount } from '../api/auth'
 import AccountEntryArtwork from './AccountEntryArtwork'
 import { TechnicianApplicationFields } from './TechnicianApplicationForm'
-import '../App.css'
-import './account-entry.css'
+import authStyles from '../App.module.css'
+import accountEntryStyles from './account-entry.module.css'
 
 const technician = 'technician'
 const ignoreGuestSession = () => {}
@@ -97,16 +98,16 @@ export default function RegisterPage() {
   }
 
   function fieldError(name) {
-    return errors[name] && <small id={`register-${name}-error`} className="auth-error">{errors[name][0]}</small>
+    return errors[name] && <small id={`register-${name}-error`} className={`${authStyles['auth-error']} ${accountEntryStyles['auth-error']}`}>{errors[name][0]}</small>
   }
 
   return (
-    <div className="site-wrap account-entry" dir={direction} lang={language}>
+    <div className={`${siteStyles['site-wrap']} ${accountEntryStyles['account-entry']}`} dir={direction} lang={language}>
       <AccountEntryArtwork />
-      <section className="auth-card" aria-busy={saving}>
+      <section className={`${authStyles['auth-card']} ${accountEntryStyles['auth-card']} ${siteStyles['auth-card']}`} aria-busy={saving}>
         <h1>{t('Create an account')}</h1>
-        {error && <p className="auth-error" role="alert">{t(error)}</p>}
-        <form onSubmit={submit} className="account-entry-grid">
+        {error && <p className={`${authStyles['auth-error']} ${accountEntryStyles['auth-error']}`} role="alert">{t(error)}</p>}
+        <form onSubmit={submit} className={accountEntryStyles['account-entry-grid']}>
           {fields.map(({ label, name, ...attributes }) => (
             <label key={name}>
               {t(label)}
@@ -145,9 +146,9 @@ export default function RegisterPage() {
             </select>
             {fieldError('account_type')}
           </label>
-          {accountType === technician && <div className="account-entry-wide account-entry-status">
+          {accountType === technician && <div className={`${accountEntryStyles['account-entry-wide']} ${accountEntryStyles['account-entry-status']}`}>
             <span>{t(application ? 'Technician details added.' : 'Technician details required.')}</span>
-            <button type="button" className="account-entry-secondary" onClick={() => dialog.current.showModal()}>{t('Edit technician details')}</button>
+            <button type="button" className={accountEntryStyles['account-entry-secondary']} onClick={() => dialog.current.showModal()}>{t('Edit technician details')}</button>
           </div>}
           <label>
             {t('Password')}
@@ -160,22 +161,22 @@ export default function RegisterPage() {
             <input name="password_confirmation" type="password" autoComplete="new-password" minLength={8} maxLength={72} required {...errorProps('password_confirmation')} />
             {fieldError('password_confirmation')}
           </label>
-          <button className="site-button account-entry-wide" type="submit" disabled={saving || cities.status !== 'ready'}>{t(saving ? 'Creating account…' : 'Create account')}</button>
+          <button className={`${siteStyles['site-button']} ${accountEntryStyles['account-entry-wide']}`} data-site-button="" type="submit" disabled={saving || cities.status !== 'ready'}>{t(saving ? 'Creating account…' : 'Create account')}</button>
         </form>
-        <Link className="auth-link" to="/login" state={state}>{t('Back to sign in')}</Link>
+        <Link className={`${authStyles['auth-link']} ${accountEntryStyles['auth-link']}`} to="/login" state={state}>{t('Back to sign in')}</Link>
       </section>
-      <dialog ref={dialog} className="auth-card account-entry-dialog" aria-labelledby="technician-signup-title"
+      <dialog ref={dialog} className={`${authStyles['auth-card']} ${accountEntryStyles['auth-card']} ${siteStyles['auth-card']} ${accountEntryStyles['account-entry-dialog']}`} aria-labelledby="technician-signup-title"
         onCancel={event => { event.preventDefault(); cancelApplication() }}>
-        <button className="account-entry-close" type="button" onClick={cancelApplication} aria-label={t('Close')}>×</button>
+        <button className={accountEntryStyles['account-entry-close']} type="button" onClick={cancelApplication} aria-label={t('Close')}>×</button>
         <h2 id="technician-signup-title">{t('Technician details')}</h2>
         <p>{t('We review your application before activating a technician account.')}</p>
-        {errors.application && <p className="auth-error" role="alert">{errors.application[0]}</p>}
-        <form key={dialogVersion} onSubmit={confirmApplication} className="account-entry-grid">
+        {errors.application && <p className={`${authStyles['auth-error']} ${accountEntryStyles['auth-error']}`} role="alert">{errors.application[0]}</p>}
+        <form key={dialogVersion} onSubmit={confirmApplication} className={accountEntryStyles['account-entry-grid']}>
           <TechnicianApplicationFields requireCountry errors={Object.fromEntries(Object.entries(errors)
             .filter(([name]) => name.startsWith('application.')).map(([name, messages]) => [name.slice(12), messages]))} />
-          <div className="account-entry-wide account-entry-dialog-actions">
-            <button className="account-entry-secondary" type="button" onClick={cancelApplication}>{t('Cancel')}</button>
-            <button className="site-button" type="submit">{t('Confirm technician details')}</button>
+          <div className={`${accountEntryStyles['account-entry-wide']} ${accountEntryStyles['account-entry-dialog-actions']}`}>
+            <button className={accountEntryStyles['account-entry-secondary']} type="button" onClick={cancelApplication}>{t('Cancel')}</button>
+            <button className={siteStyles['site-button']} data-site-button="" type="submit">{t('Confirm technician details')}</button>
           </div>
         </form>
       </dialog>

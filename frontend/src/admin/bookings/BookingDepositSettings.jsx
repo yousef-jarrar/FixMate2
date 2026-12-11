@@ -4,6 +4,9 @@ import { useAdminLocale } from '../adminLocale'
 import AdminIconAction from '../shared/AdminIconAction'
 import { useState } from 'react'
 import useAdminMutation from '../useAdminMutation'
+import adminStyles from '../admin.module.css'
+import bookingsStyles from './bookings.module.css'
+import bookingNoticeStyles from '../../shared/booking-notice.module.css'
 
 function PolicyField({ initial, field, endpoint, title, help, label, savedMessage, failureMessage, min, max, step, onSessionExpired }) {
   const { t } = useAdminLocale()
@@ -25,13 +28,13 @@ function PolicyField({ initial, field, endpoint, title, help, label, savedMessag
   }
 
   return (
-    <section className="dashboard-panel booking-deposit" aria-labelledby={field + '-title'}>
+    <section className={`${adminStyles['dashboard-panel']} ${bookingsStyles['booking-deposit']} ${bookingNoticeStyles['booking-deposit']}`} data-dashboard-panel="" aria-labelledby={field + '-title'}>
       <div>
         <h2 id={field + '-title'}>{t(title)}</h2>
         <BookingNotice id={field + '-help'}><p>{t(help)}</p></BookingNotice>
       </div>
       <form onSubmit={save} aria-busy={pending}>
-        <div className="bookings-field">
+        <div className={bookingsStyles['bookings-field']}>
           <label htmlFor={field}>{t(label)}</label>
           <input
             id={field}
@@ -59,7 +62,7 @@ function PolicyField({ initial, field, endpoint, title, help, label, savedMessag
 }
 
 export default function BookingDepositSettings({ percentage, rapidFee, onSessionExpired }) {
-  return <div className="booking-policy-grid">
+  return <div className={bookingsStyles['booking-policy-grid']}>
     <PolicyField initial={percentage} field="deposit_percentage" endpoint="deposit"
       title="Deposit settings" label="Deposit percentage (%)" help="Applies to all open bookings with an unpaid deposit."
       savedMessage="Deposit percentage saved." failureMessage="Could not save the deposit percentage. Try again."

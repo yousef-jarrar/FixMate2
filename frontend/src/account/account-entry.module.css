@@ -40,7 +40,7 @@
 .account-entry-art .brand-symbol { width: clamp(2.35rem, 5vw, 3.25rem); height: auto; }
 .account-entry-art p { margin: .45rem 0 0; color: #f3f5fa; font-weight: 650; }
 
-.site .account-entry .auth-card {
+[data-site-shell] .account-entry .auth-card {
   width: 100%;
   align-content: center;
   gap: 1rem;
@@ -71,7 +71,7 @@
 .account-entry .auth-card [aria-invalid="true"] { border-color: #c94e47; }
 .account-entry :focus-visible { outline: 2px solid #c8890f; outline-offset: 3px; }
 .account-entry .auth-card button { min-height: 2.75rem; font-weight: 750; }
-.site .account-entry .account-entry-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem 1rem; }
+[data-site-shell] .account-entry .account-entry-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem 1rem; }
 .account-entry-wide, .account-entry-grid label:has(textarea), .account-entry-grid label:has(input[type="file"]) { grid-column: 1 / -1; }
 .account-entry-status {
   display: flex;
@@ -85,23 +85,23 @@
   background: var(--site-bg);
 }
 
-.site .account-entry .account-entry-dialog {
+[data-site-shell] .account-entry .account-entry-dialog {
   width: min(calc(100% - 1.5rem), 37rem);
   max-height: calc(100dvh - 1.5rem);
   overflow: auto;
   align-content: start;
   margin: auto;
 }
-.site .account-entry .account-entry-dialog:not([open]) { display: none; }
+[data-site-shell] .account-entry .account-entry-dialog:not([open]) { display: none; }
 .account-entry-dialog::backdrop { background: #111b2bbf; backdrop-filter: blur(5px); }
 .account-entry-dialog h2 { padding-inline-end: 2.8rem; }
 .account-entry-dialog-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: .55rem; }
-.site .account-entry .auth-card :is(.account-entry-secondary, .account-entry-close) {
+[data-site-shell] .account-entry .auth-card :is(.account-entry-secondary, .account-entry-close) {
   background: var(--site-bg);
   color: var(--site-ink);
   border-color: var(--site-line);
 }
-.site .account-entry .account-entry-close {
+[data-site-shell] .account-entry .account-entry-close {
   position: absolute;
   inset-block-start: .7rem;
   inset-inline-end: .7rem;
@@ -116,11 +116,11 @@
   .account-entry { grid-template-columns: minmax(0, 1fr); }
   .account-entry-art { min-height: clamp(8rem, 29vw, 13rem); border-radius: 1.15rem; }
   .account-entry-art > img { object-position: center 47%; }
-  .site .account-entry .auth-card { border-radius: 1.15rem; }
+  [data-site-shell] .account-entry .auth-card { border-radius: 1.15rem; }
 }
 
 @media (max-width: 420px) {
-  .site .account-entry .account-entry-grid { grid-template-columns: minmax(0, 1fr); }
+  [data-site-shell] .account-entry .account-entry-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (prefers-reduced-motion: no-preference) {

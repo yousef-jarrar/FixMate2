@@ -1,3 +1,9 @@
+import adminStyles from '../admin/admin.module.css'
+import recordsStyles from '../admin/shared/records.module.css'
+import customerStyles from './customer.module.css'
+import bookingNoticeStyles from '../shared/booking-notice.module.css'
+import siteStyles from '../site/site.module.css'
+import techniciansStyles from '../site/technicians.module.css'
 import BookingNotice from '../shared/BookingNotice'
 import useSiteLanguage from '../shared/useSiteLanguage'
 import { useEffect } from 'react'
@@ -11,18 +17,18 @@ import { formatBookingAppointment } from '../shared/bookingAppointment'
 import useAuth from '../useAuth'
 import CustomerQueryState from './CustomerQueryState'
 import CustomerBookingActions from './CustomerBookingActions'
-import '../shared/booking-actions.css'
-import './customer-bookings.css'
+import bookingActionsStyles from '../shared/booking-actions.module.css'
+import customerBookingsStyles from './customer-bookings.module.css'
 
 function BookingAppointment({ booking, language, t }) {
   const { date, time } = formatBookingAppointment(booking, language)
-  return <div className="customer-booking-appointment">
+  return <div className={customerBookingsStyles['customer-booking-appointment']}>
     <dt>{t('Appointment (Amman)')}</dt>
     <dd>
-      <span className="customer-booking-calendar"><AdminIcon name="bookings" size={20} /></span>
+      <span className={customerBookingsStyles['customer-booking-calendar']}><AdminIcon name="bookings" size={20} /></span>
       <div>
         <time dateTime={booking.booking_date}>{date}</time>
-        <span className="customer-booking-hours"><bdi>{time}</bdi></span>
+        <span className={customerBookingsStyles['customer-booking-hours']}><bdi>{time}</bdi></span>
       </div>
     </dd>
   </div>
@@ -34,25 +40,25 @@ function CustomerBookingCard({ booking, onChanged }) {
     : booking.awaiting_deposit ? 'Awaiting payment' : booking.status === 'completed' ? 'Task completed and paid in full'
       : label(booking.status)
 
-  return <li className="customer-booking-card">
-    <details className="customer-booking-details">
+  return <li className={customerBookingsStyles['customer-booking-card']}>
+    <details className={customerBookingsStyles['customer-booking-details']}>
       <summary>
-        <span className="customer-booking-card-heading"><bdi>{booking.service_name}</bdi></span>
-        <strong className="customer-booking-price"><bdi>{amount(booking.original_price)}</bdi></strong>
-        <span className="customer-booking-toggle">
-          <span className="customer-booking-more">{t('Show more')}</span>
-          <span className="customer-booking-less">{t('Show less')}</span>
+        <span className={customerBookingsStyles['customer-booking-card-heading']}><bdi>{booking.service_name}</bdi></span>
+        <strong className={customerBookingsStyles['customer-booking-price']}><bdi>{amount(booking.original_price)}</bdi></strong>
+        <span className={customerBookingsStyles['customer-booking-toggle']}>
+          <span className={customerBookingsStyles['customer-booking-more']}>{t('Show more')}</span>
+          <span className={customerBookingsStyles['customer-booking-less']}>{t('Show less')}</span>
           <AdminIcon name="more" size={18} />
         </span>
       </summary>
-      <div className="customer-booking-details-body">
+      <div className={customerBookingsStyles['customer-booking-details-body']}>
         <dl>
           <BookingAppointment booking={booking} language={language} t={t} />
           <div><dt>{t('Technician')}</dt><dd><bdi>{booking.technician || '—'}</bdi></dd></div>
           <div><dt>{t('Area')}</dt><dd><bdi>{booking.visit_area || '—'}</bdi></dd></div>
-          <div><dt>{t('Status')}</dt><dd><span className="admin-status" data-status={booking.status}>{t(status)}</span></dd></div>
+          <div><dt>{t('Status')}</dt><dd><span className={recordsStyles['admin-status']} data-admin-status="" data-status={booking.status}>{t(status)}</span></dd></div>
         </dl>
-        <div className="customer-booking-next">
+        <div className={customerBookingsStyles['customer-booking-next']}>
           <h3>{t('Next step')}</h3>
           <CustomerBookingActions booking={booking} onChanged={onChanged} />
         </div>
@@ -78,9 +84,9 @@ function CustomerBookingResults({ queryString, hasSearch, onPageChange }) {
     {(!data || bookings.status !== 'loading') &&
       <CustomerQueryState query={bookings} loading="Loading bookings." error="Could not load your bookings." />}
     {data && <>
-      {data.data.length > 0 ? <ul className="customer-booking-cards" aria-label={t('My bookings')}>
+      {data.data.length > 0 ? <ul className={customerBookingsStyles['customer-booking-cards']} aria-label={t('My bookings')}>
         {data.data.map(booking => <CustomerBookingCard key={booking.id} booking={booking} onChanged={retry} />)}
-      </ul> : <p className="customer-booking-empty">{t(hasSearch ? 'No bookings match this search.' : 'You have no bookings yet.')}</p>}
+      </ul> : <p className={customerBookingsStyles['customer-booking-empty']}>{t(hasSearch ? 'No bookings match this search.' : 'You have no bookings yet.')}</p>}
       <RecordPagination pagination={data.meta} label="Booking pages" onPageChange={onPageChange} />
     </>}
   </>
@@ -104,15 +110,15 @@ export default function CustomerBookingsPage() {
 
   return (
     <>
-      <header className="dashboard-heading">
+      <header className={adminStyles['dashboard-heading']} data-dashboard-heading="">
         <h1>{t('My bookings')}</h1>
-        <Link className="customer-action" to="/services">{t('Browse services')}</Link>
+        <Link className={customerStyles['customer-action']} data-customer-action="" to="/services">{t('Browse services')}</Link>
       </header>
-      {state?.booked && <p className="dashboard-message" role="status">{t("Request sent. You can track the technician’s response here.")}</p>}
-      <section className="dashboard-panel admin-record-results booking-actions-table" aria-label={t('My bookings')}>
+      {state?.booked && <p className={adminStyles['dashboard-message']} data-dashboard-message="" role="status">{t("Request sent. You can track the technician’s response here.")}</p>}
+      <section className={`${adminStyles['dashboard-panel']} ${recordsStyles['admin-record-results']} ${bookingActionsStyles['booking-actions-table']} ${bookingNoticeStyles['booking-actions-table']}`} data-dashboard-panel="" aria-label={t('My bookings')}>
         <BookingNotice title={t('Deposit and cancellation')}><p>{t('A paid demo deposit is refundable during the first 30 minutes after technician approval. After that, the deposit is retained if you cancel. If the technician cancels, you receive the full demo deposit.')}</p></BookingNotice>
-        {filters.has('booking') && <Link className="site-text-link" to="/profile/bookings">{t('View all bookings')}</Link>}
-        <div className="admin-record-field customer-booking-search">
+        {filters.has('booking') && <Link className={`${siteStyles['site-text-link']} ${techniciansStyles['site-text-link']}`} to="/profile/bookings">{t('View all bookings')}</Link>}
+        <div className={`${recordsStyles['admin-record-field']} ${customerStyles['customer-booking-search']}`} data-admin-record-field="">
           <label htmlFor="customer-booking-search">{t('Search by service')}</label>
           <input type="search" id="customer-booking-search" value={filters.get('search') ?? ''} maxLength={100}
             onChange={event => search(event.target.value)} />

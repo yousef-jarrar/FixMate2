@@ -1,6 +1,9 @@
 import { useAdminLocale } from './adminLocale'
 import { NavLink } from 'react-router-dom'
 import AdminIcon from './shared/AdminIcon'
+import adminStyles from './admin.module.css'
+import brandStyles from '../shared/brand.module.css'
+import dashboardThemeStyles from '../shared/dashboard-theme.module.css'
 
 const navigation = [
   ['', [
@@ -33,10 +36,10 @@ const navigation = [
 export default function AdminSidebar({ onNavigate, brand, mobileLinks }) {
   const { t } = useAdminLocale()
   return (
-    <nav id="admin-sidebar" className="dashboard-sidebar" aria-label={t('Admin navigation')}>
+    <nav id="admin-sidebar" className={`${adminStyles['dashboard-sidebar']} ${brandStyles['dashboard-sidebar']} ${dashboardThemeStyles['dashboard-sidebar']}`} aria-label={t('Admin navigation')}>
       {brand}
       {navigation.map(([title, links]) => (
-        <div className="dashboard-nav-group" key={title}>
+        <div className={adminStyles['dashboard-nav-group']} key={title}>
           {title && <p>{t(title)}</p>}
           {links.map(([label, path, icon]) => (
             <NavLink key={path} to={path} onClick={onNavigate}>

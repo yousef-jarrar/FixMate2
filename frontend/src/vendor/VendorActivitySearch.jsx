@@ -1,5 +1,7 @@
 import AdminIcon from '../admin/shared/AdminIcon'
 import useSiteLanguage from '../shared/useSiteLanguage'
+import recordsStyles from '../admin/shared/records.module.css'
+import vendorActivityStyles from './vendor-activity.module.css'
 
 export default function VendorActivitySearch({ label, filters, onSearch, showReadStatus = false }) {
   const { t } = useSiteLanguage()
@@ -22,20 +24,20 @@ export default function VendorActivitySearch({ label, filters, onSearch, showRea
     event.currentTarget.elements.to.setCustomValidity('')
   }
 
-  return <form key={JSON.stringify(filters)} role="search" aria-label={t(label)} className="vendor-activity-search"
+  return <form key={JSON.stringify(filters)} role="search" aria-label={t(label)} className={vendorActivityStyles['vendor-activity-search']}
     onSubmit={submit} onInput={clearDateError}>
-    <label className="vendor-activity-keyword">
+    <label className={vendorActivityStyles['vendor-activity-keyword']}>
       <AdminIcon name="search" size={18} />
       <input name="search" type="search" aria-label={t(label)} placeholder={t(label)} defaultValue={filters.search ?? ''} maxLength={100} />
     </label>
-    <div className="vendor-activity-filters">
-      <label className="admin-record-field">{t('From date')}
+    <div className={vendorActivityStyles['vendor-activity-filters']}>
+      <label className={recordsStyles['admin-record-field']} data-admin-record-field="">{t('From date')}
         <input name="from" type="date" defaultValue={filters.from ?? ''} />
       </label>
-      <label className="admin-record-field">{t('To date')}
+      <label className={recordsStyles['admin-record-field']} data-admin-record-field="">{t('To date')}
         <input name="to" type="date" defaultValue={filters.to ?? ''} />
       </label>
-      {showReadStatus && <label className="admin-record-field">{t('Read status')}
+      {showReadStatus && <label className={recordsStyles['admin-record-field']} data-admin-record-field="">{t('Read status')}
         <select name="status" defaultValue={filters.status ?? ''}>
           <option value="">{t('All notifications')}</option>
           <option value="read">{t('Read notifications')}</option>
@@ -43,7 +45,7 @@ export default function VendorActivitySearch({ label, filters, onSearch, showRea
         </select>
       </label>}
     </div>
-    <div className="vendor-activity-filter-actions">
+    <div className={vendorActivityStyles['vendor-activity-filter-actions']}>
       <button type="submit">{t('Apply filters')}</button>
       {Object.keys(filters).length > 0 && <button type="reset" onClick={() => onSearch({})}>{t('Clear filters')}</button>}
     </div>

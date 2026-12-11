@@ -4,6 +4,11 @@ import AdminIcon from '../admin/shared/AdminIcon'
 import useSiteLanguage from '../shared/useSiteLanguage'
 import useRatingScore from '../shared/useRatingScore'
 import TechnicianPhoto from './TechnicianPhoto'
+import quickRepairStyles from '../customer/quick-repair.module.css'
+import homeMaintenanceHouseStyles from './home-maintenance-house.module.css'
+import homeSectionsStyles from './home-sections.module.css'
+import siteStyles from './site.module.css'
+import techniciansStyles from './technicians.module.css'
 
 function cycleWidth(track, count) {
   return track.children[count].getBoundingClientRect().left - track.firstElementChild.getBoundingClientRect().left
@@ -16,16 +21,16 @@ function positionInMiddleCycle(position, width) {
 function TechnicianCard({ technician, duplicate = false }) {
   const { t, direction } = useSiteLanguage()
   const ratingScore = useRatingScore()
-  return <Link className="site-featured-tech" dir={direction} to={'/technicians/' + technician.id} tabIndex={duplicate ? -1 : undefined} aria-hidden={duplicate || undefined}>
-    <span className="site-featured-tech-media"><TechnicianPhoto technician={technician} className="site-featured-tech-photo" /></span>
-    <span className="site-featured-tech-body">
+  return <Link className={homeSectionsStyles['site-featured-tech']} dir={direction} to={'/technicians/' + technician.id} tabIndex={duplicate ? -1 : undefined} aria-hidden={duplicate || undefined}>
+    <span className={homeSectionsStyles['site-featured-tech-media']}><TechnicianPhoto technician={technician} className={homeSectionsStyles['site-featured-tech-photo']} /></span>
+    <span className={homeSectionsStyles['site-featured-tech-body']}>
       <small dir="auto">{technician.trade}</small>
       <strong dir="auto">{technician.name}</strong>
-      <span className="site-featured-tech-meta">
+      <span className={homeSectionsStyles['site-featured-tech-meta']}>
         {technician.location && <span><AdminIcon name="pin" size={15} /><bdi>{technician.location}</bdi></span>}
-        <span className="site-featured-tech-rating">{technician.rating != null ? <><span aria-hidden="true">★</span><span className="site-sr-label">{t('Rating')}</span><bdi dir="ltr">{ratingScore(technician.rating)}</bdi></> : t('No reviews yet')}</span>
+        <span className={homeSectionsStyles['site-featured-tech-rating']}>{technician.rating != null ? <><span aria-hidden="true">★</span><span className={`${homeSectionsStyles['site-sr-label']} ${siteStyles['site-sr-label']}`}>{t('Rating')}</span><bdi dir="ltr">{ratingScore(technician.rating)}</bdi></> : t('No reviews yet')}</span>
       </span>
-      <span className="site-featured-tech-link">{t('View technician profile')} <AdminIcon name="next" size={17} /></span>
+      <span className={homeSectionsStyles['site-featured-tech-link']}>{t('View technician profile')} <AdminIcon name="next" size={17} /></span>
     </span>
   </Link>
 }
@@ -105,19 +110,19 @@ export default function HomeTechnicians({ technicians }) {
     node.scrollBy({ left: direction * width / count, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
   }
 
-  return <section className="site-wrap site-section site-home-technicians" aria-labelledby="site-home-technicians">
-    <div className="site-section-heading">
+  return <section className={`${siteStyles['site-wrap']} ${siteStyles['site-section']} ${homeSectionsStyles['site-home-technicians']}`} aria-labelledby="site-home-technicians">
+    <div className={`${quickRepairStyles['site-section-heading']} ${homeMaintenanceHouseStyles['site-section-heading']} ${siteStyles['site-section-heading']}`}>
       <h2 id="site-home-technicians">{t('Meet the technicians')}</h2>
-      <Link className="site-text-link" to="/technicians">{t('View all technicians')} <AdminIcon name="next" size={17} /></Link>
+      <Link className={`${siteStyles['site-text-link']} ${techniciansStyles['site-text-link']}`} to="/technicians">{t('View all technicians')} <AdminIcon name="next" size={17} /></Link>
     </div>
     <div className="site-technician-carousel" data-looping={looping}>
-      <div id="site-technician-track" className="site-technician-track" ref={track} dir="ltr" role="region"
+      <div id="site-technician-track" className={homeSectionsStyles['site-technician-track']} ref={track} dir="ltr" role="region"
         aria-label={t('Technician cards')} tabIndex={looping ? 0 : undefined}
         onPointerDown={() => { interaction.current = performance.now() }} onWheel={() => { interaction.current = performance.now() }}>
         {(looping ? [-1, 0, 1] : [0]).flatMap(copy => technicians.map(technician =>
           <TechnicianCard key={copy + '-' + technician.id} technician={technician} duplicate={copy !== 0} />))}
       </div>
-      {looping && <div className="site-carousel-controls">
+      {looping && <div className={homeSectionsStyles['site-carousel-controls']}>
         <button type="button" className="site-carousel-previous" aria-label={t('Previous technician')} aria-controls="site-technician-track" onClick={() => move(-1)}><AdminIcon name="back" /></button>
         <button type="button" className="site-carousel-next" aria-label={t('Next technician')} aria-controls="site-technician-track" onClick={() => move(1)}><AdminIcon name="next" /></button>
       </div>}

@@ -1,3 +1,4 @@
+import adminStyles from '../admin.module.css'
 import { useAdminLocale } from '../adminLocale'
 import AdminIconAction from '../shared/AdminIconAction'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -7,7 +8,7 @@ import { selectedBookingFilters } from '../../shared/bookingFilters'
 import BookingList from '../../shared/BookingList'
 import { bookingUrls } from '../../api/bookings'
 import useAdminQuery from '../useAdminQuery'
-import './bookings.css'
+import bookingsStyles from './bookings.module.css'
 
 function bookingSearch(filters, view, page = 1) {
   const params = new URLSearchParams(filters)
@@ -28,7 +29,7 @@ function Pagination({ pagination, pageLink }) {
   if (last <= 1) return null
 
   return (
-    <nav aria-label={t('Bookings pagination')} className="bookings-pagination">
+    <nav aria-label={t('Bookings pagination')} className={bookingsStyles['bookings-pagination']}>
       {current > 1 && <AdminIconAction icon="back" label="Previous" directional to={pageLink(current - 1)} rel="prev" />}
       <span>{t('Page {current} of {last}', { current, last })}</span>
       {current < last && <AdminIconAction icon="next" label="Next" directional to={pageLink(current + 1)} rel="next" />}
@@ -61,10 +62,10 @@ export default function BookingsPage({ onSessionExpired }) {
   }
 
   return (
-    <div className="booking-list-page">
-      <header className="booking-detail-hero booking-list-hero">
+    <div className={bookingsStyles['booking-list-page']}>
+      <header className={`${bookingsStyles['booking-detail-hero']} ${bookingsStyles['booking-list-hero']}`}>
         <h1>{t('Bookings')}</h1>
-        <nav aria-label={t('Booking history')} className="bookings-views">
+        <nav aria-label={t('Booking history')} className={bookingsStyles['bookings-views']}>
           {[
             ['recent', 'Recent bookings'],
             ['full', 'Full history'],
@@ -84,18 +85,18 @@ export default function BookingsPage({ onSessionExpired }) {
         onSubmit={applyFilters}
       />
       {status === 'ready' && view !== 'archived' && (
-        <details className="dashboard-panel booking-list-settings">
+        <details className={`${adminStyles['dashboard-panel']} ${bookingsStyles['booking-list-settings']}`} data-dashboard-panel="">
           <summary>{t('Booking settings')}</summary>
           <BookingDepositSettings percentage={data.depositPercentage} rapidFee={data.rapidFee} onSessionExpired={onSessionExpired} />
         </details>
       )}
 
-      {status === 'loading' && <p className="dashboard-message" role="status">{t('Loading bookings.')}</p>}
-      {status === 'forbidden' && <p className="dashboard-message" role="alert">{t('Administrator access is required.')}</p>}
+      {status === 'loading' && <p className={adminStyles['dashboard-message']} data-dashboard-message="" role="status">{t('Loading bookings.')}</p>}
+      {status === 'forbidden' && <p className={adminStyles['dashboard-message']} data-dashboard-message="" role="alert">{t('Administrator access is required.')}</p>}
       {status === 'error' && (
-        <div className="dashboard-message">
+        <div className={adminStyles['dashboard-message']} data-dashboard-message="">
           {errors ? (
-            <ul className="bookings-errors" role="alert">
+            <ul className={bookingsStyles['bookings-errors']} role="alert">
               {Object.entries(errors).map(([field, messages]) => <li key={field} dir="auto">{messages.join(' ')}</li>)}
             </ul>
           ) : (
@@ -107,8 +108,8 @@ export default function BookingsPage({ onSessionExpired }) {
         </div>
       )}
       {status === 'ready' && (
-        <section className="bookings-results" aria-labelledby="bookings-results-heading">
-          <div className="dashboard-panel-heading">
+        <section className={bookingsStyles['bookings-results']} aria-labelledby="bookings-results-heading">
+          <div className={adminStyles['dashboard-panel-heading']} data-dashboard-panel-heading="">
             <h2 id="bookings-results-heading">{t('Booking list')}</h2>
             <span><bdi>{data.pagination.total.toLocaleString(language === 'ar' ? 'ar-JO' : 'en-JO')}</bdi> {data.pagination.total === 1 ? t('result') : t('results')}</span>
           </div>

@@ -10,10 +10,10 @@
 }
 
 .diagnosis-layout { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); gap: clamp(.85rem, 2.5vw, 1.6rem); align-items: stretch; }
-.site-home .diagnosis-layout { padding-block: clamp(1.25rem, 2.7vw, 2.25rem); }
+[data-site-home] .diagnosis-layout { padding-block: clamp(1.25rem, 2.7vw, 2.25rem); }
 .diagnosis-intro, .diagnosis-card { min-width: 0; border-radius: 1.05rem; padding: clamp(1.05rem, 3vw, 2rem); }
 .diagnosis-intro { display: flex; flex-direction: column; justify-content: center; color: #f8faff; background: radial-gradient(ellipse at top left, #324665 0%, #1b2a42 48%, #141e31 100%); }
-.site .diagnosis-intro :is(h1, h2) { margin-block: .75rem; font-size: clamp(1.85rem, 4vw, 3.05rem); max-inline-size: 16ch; }
+[data-site-shell] .diagnosis-intro :is(h1, h2) { margin-block: .75rem; font-size: clamp(1.85rem, 4vw, 3.05rem); max-inline-size: 16ch; }
 .diagnosis-intro > p:not(.diagnosis-kicker), .diagnosis-benefits p { color: #cbd6e8; }
 .diagnosis-kicker { display: flex; gap: .35rem; align-items: center; margin: 0; font-size: .8rem; font-weight: 800; color: var(--diagnosis-accent); }
 .diagnosis-intro .diagnosis-kicker { color: #ffd06c; }
@@ -49,7 +49,7 @@
 .diagnosis-upload img { flex: none; object-fit: cover; border-radius: .5rem; }
 .diagnosis-photo-name { overflow-wrap: anywhere; margin: 0 0 .15rem; }
 .diagnosis-remove { flex-shrink: 0; }
-.site .diagnosis-submit { justify-self: start; min-height: 44px; }
+[data-site-shell] .diagnosis-submit { justify-self: start; min-height: 44px; }
 .diagnosis-error { margin: 0; padding: .6rem .75rem; border-radius: .55rem; background: #fff1ee; color: #9a2b23; font-size: .85rem; }
 
 .diagnosis-result { grid-column: 1 / -1; display: grid; gap: 1rem; scroll-margin-top: 7rem; }
@@ -63,8 +63,8 @@
 .diagnosis-progress p { display: flex; align-items: center; gap: .45rem; margin-block: 0 .65rem; font-size: .86rem; }
 .diagnosis-card.diagnosis-analysis { padding: clamp(.8rem, 1.55vw, 1.15rem); border-radius: .8rem; font-size: .91rem; line-height: 1.5; }
 .diagnosis-problem { display: grid; align-items: start; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: clamp(.65rem, 2vw, 1.3rem); }
-.site .diagnosis-problem h2 { scroll-margin-top: 7rem; margin-block: .25rem; overflow-wrap: anywhere; font-size: clamp(1.2rem, 2.35vw, 1.7rem); line-height: 1.25; }
-.site .diagnosis-problem h2:focus-visible { outline-color: var(--diagnosis-border); border-radius: .2rem; }
+[data-site-shell] .diagnosis-problem h2 { scroll-margin-top: 7rem; margin-block: .25rem; overflow-wrap: anywhere; font-size: clamp(1.2rem, 2.35vw, 1.7rem); line-height: 1.25; }
+[data-site-shell] .diagnosis-problem h2:focus-visible { outline-color: var(--diagnosis-border); border-radius: .2rem; }
 .diagnosis-analysis-text { margin: 0; max-inline-size: 75ch; white-space: pre-line; overflow-wrap: anywhere; }
 .diagnosis-analysis h3 { font-size: .95rem; }
 .diagnosis-estimate { min-width: 0; padding: .5rem .6rem; border-inline-start: 2px solid var(--site-mint); border-radius: .55rem; background: var(--diagnosis-soft); }
@@ -98,15 +98,15 @@
 .diagnosis-offer-pricing strong { font-size: 1.3rem; }
 .diagnosis-price-match { padding: .18rem .45rem; border: 1px solid var(--diagnosis-border); border-radius: .35rem; color: var(--site-muted); font-size: .76rem; font-weight: 700; }
 .diagnosis-price-match[data-price-match='within'] { border-color: transparent; background: var(--diagnosis-icon); color: var(--diagnosis-accent); }
-.diagnosis-offer .site-button { margin-block-start: auto; }
+.diagnosis-offer [data-site-button] { margin-block-start: auto; }
 .diagnosis-empty p { margin-block-start: 0; }
 
-.site[data-home-theme='dark'] .diagnosis-section { --diagnosis-border: #42536a; --diagnosis-soft: #1a2637; --diagnosis-accent: #ffd06c; --diagnosis-icon: #2d3a50; background: #172233; }
-.site[data-home-theme='dark'] .diagnosis-error { background: #4a2527; color: #ffcdc6; }
+[data-site-shell][data-home-theme='dark'] .diagnosis-section { --diagnosis-border: #42536a; --diagnosis-soft: #1a2637; --diagnosis-accent: #ffd06c; --diagnosis-icon: #2d3a50; background: #172233; }
+[data-site-shell][data-home-theme='dark'] .diagnosis-error { background: #4a2527; color: #ffcdc6; }
 @media (max-width: 850px) {
   .diagnosis-layout, .diagnosis-problem { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 480px) {
   .diagnosis-fields { grid-template-columns: minmax(0, 1fr); }
-  .site .diagnosis-submit { width: 100%; }
+  [data-site-shell] .diagnosis-submit { width: 100%; }
 }

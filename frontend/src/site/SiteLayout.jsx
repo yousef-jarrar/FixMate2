@@ -1,3 +1,6 @@
+import adminStyles from '../admin/admin.module.css'
+import brandStyles from '../shared/brand.module.css'
+import homeSectionsStyles from './home-sections.module.css'
 import { Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import AdminIcon from '../admin/shared/AdminIcon'
@@ -8,7 +11,7 @@ import useAdminQuery from '../admin/useAdminQuery'
 import RouteLoading from '../shared/RouteLoading'
 import Brand from '../shared/Brand'
 import HomeAccountLinks from './HomeAccountLinks'
-import './site.css'
+import siteStyles from './site.module.css'
 
 const navigation = [
   ['Home', '/'],
@@ -112,28 +115,28 @@ export default function SiteLayout() {
     menu.current?.focus()
   }
 
-  const header = <header className="site-header" onKeyDown={closeOnEscape}>
-        <div className="site-wrap site-header-inner">
-          <Brand className="site-brand" size={35} onClick={() => setOpenMenu(null)} />
-          <button ref={menu} className="site-menu" type="button" aria-label={t(menuOpen ? 'Close menu' : 'Open menu')} aria-expanded={menuOpen}
+  const header = <header className={`${brandStyles['site-header']} ${siteStyles['site-header']}`} onKeyDown={closeOnEscape}>
+        <div className={`${siteStyles['site-wrap']} ${siteStyles['site-header-inner']}`}>
+          <Brand className={siteStyles['site-brand']} size={35} onClick={() => setOpenMenu(null)} />
+          <button ref={menu} className={siteStyles['site-menu']} type="button" aria-label={t(menuOpen ? 'Close menu' : 'Open menu')} aria-expanded={menuOpen}
             aria-controls="site-navigation" onClick={() => setOpenMenu(menuOpen ? null : pathname)}>
             <AdminIcon name={menuOpen ? 'close' : 'menu'} />
           </button>
-          <nav ref={navigationRef} id="site-navigation" className="site-navigation" data-open={menuOpen} aria-label={t('Main navigation')}>
+          <nav ref={navigationRef} id="site-navigation" className={siteStyles['site-navigation']} data-open={menuOpen} aria-label={t('Main navigation')}>
             {primaryNavigation.map(([label, path]) => path.startsWith('/#')
               ? <Link key={path} to={path} onClick={() => setOpenMenu(null)}>{t(label)}</Link>
               : <NavLink key={path} to={path} end={path === '/'} onClick={() => setOpenMenu(null)}>{t(label)}</NavLink>)}
-            {!checking && !user && <Link className="site-mobile-nav-link" to="/register" onClick={() => setOpenMenu(null)}>{t('Create account')}</Link>}
-            {user?.role === 'customer' && <Link className="site-mobile-nav-link" to="/profile/favorites" onClick={() => setOpenMenu(null)}>{t('Favorites')}</Link>}
+            {!checking && !user && <Link className={siteStyles['site-mobile-nav-link']} to="/register" onClick={() => setOpenMenu(null)}>{t('Create account')}</Link>}
+            {user?.role === 'customer' && <Link className={siteStyles['site-mobile-nav-link']} to="/profile/favorites" onClick={() => setOpenMenu(null)}>{t('Favorites')}</Link>}
           </nav>
-          <div className="site-auth">
-            <SiteLanguageButton className="site-language" />
-            <button type="button" className="site-home-icon" title={t(theme === 'dark' ? 'Light mode' : 'Dark mode')}
+          <div className={siteStyles['site-auth']}>
+            <SiteLanguageButton className={siteStyles['site-language']} />
+            <button type="button" className={`${adminStyles['site-home-icon']} ${siteStyles['site-home-icon']}`} title={t(theme === 'dark' ? 'Light mode' : 'Dark mode')}
               aria-label={t(theme === 'dark' ? 'Light mode' : 'Dark mode')} onClick={toggleTheme}>
               <AdminIcon name={theme === 'dark' ? 'sun' : 'moon'} size={18} />
             </button>
             {checking ? null : user ? <HomeAccountLinks destination={destination} /> : (
-              <><Link to="/login">{t('Sign in')}</Link><Link className="site-button site-desktop-register" to="/register">{t('Create account')}</Link></>
+              <><Link to="/login">{t('Sign in')}</Link><Link className={`${siteStyles['site-button']} ${siteStyles['site-desktop-register']}`} data-site-button="" to="/register">{t('Create account')}</Link></>
             )}
           </div>
         </div>
@@ -145,22 +148,22 @@ export default function SiteLayout() {
   </Suspense>
 
   return (
-    <div className={isHome ? 'site site-home' : 'site'} data-home-theme={theme} lang={language} dir={direction}>
-      <a className="site-skip" href="#site-main">{t('Skip to main content')}</a>
-      <div className="site-home-utility"><div className="site-wrap">
+    <div data-site-shell="" data-site-home={isHome ? '' : undefined} data-home-theme={theme} lang={language} dir={direction}>
+      <a className={siteStyles['site-skip']} href="#site-main">{t('Skip to main content')}</a>
+      <div className={siteStyles['site-home-utility']}><div className={siteStyles['site-wrap']}>
         <span><span aria-hidden="true">◈</span> {t('Home maintenance in Jordan')}</span>
         <Link to="/contact">{t('Help and contact')} <AdminIcon name="next" size={14} /></Link>
       </div></div>
       {header}
       <main id="site-main" tabIndex={-1}>
-        <Suspense fallback={isHome ? <div className="site-home-loading">
-          <div className="site-hero"><span className="site-sr-label" role="status">{t('Loading.')}</span></div>
+        <Suspense fallback={isHome ? <div className={siteStyles['site-home-loading']}>
+          <div className={siteStyles['site-hero']}><span className={`${homeSectionsStyles['site-sr-label']} ${siteStyles['site-sr-label']}`} role="status">{t('Loading.')}</span></div>
         </div> : <RouteLoading />}><Outlet context={home} /><RouteScroll /></Suspense>
       </main>
-      <footer className="site-footer">
-        <div className="site-wrap site-footer-inner">
+      <footer className={`${brandStyles['site-footer']} ${siteStyles['site-footer']}`}>
+        <div className={`${siteStyles['site-wrap']} ${siteStyles['site-footer-inner']}`}>
           <div>
-            <Brand className="site-brand" size={32} />
+            <Brand className={siteStyles['site-brand']} size={32} />
             <p>{t(isHome ? 'Book home repairs and keep track of every request.' : 'Home maintenance services in Jordan.')}</p>
           </div>
           {groups.map(([label, links]) => <nav key={label} aria-label={t(label)}>
@@ -169,7 +172,7 @@ export default function SiteLayout() {
           </nav>)}
         </div>
       </footer>
-      <nav className="site-home-bottom-nav" aria-label={t('Platform shortcuts')}>
+      <nav className={siteStyles['site-home-bottom-nav']} aria-label={t('Platform shortcuts')}>
         <NavLink to="/" end>{t('Home')}</NavLink><NavLink to="/categories">{t('Categories')}</NavLink><NavLink to="/technicians">{t('Technicians')}</NavLink>
         {!checking && (!user ? <Link to="/login">{t('Sign in')}</Link> : user.role === 'customer' && <Link to="/become-vendor">{t('Join as a technician')}</Link>)}
       </nav>

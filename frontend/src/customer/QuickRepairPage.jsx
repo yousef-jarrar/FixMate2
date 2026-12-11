@@ -1,3 +1,5 @@
+import siteStyles from '../site/site.module.css'
+import techniciansStyles from '../site/technicians.module.css'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { bookingUrls, requestQuickRepair } from '../api/bookings'
@@ -10,8 +12,7 @@ import LocationButton from '../shared/LocationButton'
 import useSiteLanguage from '../shared/useSiteLanguage'
 import CustomerQueryState from './CustomerQueryState'
 import QuickRepairHistory from './QuickRepairHistory'
-import '../shared/booking-actions.css'
-import './quick-repair.css'
+import quickRepairStyles from './quick-repair.module.css'
 
 export default function QuickRepairPage() {
   const { t, language } = useSiteLanguage()
@@ -97,22 +98,22 @@ export default function QuickRepairPage() {
     }
   }
 
-  return <div className="quick-repair">
-    <header className="quick-hero">
-      <div className="quick-hero-icon"><AdminIcon name="tool" size={28} /></div>
+  return <div className={quickRepairStyles['quick-repair']}>
+    <header className={quickRepairStyles['quick-hero']}>
+      <div className={quickRepairStyles['quick-hero-icon']}><AdminIcon name="tool" size={28} /></div>
       <div><h1>{t('Quick repair')}</h1><p>{t('Find technicians who cover your area and have a visit available within the next hour.')}</p></div>
       <a href="#quick-history">{t('Quick repair requests')}</a>
     </header>
-    <div className="quick-main">
-      <section className="quick-card">
-        <h2 className="quick-step"><span aria-hidden="true">1</span>{t('Choose the service and budget')}</h2>
+    <div className={quickRepairStyles['quick-main']}>
+      <section className={quickRepairStyles['quick-card']}>
+        <h2 className={quickRepairStyles['quick-step']}><span aria-hidden="true">1</span>{t('Choose the service and budget')}</h2>
         <CustomerQueryState query={options} loading="Loading service areas." error="Could not load service areas." />
-        {options.data && <form id="quick-form" ref={form} className="quick-form" onSubmit={sendRequest} onChange={resetResults} aria-busy={Boolean(busy)}>
+        {options.data && <form id="quick-form" ref={form} className={quickRepairStyles['quick-form']} onSubmit={sendRequest} onChange={resetResults} aria-busy={Boolean(busy)}>
           <label>{t('Service')}<select name="service_id" required defaultValue="" disabled={Boolean(busy)}>
             <option value="" disabled>{t('Choose a service')}</option>
             {options.data.services.map(service => <option key={service.id} value={service.id}>{service.name}</option>)}
           </select></label>
-          <div className="quick-fields">
+          <div className={quickRepairStyles['quick-fields']}>
             <label>{t('Area')}<select name="area" required defaultValue="" disabled={Boolean(busy)}>
               <option value="" disabled>{t('Choose your area')}</option>
               {Object.entries(options.data.areas).map(([value, label]) => <option key={value} value={value}>{language === 'ar' ? value : label}</option>)}
@@ -121,8 +122,8 @@ export default function QuickRepairPage() {
               <input name="max_price" type="number" min=".01" max="99999" step=".01" placeholder="50" aria-describedby="quick-budget-help" required disabled={Boolean(busy)} />
             </label>
           </div>
-          <small className="quick-budget-help" id="quick-budget-help">{t('Includes the quick repair fee.')}</small>
-          {Number(offers ? quotedFee : options.data.rapid_fee) > 0 && <div className="quick-fee">
+          <small className={quickRepairStyles['quick-budget-help']} id="quick-budget-help">{t('Includes the quick repair fee.')}</small>
+          {Number(offers ? quotedFee : options.data.rapid_fee) > 0 && <div className={quickRepairStyles['quick-fee']}>
             <span>{t('Quick repair fee')}</span><strong><bdi>{money.format(offers ? quotedFee : options.data.rapid_fee)}</bdi></strong>
           </div>}
           <BookingNotice title={t('What happens after you send?')}>
@@ -131,27 +132,27 @@ export default function QuickRepairPage() {
           </BookingNotice>
         </form>}
       </section>
-      <section className="quick-card quick-map-card">
-        <h2 className="quick-step"><span aria-hidden="true">2</span>{t('Pin the visit location')}</h2>
+      <section className={`${quickRepairStyles['quick-card']} ${quickRepairStyles['quick-map-card']}`}>
+        <h2 className={quickRepairStyles['quick-step']}><span aria-hidden="true">2</span>{t('Pin the visit location')}</h2>
         <p>{t('Tap the map to place your pin. Technician pins show approximate work locations.')}</p>
         <LocationMap position={position} offers={offers} onPick={busy ? undefined : pick} />
-        <div className="quick-map-actions">
+        <div className={quickRepairStyles['quick-map-actions']}>
           <LocationButton onLocate={pick} disabled={Boolean(busy)} />
           <span data-pinned={Boolean(position)}><AdminIcon name={position ? 'check' : 'pin'} size={17} />{t(position ? 'Visit location pinned' : 'Pin a location to start searching')}</span>
         </div>
-        <button className="site-button quick-search" type="submit" form="quick-form" disabled={!canSend || !position || !options.data}><AdminIcon name="pin" size={17} />{t(busy ? 'Searching and sending request…' : 'Search and send request')}</button>
+        <button className={`${siteStyles['site-button']} ${quickRepairStyles['quick-search']}`} data-site-button="" type="submit" form="quick-form" disabled={!canSend || !position || !options.data}><AdminIcon name="pin" size={17} />{t(busy ? 'Searching and sending request…' : 'Search and send request')}</button>
       </section>
     </div>
-    {error && <p className="quick-alert" role="alert">{t(error)}</p>}
-    <section className="quick-card quick-results" aria-live="polite">
-      <h2 className="quick-step" ref={results} tabIndex={-1}><span aria-hidden="true">3</span>{t('Track your quick repair request')}</h2>
-      {receipt && <p className="quick-success" role="status">{t('Request sent. Follow its status under Quick repair requests.')} <bdi>#{receipt.id}</bdi></p>}
-      {activeRequest && !receipt && <a className="site-text-link quick-active-request" href="#quick-history">{t('You already have an active quick repair request.')}</a>}
+    {error && <p className={quickRepairStyles['quick-alert']} role="alert">{t(error)}</p>}
+    <section className={`${quickRepairStyles['quick-card']} quick-results`} aria-live="polite">
+      <h2 className={quickRepairStyles['quick-step']} ref={results} tabIndex={-1}><span aria-hidden="true">3</span>{t('Track your quick repair request')}</h2>
+      {receipt && <p className={quickRepairStyles['quick-success']} role="status">{t('Request sent. Follow its status under Quick repair requests.')} <bdi>#{receipt.id}</bdi></p>}
+      {activeRequest && !receipt && <a className={`${siteStyles['site-text-link']} ${techniciansStyles['site-text-link']} ${quickRepairStyles['quick-active-request']}`} href="#quick-history">{t('You already have an active quick repair request.')}</a>}
       {!offers && !activeRequest && <p>{t('Technicians who receive the request will appear here, closest first.')}</p>}
-      {offers && <div className="quick-offers">{offers.map(offer => <article key={offer.id}>
-          {offer.image_url ? <img className="quick-match-icon" src={offer.image_url} alt="" />
-            : <span className="quick-match-icon"><AdminIcon name="tool" /></span>}
-          <div><Link className="site-text-link" to={offer.technician_url}><bdi>{offer.technician}</bdi></Link>
+      {offers && <div className={quickRepairStyles['quick-offers']}>{offers.map(offer => <article key={offer.id}>
+          {offer.image_url ? <img className={quickRepairStyles['quick-match-icon']} src={offer.image_url} alt="" />
+            : <span className={quickRepairStyles['quick-match-icon']}><AdminIcon name="tool" /></span>}
+          <div><Link className={`${siteStyles['site-text-link']} ${techniciansStyles['site-text-link']}`} to={offer.technician_url}><bdi>{offer.technician}</bdi></Link>
             <p dir="auto">{offer.name}</p>
             <p>{t('Earliest visit')} <bdi>{clock.format(new Date(offer.next_visit))}</bdi></p>
           </div>

@@ -3,6 +3,8 @@ import AdminIconAction from './AdminIconAction'
 import { useRef } from 'react'
 import useAdminMutation from '../useAdminMutation'
 import AdminDialog from './AdminDialog'
+import recordsStyles from './records.module.css'
+import vendorAvailabilityStyles from '../../vendor/vendor-availability.module.css'
 
 export default function AdminAction({
   label, title = label, description, method, url, data, formData, children,
@@ -32,11 +34,11 @@ export default function AdminAction({
       form.current.reset()
     }}>
       {close => (
-        <form ref={form} className="admin-record-form" onSubmit={event => submit(event, close)}>
+        <form ref={form} className={`${recordsStyles['admin-record-form']} ${vendorAvailabilityStyles['admin-record-form']}`} onSubmit={event => submit(event, close)}>
           {description && <p>{description}</p>}
           {children}
-          {error && <p className="admin-record-error" role="alert" dir="auto">{error}</p>}
-          <div className="admin-record-actions">
+          {error && <p className={recordsStyles['admin-record-error']} role="alert" dir="auto">{error}</p>}
+          <div className={recordsStyles['admin-record-actions']} data-admin-record-actions="">
             <AdminIconAction icon="close" label="Cancel" disabled={pending} onClick={close} />
             <AdminIconAction icon={icon} label={pending ? 'Saving…' : confirmLabel} danger={danger} type="submit" disabled={pending} />
           </div>
