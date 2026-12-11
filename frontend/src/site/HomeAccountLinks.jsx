@@ -14,6 +14,7 @@ export default function HomeAccountLinks({ destination }) {
   const { t } = useSiteLanguage()
   const menus = useRef(null)
   const customer = user.role === 'customer'
+  const inboxPath = { admin: '/admin/notifications', vendor: '/vendor/notifications', customer: '/profile/notifications' }[user.role]
   const notifications = useAdminQuery(notificationsUrl, expireSession)
   const favorites = useAdminQuery(customer ? favoritesUrl : null, expireSession)
   const inbox = notifications.data ?? notifications.latestData
@@ -75,7 +76,7 @@ export default function HomeAccountLinks({ destination }) {
             : <div key={notice.id} {...props}>{content}</div>
         })}
         {inbox?.data.length === 0 && <p>{t('No notifications yet.')}</p>}
-        {(customer || user.role === 'vendor') && <Link to={customer ? '/profile/notifications' : '/vendor/notifications'}>{t('View all notifications')}</Link>}
+        {inboxPath && <Link to={inboxPath}>{t('View all notifications')}</Link>}
       </div>
     </details>
     {customer && <Link className={`${adminStyles['site-home-icon']} ${siteStyles['site-home-icon']} ${siteStyles['site-home-favorites']}`} to="/profile/favorites" aria-label={t('Favorites')}>

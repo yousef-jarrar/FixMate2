@@ -103,6 +103,7 @@
 }
 .vendor-inbox-status[data-unread=true] { background: color-mix(in srgb, var(--fm-accent) 25%, var(--panel)); }
 .vendor-activity-message { margin: 0; padding: .65rem .75rem; border: 1px solid var(--line); border-radius: .65rem; background: var(--panel); }
+.vendor-inbox-link { margin-block-start: .35rem; }
 .vendor-inbox-retry { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
 .vendor-inbox-retry p { margin: 0; }
 

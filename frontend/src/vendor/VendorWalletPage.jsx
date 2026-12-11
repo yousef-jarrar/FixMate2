@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import VendorActivitySearch from './VendorActivitySearch'
+import DashboardActivitySearch from '../shared/DashboardActivitySearch'
 import AdminIcon from '../admin/shared/AdminIcon'
 import { useAdminLocale } from '../admin/adminLocale'
 import { adminDate, amount, label } from '../admin/shared/adminDisplay'
@@ -64,7 +64,7 @@ export default function VendorWalletPage() {
     </header>
     <section aria-labelledby="vendor-wallet-transactions" aria-busy={records.listing.loading}>
       <h2 id="vendor-wallet-transactions" className={vendorActivityStyles['vendor-activity-heading']}>{t('Wallet transactions')}</h2>
-      <VendorActivitySearch label="Search wallet transactions" filters={filters} onSearch={updateSearch} />
+      <DashboardActivitySearch label="Search wallet transactions" filters={filters} onSearch={updateSearch} />
       <VendorRecords records={records} empty={query.size ? 'No wallet transactions match your search.' : 'No wallet transactions have been recorded.'} label="Wallet transactions" hideSinglePage
         renderList={items => <ul className={vendorActivityStyles['vendor-activity-list']} aria-label={t('Wallet transactions')}>
           {items.map(entry => <WalletEntry key={entry.id} entry={entry} />)}

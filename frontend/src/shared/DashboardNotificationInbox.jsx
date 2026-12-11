@@ -1,14 +1,14 @@
 import recordsStyles from '../admin/shared/records.module.css'
-import VendorActivitySearch from './VendorActivitySearch'
+import DashboardActivitySearch from './DashboardActivitySearch'
 import AdminIcon from '../admin/shared/AdminIcon'
 import AdminIconAction from '../admin/shared/AdminIconAction'
-import RecordPagination from '../shared/RecordPagination'
-import useSiteLanguage from '../shared/useSiteLanguage'
-import vendorActivityStyles from './vendor-activity.module.css'
+import RecordPagination from './RecordPagination'
+import useSiteLanguage from './useSiteLanguage'
+import vendorActivityStyles from '../vendor/vendor-activity.module.css'
 
 const icons = { booking: 'bookings', service: 'services', refund: 'refunds', vendor_application: 'applications' }
 
-export default function VendorNotificationInbox({ inbox, status, retry, error, marking, onMarkRead, onPageChange, unread, filters, onSearch }) {
+export default function DashboardNotificationInbox({ inbox, status, retry, error, marking, onMarkRead, onPageChange, unread, filters, onSearch }) {
   const { t, language } = useSiteLanguage()
   const dates = new Intl.DateTimeFormat(language + '-JO', {
     day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Amman',
@@ -28,7 +28,7 @@ export default function VendorNotificationInbox({ inbox, status, retry, error, m
       {unread > 0 && <AdminIconAction icon="check" className={vendorActivityStyles['vendor-activity-action']}
         label="Mark notifications as read" showLabel onClick={onMarkRead} disabled={marking || !inbox} />}
     </header>
-    <VendorActivitySearch label="Search notifications" filters={filters} onSearch={onSearch} showReadStatus />
+    <DashboardActivitySearch label="Search notifications" filters={filters} onSearch={onSearch} showReadStatus />
     {error && <p className={`${vendorActivityStyles['vendor-activity-message']} ${recordsStyles['admin-record-error']}`} role="alert">{error}</p>}
     {status === 'error' && <div className={`${vendorActivityStyles['vendor-activity-message']} ${vendorActivityStyles['vendor-inbox-retry']}`}>
       <p role="alert">{t('Could not load notifications.')}</p>
@@ -42,11 +42,13 @@ export default function VendorNotificationInbox({ inbox, status, retry, error, m
         <div className={vendorActivityStyles['vendor-inbox-copy']}>
           <div className={vendorActivityStyles['vendor-inbox-heading']}>
             <h2><bdi>{item.title}</bdi></h2>
-                        <span className={vendorActivityStyles['vendor-inbox-status']} data-unread={!item.is_read}>
+            <span className={vendorActivityStyles['vendor-inbox-status']} data-unread={!item.is_read}>
               {t(item.is_read ? 'Read notification' : 'New notification')}
             </span>
           </div>
           {item.message && <p><bdi>{item.message}</bdi></p>}
+          {item.action_path && <AdminIconAction icon="next" label="View request" to={item.action_path}
+            className={vendorActivityStyles['vendor-inbox-link']} showLabel directional />}
           {item.created_at && <time className={vendorActivityStyles['vendor-inbox-meta']} dateTime={item.created_at}><bdi>{dates.format(new Date(item.created_at))}</bdi></time>}
         </div>
       </li>)}

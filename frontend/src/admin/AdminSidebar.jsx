@@ -30,6 +30,7 @@ const navigation = [
   ['Communication', [
     ['Reviews', '/admin/admin-reviews', 'reviews'],
     ['Messages', '/admin/messages', 'messages'],
+    ['Notifications', '/admin/notifications', 'bell'],
   ]],
 ]
 

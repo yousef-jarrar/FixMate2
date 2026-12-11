@@ -13,7 +13,7 @@ import useAuth from '../useAuth'
 import RecordPagination from './RecordPagination'
 import { getNotifications, markNotificationsRead, notificationsUrl } from '../api/notifications'
 import CustomerBookingActions from '../customer/CustomerBookingActions'
-import VendorNotificationInbox from '../vendor/VendorNotificationInbox'
+import DashboardNotificationInbox from './DashboardNotificationInbox'
 import bookingActionsStyles from './booking-actions.module.css'
 
 const columns = (t, language, retry) => [
@@ -30,11 +30,11 @@ const columns = (t, language, retry) => [
   ['Received', item => item.created_at && new Date(item.created_at).toLocaleString(language === 'ar' ? 'ar-JO' : 'en-JO', { timeZone: 'Asia/Amman' })],
 ].map(([heading, cell]) => [t(heading), cell])
 
-export default function NotificationsPage({ vendor = false }) {
+export default function NotificationsPage({ dashboard = false }) {
   const { t, language } = useSiteLanguage()
   const [params, setParams] = useSearchParams()
   const { expireSession } = useAuth()
-  const activeFilters = vendor ? Object.fromEntries(
+  const activeFilters = dashboard ? Object.fromEntries(
     ['search', 'from', 'to', 'status'].map(key => [key, (params.get(key) ?? '').trim()]).filter(([, value]) => value),
   ) : {}
   const hasFilters = Object.keys(activeFilters).length > 0
@@ -54,7 +54,7 @@ export default function NotificationsPage({ vendor = false }) {
   const previous = query.latestData
   const sameSearchPage = previous?.current_page === Number(page) &&
     ['search', 'from', 'to', 'status'].every(key => previous[key] === (activeFilters[key] ?? ''))
-  const inbox = query.data ?? (!vendor || sameSearchPage ? previous : null)
+  const inbox = query.data ?? (!dashboard || sameSearchPage ? previous : null)
   const unread = (query.data ?? query.latestData)?.unread
 
   function updateSearch(filters) {
@@ -66,7 +66,7 @@ export default function NotificationsPage({ vendor = false }) {
     setError('')
     setMarking(true)
     try {
-      const latest = vendor && (hasFilters || inbox.current_page !== 1)
+      const latest = hasFilters || inbox.current_page !== 1
         ? await getNotifications()
         : inbox
       if (latest.data.length === 0) return
@@ -84,7 +84,7 @@ export default function NotificationsPage({ vendor = false }) {
     setParams({ ...activeFilters, page })
   }
 
-  if (vendor) return <VendorNotificationInbox inbox={inbox} status={query.status} retry={retry}
+  if (dashboard) return <DashboardNotificationInbox inbox={inbox} status={query.status} retry={retry}
     error={error} marking={marking} onMarkRead={markRead} onPageChange={changePage} unread={unread} filters={activeFilters} onSearch={updateSearch} />
 
   return <>

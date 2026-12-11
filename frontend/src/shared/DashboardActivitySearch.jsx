@@ -1,9 +1,9 @@
 import AdminIcon from '../admin/shared/AdminIcon'
-import useSiteLanguage from '../shared/useSiteLanguage'
+import useSiteLanguage from './useSiteLanguage'
 import recordsStyles from '../admin/shared/records.module.css'
-import vendorActivityStyles from './vendor-activity.module.css'
+import vendorActivityStyles from '../vendor/vendor-activity.module.css'
 
-export default function VendorActivitySearch({ label, filters, onSearch, showReadStatus = false }) {
+export default function DashboardActivitySearch({ label, filters, onSearch, showReadStatus = false }) {
   const { t } = useSiteLanguage()
 
   function submit(event) {

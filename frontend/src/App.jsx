@@ -151,12 +151,13 @@ function App() {
           <Route path="coverage" element={<VendorCoveragePage />} />
           <Route path="dispatch" element={<VendorDispatchPage />} />
           <Route path="portfolio" element={<VendorPortfolioPage />} />
-          <Route path="notifications" element={<NotificationsPage vendor />} />
+          <Route path="notifications" element={<NotificationsPage dashboard />} />
           <Route path="wallet" element={<VendorWalletPage />} />
           <Route path="account" element={<VendorAccountPage />} />
           <Route path="account/personal" element={<VendorPersonalDetailsPage />} />
         </Route>
         <Route element={checking ? <RouteLoading message="Checking your session." /> : isAdmin ? <AdminLayout /> : user ? <Navigate to="/" replace /> : signIn}>
+          <Route path="/admin/notifications" element={<NotificationsPage dashboard />} />
           {adminPages.map(([path, Page]) => (
             <Route key={path} path={`/admin/${path}`} element={<Page onSessionExpired={expireSession} />} />
           ))}
