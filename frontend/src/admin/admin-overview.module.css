@@ -1,3 +1,7 @@
+@media (min-width: 801px) {
+  body:has(.admin-command-overview) { overflow-y: scroll; }
+}
+
 .admin-command-overview {
   container-type: inline-size;
   display: grid;

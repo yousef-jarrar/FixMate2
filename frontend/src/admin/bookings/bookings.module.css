@@ -348,11 +348,15 @@
 
 @media (min-width: 75rem) {
   .bookings-filters {
-    grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)) max-content;
+    --filter-actions-width: 13.625rem;
+    grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)) var(--filter-actions-width);
   }
+
+  .bookings-filters:lang(ar) { --filter-actions-width: 14.6875rem; }
 
   .bookings-filter-actions {
     grid-column: auto;
+    flex-wrap: nowrap;
   }
 }
 
