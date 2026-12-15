@@ -1,11 +1,13 @@
 import { requestData, sendRequest } from './index'
 
-export const notificationsUrl = '/api/notifications'
-
-export function getNotifications() {
-  return requestData(notificationsUrl)
+export function notificationsUrl(admin) {
+  return admin ? '/api/admin/notifications' : '/api/notifications'
 }
 
-export async function markNotificationsRead(through) {
-  await sendRequest({ method: 'patch', url: notificationsUrl, data: { through } })
+export function getNotifications(admin) {
+  return requestData(notificationsUrl(admin))
+}
+
+export async function markNotificationsRead(through, admin) {
+  await sendRequest({ method: 'patch', url: notificationsUrl(admin), data: { through } })
 }

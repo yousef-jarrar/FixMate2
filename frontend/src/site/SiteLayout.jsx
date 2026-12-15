@@ -40,6 +40,7 @@ const primaryNavigation = [
 
 const accountTitles = {
   '/login': 'Sign in',
+  '/admin/login': 'Administrator sign-in',
   '/register': 'Create an account',
   '/vendor/account': 'Technician account',
   '/vendor/account/personal': 'Personal details',
@@ -76,18 +77,21 @@ export default function SiteLayout() {
   const menu = useRef(null)
   const navigationRef = useRef(null)
   const menuOpen = openMenu === pathname
-  const workspace = pathname.startsWith('/admin/') || pathname === '/vendor' || pathname.startsWith('/vendor/')
+  const adminLogin = /^\/admin\/login\/?$/i.test(pathname)
+  const adminWorkspace = !adminLogin && /^\/admin(?:\/|$)/i.test(pathname)
+  const workspace = adminWorkspace || pathname === '/vendor' || pathname.startsWith('/vendor/')
   const mobileWorkspace = useSyncExternalStore(subscribeToWorkspaceWidth, isMobileWorkspace)
-  const destination = user?.role === 'customer' ? '/profile' : user?.role === 'vendor' ? '/vendor' : '/admin/dashboard'
+  const publicUser = user?.role === 'admin' ? null : user
+  const destination = publicUser?.role === 'vendor' ? '/vendor' : '/profile'
   const pageTitle = navigation.find(([, path]) => path === pathname)?.[0]
-    ?? primaryNavigation.find(([, path]) => path === pathname)?.[0] ?? accountTitles[pathname]
-    ?? (workspace ? (pathname.startsWith('/admin/') ? 'Admin dashboard' : 'Technician workspace') : null)
+    ?? primaryNavigation.find(([, path]) => path === pathname)?.[0] ?? accountTitles[adminLogin ? '/admin/login' : pathname]
+    ?? (workspace ? (adminWorkspace ? 'Admin dashboard' : 'Technician workspace') : null)
   const brandName = t('Tekram')
   const title = pageTitle ? t(pageTitle) + ' | ' + brandName : brandName
   const groups = isHome ? [
     ['Categories', [...(home.data?.categories ?? []).slice(0, 3).map(category => [category.name, '/services?category=' + category.id]), ['See all categories', '/categories']]],
     ['Platform', [['About', '/about'], ['How it works', '/#how-it-works'], ['Join as a technician', '/become-vendor']]],
-    ['Help', [['FAQs', '/faq'], ['Contact', '/contact'], ['My account', user ? destination : '/login']]],
+    ['Help', [['FAQs', '/faq'], ['Contact', '/contact'], ['My account', publicUser ? destination : '/login']]],
   ] : footerGroups
 
   useEffect(() => {
@@ -126,8 +130,8 @@ export default function SiteLayout() {
             {primaryNavigation.map(([label, path]) => path.startsWith('/#')
               ? <Link key={path} to={path} onClick={() => setOpenMenu(null)}>{t(label)}</Link>
               : <NavLink key={path} to={path} end={path === '/'} onClick={() => setOpenMenu(null)}>{t(label)}</NavLink>)}
-            {!checking && !user && <Link className={siteStyles['site-mobile-nav-link']} to="/register" onClick={() => setOpenMenu(null)}>{t('Create account')}</Link>}
-            {user?.role === 'customer' && <Link className={siteStyles['site-mobile-nav-link']} to="/profile/favorites" onClick={() => setOpenMenu(null)}>{t('Favorites')}</Link>}
+            {!checking && !publicUser && <Link className={siteStyles['site-mobile-nav-link']} to="/register" onClick={() => setOpenMenu(null)}>{t('Create account')}</Link>}
+            {publicUser?.role === 'customer' && <Link className={siteStyles['site-mobile-nav-link']} to="/profile/favorites" onClick={() => setOpenMenu(null)}>{t('Favorites')}</Link>}
           </nav>
           <div className={siteStyles['site-auth']}>
             <SiteLanguageButton className={siteStyles['site-language']} />
@@ -135,12 +139,25 @@ export default function SiteLayout() {
               aria-label={t(theme === 'dark' ? 'Light mode' : 'Dark mode')} onClick={toggleTheme}>
               <AdminIcon name={theme === 'dark' ? 'sun' : 'moon'} size={18} />
             </button>
-            {checking ? null : user ? <HomeAccountLinks destination={destination} /> : (
+            {checking ? null : publicUser ? <HomeAccountLinks destination={destination} /> : (
               <><Link to="/login">{t('Sign in')}</Link><Link className={`${siteStyles['site-button']} ${siteStyles['site-desktop-register']}`} data-site-button="" to="/register">{t('Create account')}</Link></>
             )}
           </div>
         </div>
       </header>
+
+  if (adminLogin) return (
+    <div data-site-shell="" data-home-theme={theme} lang={language} dir={direction}>
+      <div className={siteStyles['site-wrap']}>
+        <SiteLanguageButton className={siteStyles['site-language']} />
+      </div>
+      <main>
+        <Suspense fallback={<RouteLoading />}>
+          <Outlet /><RouteScroll />
+        </Suspense>
+      </main>
+    </div>
+  )
 
   if (workspace) return <Suspense fallback={<RouteLoading />}>
     <Outlet context={{ mobileWorkspace, siteLinks: primaryNavigation }} />
@@ -174,7 +191,7 @@ export default function SiteLayout() {
       </footer>
       <nav className={siteStyles['site-home-bottom-nav']} aria-label={t('Platform shortcuts')}>
         <NavLink to="/" end>{t('Home')}</NavLink><NavLink to="/categories">{t('Categories')}</NavLink><NavLink to="/technicians">{t('Technicians')}</NavLink>
-        {!checking && (!user ? <Link to="/login">{t('Sign in')}</Link> : user.role === 'customer' && <Link to="/become-vendor">{t('Join as a technician')}</Link>)}
+        {!checking && (!publicUser ? <Link to="/login">{t('Sign in')}</Link> : publicUser.role === 'customer' && <Link to="/become-vendor">{t('Join as a technician')}</Link>)}
       </nav>
     </div>
   )

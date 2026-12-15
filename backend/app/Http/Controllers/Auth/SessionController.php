@@ -21,22 +21,28 @@ class SessionController extends Controller
 
     public function store(LoginRequest $request): JsonResponse|RedirectResponse
     {
-        $guard = Auth::guard('web');
+        $adminSignIn = $request->routeIs('admin.login.store');
+        $guard = Auth::guard($adminSignIn ? 'admin' : 'web');
+        $credentials = $request->safe()->only(['email', 'password']) + [
+            'status' => 'active',
+            'role' => $adminSignIn ? 'admin' : ['customer', 'vendor'],
+        ];
 
-        if (! $guard->attempt(
-            $request->safe()->only(['email', 'password']) + ['status' => 'active'],
-            $request->boolean('remember')
-        )) {
+        if (! $guard->attempt($credentials, $request->boolean('remember'))) {
             throw ValidationException::withMessages([
                 'email' => __('البريد الإلكتروني أو كلمة المرور غير صحيحة.'),
             ]);
+        }
+
+        if ($adminSignIn && Auth::guard('web')->user()?->role === 'admin') {
+            Auth::guard('web')->logoutCurrentDevice();
         }
 
         $request->session()->regenerate();
         $request->session()->forget('url.intended');
 
         if (! $request->expectsJson()) {
-            return redirect()->away(config('app.frontend_url').'/');
+            return redirect()->away(config('app.frontend_url').($adminSignIn ? '/admin/dashboard' : '/'));
         }
 
         return response()->json([
@@ -46,10 +52,9 @@ class SessionController extends Controller
 
     public function destroy(Request $request): JsonResponse|RedirectResponse
     {
-        Auth::guard('web')->logout();
+        Auth::guard($request->routeIs('admin.logout') ? 'admin' : 'web')->logout();
 
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
+        $request->session()->regenerate(true);
 
         if (! $request->expectsJson()) {
             return redirect()->route('home');

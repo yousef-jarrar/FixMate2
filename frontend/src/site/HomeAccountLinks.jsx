@@ -15,7 +15,7 @@ export default function HomeAccountLinks({ destination }) {
   const menus = useRef(null)
   const customer = user.role === 'customer'
   const inboxPath = { admin: '/admin/notifications', vendor: '/vendor/notifications', customer: '/profile/notifications' }[user.role]
-  const notifications = useAdminQuery(notificationsUrl, expireSession)
+  const notifications = useAdminQuery(notificationsUrl(user.role === 'admin'), expireSession)
   const favorites = useAdminQuery(customer ? favoritesUrl : null, expireSession)
   const inbox = notifications.data ?? notifications.latestData
   const { retry } = notifications

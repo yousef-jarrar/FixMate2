@@ -6,6 +6,8 @@ return [
         'api/*',
         'sanctum/csrf-cookie',
         'login',
+        'admin/login',
+        'admin/logout',
         'register',
         'logout',
     ],

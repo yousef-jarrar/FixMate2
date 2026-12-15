@@ -1,8 +1,16 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { currentUser, signIn, signOut } from './api/auth'
 import { AuthContext } from './useAuth'
 
 export default function AuthProvider({ children }) {
+  const { pathname } = useLocation()
+  const admin = /^\/admin(?:\/|$)/i.test(pathname)
+
+  return <SessionProvider key={admin ? 'admin' : 'public'} admin={admin}>{children}</SessionProvider>
+}
+
+function SessionProvider({ admin, children }) {
   const [user, setUser] = useState(null)
   const [checking, setChecking] = useState(true)
   const [busy, setBusy] = useState(false)
@@ -14,12 +22,13 @@ export default function AuthProvider({ children }) {
 
     async function restoreSession() {
       try {
-        setUser(await currentUser(controller.signal))
+        const account = await currentUser(admin, controller.signal)
+        setUser(!admin && account.role === 'admin' ? null : account)
       } catch (failure) {
         if (controller.signal.aborted) return
         if (failure.response?.status === 403) {
           try {
-            await signOut()
+            await signOut(admin)
           } catch (logoutFailure) {
             if (logoutFailure.response?.status !== 401) {
               setSessionAvailable(false)
@@ -39,7 +48,7 @@ export default function AuthProvider({ children }) {
 
     restoreSession()
     return () => controller.abort()
-  }, [])
+  }, [admin])
 
   async function handleSignIn(event) {
     event.preventDefault()
@@ -52,8 +61,8 @@ export default function AuthProvider({ children }) {
         email: form.get('email'),
         password: form.get('password'),
         remember: form.has('remember'),
-      })
-      setUser(await currentUser())
+      }, { admin })
+      setUser(await currentUser(admin))
     } catch (failure) {
       const response = failure.response
       if (response?.status === 422) {
@@ -73,7 +82,7 @@ export default function AuthProvider({ children }) {
     setError('')
 
     try {
-      await signOut()
+      await signOut(admin)
       setUser(null)
     } catch (failure) {
       if (failure.response?.status === 401) {

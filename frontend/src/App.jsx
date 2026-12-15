@@ -1,9 +1,10 @@
 import { lazy } from 'react'
-import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
+import { matchPath, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import useAuth from './useAuth'
 import SiteLayout from './site/SiteLayout'
 import RouteLoading from './shared/RouteLoading'
 
+// Pages loaded on demand
 const AccountPage = lazy(() => import('./AccountPage'))
 const AdminLayout = lazy(() => import('./admin/AdminLayout'))
 const ApplicationDetailsPage = lazy(() => import('./admin/applications/ApplicationDetailsPage'))
@@ -62,6 +63,7 @@ const JoinTechnicianPage = lazy(() => import('./site/JoinTechnicianPage'))
 const DashboardPage = lazy(() => import('./admin/DashboardPage'))
 const VendorDashboardPage = lazy(() => import('./vendor/VendorDashboardPage'))
 
+// Redirects for existing customer links
 const customerRouteRedirects = [
   ['/customer', '/profile'],
   ['/customer/account', '/profile'],
@@ -78,6 +80,7 @@ function OfferBookingRedirect() {
   return <Navigate to={'/services/' + encodeURIComponent(offerId) + '/book'} replace />
 }
 
+// Admin page paths and components
 const adminPages = [
   ['dashboard', DashboardPage],
   ['bookings', BookingsPage],
@@ -99,20 +102,57 @@ const adminPages = [
   ['messages/:recordId', MessageDetailsPage],
 ]
 
+function adminReturnPath(destination) {
+  if (typeof destination?.pathname === 'string' && (
+    destination.pathname === '/admin/notifications' ||
+    adminPages.some(([path]) => matchPath('/admin/' + path, destination.pathname))
+  )) {
+    return { pathname: destination.pathname, search: destination.search, hash: destination.hash }
+  }
+
+  return '/admin/dashboard'
+}
+
+// Allowed destinations after sign-in
+const allowedReturnPaths = new Set([
+  '/profile',
+  '/profile/bookings',
+  '/profile/favorites',
+  '/profile/notifications',
+  '/diagnosis',
+  '/nearby',
+  '/contact',
+  '/technician-application',
+])
+
+function canResumePath(path) {
+  return typeof path === 'string' && (
+    allowedReturnPaths.has(path) ||
+    /^\/services\/\d+(?:\/book)?$/.test(path) ||
+    /^\/profile\/bookings\/\d+\/(?:pay|invoice)$/.test(path)
+  )
+}
+
 function App() {
   const { user, checking, expireSession } = useAuth()
-  const { pathname, state } = useLocation()
+  const { pathname, search, hash, state } = useLocation()
 
-  const isAdmin = user?.role === 'admin'
-  const isVendor = user?.role === 'vendor'
-  const isCustomer = user?.role === 'customer'
+  // Account roles
+  const role = user?.role
+  const isAdmin = role === 'admin'
+  const isVendor = role === 'vendor'
+  const isCustomer = role === 'customer'
+
+  // Return after sign-in
   const returnTo = state?.returnTo
-  const canResume = typeof returnTo === 'string' && /^\/(?:profile(?:\/(?:bookings(?:\/\d+\/(?:pay|invoice))?|favorites|notifications))?|services\/\d+(?:\/book)?|diagnosis|nearby|contact|technician-application)$/.test(returnTo)
+  const canResume = canResumePath(returnTo)
   const signIn = <Navigate to="/login" state={{ returnTo: pathname }} replace />
+  const adminSignIn = <Navigate to="/admin/login" state={{ returnTo: { pathname, search, hash } }} replace />
 
   return (
     <Routes>
       <Route element={<SiteLayout />}>
+        {/* Public website routes */}
         <Route index element={<HomePage />} />
         <Route path="/services" element={<SiteServicesPage />} />
         <Route path="/services/:offerId" element={<SiteOfferPage />} />
@@ -127,9 +167,11 @@ function App() {
         <Route path="/how-it-works" element={<HowItWorksPage />} />
         <Route path="/faq" element={<FaqPage />} />
         <Route path="/contact" element={<ContactPage />} />
-        <Route path="/login" element={user ? <Navigate to={state?.technicianRequested && user.role === 'customer' ? '/technician-application' : '/'} state={{ resume: canResume ? returnTo : null }} replace /> : <AccountPage />} />
+        {/* Sign-in, registration, and technician application */}
+        <Route path="/login" element={user ? <Navigate to={state?.technicianRequested && isCustomer ? '/technician-application' : '/'} state={{ resume: canResume ? returnTo : null }} replace /> : <AccountPage />} />
         <Route path="/register" element={checking ? <RouteLoading message="Checking your session." /> : user ? <Navigate to="/" replace /> : <RegisterPage />} />
         <Route path="/technician-application" element={checking ? <RouteLoading message="Checking your session." /> : isAdmin ? <Navigate to="/" replace /> : user ? <TechnicianApplicationPage /> : signIn} />
+        {/* Customer profile routes */}
         <Route path="/profile" element={checking ? <RouteLoading message="Checking your session." /> : isCustomer ? <CustomerProfileLayout /> : user ? <Navigate to="/" replace /> : signIn}>
           <Route index element={<CustomerAccountPage />} />
           <Route path="bookings" element={<CustomerBookingsPage />} />
@@ -139,10 +181,12 @@ function App() {
           <Route path="favorites" element={<CustomerFavoritesPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
         </Route>
+        {/* Redirects for existing customer links */}
         {customerRouteRedirects.map(([from, to]) => (
           <Route key={from} path={from} element={<Navigate to={to} replace />} />
         ))}
         <Route path="/customer/services/:offerId" element={<OfferBookingRedirect />} />
+        {/* Technician workspace routes */}
         <Route path="/vendor" element={checking ? <RouteLoading message="Checking your session." /> : isVendor ? <VendorLayout /> : user ? <Navigate to="/" replace /> : signIn}>
           <Route index element={<VendorDashboardPage />} />
           <Route path="services" element={<VendorServicesPage />} />
@@ -156,13 +200,17 @@ function App() {
           <Route path="account" element={<VendorAccountPage />} />
           <Route path="account/personal" element={<VendorPersonalDetailsPage />} />
         </Route>
-        <Route element={checking ? <RouteLoading message="Checking your session." /> : isAdmin ? <AdminLayout /> : user ? <Navigate to="/" replace /> : signIn}>
+        {/* Admin dashboard routes */}
+        <Route path="/admin/login" element={isAdmin ? <Navigate to={adminReturnPath(returnTo)} replace /> : <AccountPage admin />} />
+        <Route element={checking ? <RouteLoading message="Checking your session." /> : isAdmin ? <AdminLayout /> : adminSignIn}>
+          <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
           <Route path="/admin/notifications" element={<NotificationsPage dashboard />} />
           {adminPages.map(([path, Page]) => (
             <Route key={path} path={`/admin/${path}`} element={<Page onSessionExpired={expireSession} />} />
           ))}
         </Route>
       </Route>
+      {/* Redirect unknown paths to the home page */}
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )

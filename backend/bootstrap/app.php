@@ -20,7 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->statefulApi();
         $middleware->web(append: [SetLocale::class]);
         $middleware->api(append: [SetLocale::class]);
-        $middleware->redirectUsersTo(fn ($request) => $request->user()->role === 'admin'
+        $middleware->redirectUsersTo(fn ($request) => $request->routeIs('admin.login.store') || $request->user()?->role === 'admin'
             ? config('app.frontend_url').'/admin/dashboard'
             : route('home'));
         $middleware->prependToPriorityList(SubstituteBindings::class, ActiveAdmin::class);

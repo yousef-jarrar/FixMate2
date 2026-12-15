@@ -46,7 +46,11 @@ use App\Http\Middleware\ActiveVendor;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('admin')->name('api.admin.')->middleware([SetLocale::class, 'auth:sanctum', ActiveAdmin::class])->group(function () {
+Route::get('/admin/session', [SessionController::class, 'user'])->middleware(['auth:admin', ActiveAdmin::class]);
+
+Route::prefix('admin')->name('api.admin.')->middleware([SetLocale::class, 'auth:admin,sanctum', ActiveAdmin::class])->group(function () {
+    Route::get('notifications', [NotificationController::class, 'index']);
+    Route::patch('notifications', [NotificationController::class, 'markRead']);
     Route::get('dashboard', [DashboardController::class, 'overview'])->name('dashboard');
     Route::get('dashboard/overview', [DashboardController::class, 'overview'])->name('dashboard.overview');
     Route::get('dashboard/comparison', DashboardComparisonController::class)->name('dashboard.comparison');

@@ -33,14 +33,15 @@ const columns = (t, language, retry) => [
 export default function NotificationsPage({ dashboard = false }) {
   const { t, language } = useSiteLanguage()
   const [params, setParams] = useSearchParams()
-  const { expireSession } = useAuth()
+  const { user, expireSession } = useAuth()
+  const admin = user?.role === 'admin'
   const activeFilters = dashboard ? Object.fromEntries(
     ['search', 'from', 'to', 'status'].map(key => [key, (params.get(key) ?? '').trim()]).filter(([, value]) => value),
   ) : {}
   const hasFilters = Object.keys(activeFilters).length > 0
   const page = params.get('page') ?? '1'
   const requestParams = new URLSearchParams({ ...activeFilters, page })
-  const query = useAdminQuery(notificationsUrl + '?' + requestParams, expireSession)
+  const query = useAdminQuery(notificationsUrl(admin) + '?' + requestParams, expireSession)
   const [error, setError] = useState('')
   const [marking, setMarking] = useState(false)
   const { retry } = query
@@ -67,10 +68,10 @@ export default function NotificationsPage({ dashboard = false }) {
     setMarking(true)
     try {
       const latest = hasFilters || inbox.current_page !== 1
-        ? await getNotifications()
+        ? await getNotifications(admin)
         : inbox
       if (latest.data.length === 0) return
-      await markNotificationsRead(latest.data[0].id)
+      await markNotificationsRead(latest.data[0].id, admin)
       retry()
     } catch (failure) {
       if ([401, 419].includes(failure.response?.status)) expireSession()
