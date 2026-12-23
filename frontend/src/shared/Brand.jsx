@@ -7,8 +7,10 @@ export function BrandLockup({ size = 34 }) {
   const { t, language, direction } = useSiteLanguage()
 
   return <span className={brandStyles['brand-lockup']} lang={language} dir={direction}>
-    <img className={`${accountEntryStyles['brand-symbol']} ${brandStyles['brand-symbol']}`} src="/tekram-gold-mark.png" width={size} height={size} alt="" />
-    <span className={brandStyles['brand-wordmark']}>{t('Tekram')}</span>
+    <img className={`${accountEntryStyles['brand-symbol']} ${brandStyles['brand-symbol']}`} src="/tekram-mark.svg" width={size} height={size} alt="" />
+    {language === 'ar'
+      ? <span className={brandStyles['brand-wordmark']}>{t('Tekram')}</span>
+      : <span className={brandStyles['brand-wordmark-image']} role="img" aria-label={t('Tekram')} />}
   </span>
 }
 

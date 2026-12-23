@@ -10,6 +10,7 @@
 .account-entry-login { max-width: 64rem; }
 
 .account-entry-art {
+  --brand-light-ink: #f8f8f5;
   position: relative;
   display: grid;
   align-items: end;

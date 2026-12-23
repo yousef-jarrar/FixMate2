@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="200 250 624 530" width="624" height="530" fill="none" stroke-width="22" role="img" aria-labelledby="title">
+  <title id="title">Tekram</title>
+  <g stroke="#FFBF38" xmlns="http://www.w3.org/2000/svg"><path d="M388 390V569H481V507C464 495 449 478 449 450C449 422 462 402 483 393V447L512 464L541 447V393C562 402 575 422 575 450C575 478 560 495 543 507V569H636V390" stroke-linejoin="miter" /><path d="M338 423L512 287L686 423" /></g>
+  <g stroke="#F2C778" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M253 638V718Q253 736 275 736H284" /><path d="M232 668H284" /><path d="M301 702H369A34 34 0 1 0 359 726" /><path d="M413 624V747" /><path d="M466 660L418 706" /><path d="M433 692L470 747" /><path d="M500 747V657" /><path d="M500 702C500 678 516 668 540 668" /><path d="M626 657V747" /><path d="M669 747V657" /><path d="M669 698C669 658 727 658 727 698V747" /><path d="M727 698C727 658 785 658 785 698V747" /><circle cx="592" cy="702" r="34" /></g>
+  <view id="wordmark" viewBox="216 610 585 152" preserveAspectRatio="xMidYMid meet" />
+</svg>

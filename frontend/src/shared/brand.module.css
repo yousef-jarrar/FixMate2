@@ -2,7 +2,8 @@
   display: inline-flex;
   align-items: center;
   gap: .45em;
-  color: inherit;
+  --wordmark-image: url('/tekram-light.svg#wordmark');
+  color: var(--brand-light-ink, #121a28);
   line-height: 1.26;
   white-space: nowrap;
 }
@@ -20,11 +21,16 @@
   letter-spacing: normal;
 }
 
-.brand-lockup[lang='en'] .brand-wordmark {
-  letter-spacing: .035em;
-  text-transform: uppercase;
+.brand-wordmark-image {
+  display: block;
+  flex: none;
+  block-size: 1em;
+  aspect-ratio: 585 / 152;
+  background-color: currentColor;
+  mask: var(--wordmark-image) center / contain no-repeat;
 }
 
-:is(.site-header, .site-footer, .dashboard-sidebar, .account-entry-art) .brand-wordmark {
+:is([data-home-theme='dark'], [data-dashboard-shell][data-theme='dark']) .brand-lockup {
+  --wordmark-image: url('/tekram-dark.svg#wordmark');
   color: #f2c778;
 }

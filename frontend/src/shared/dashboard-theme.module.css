@@ -21,6 +21,7 @@
 }
 
 .dashboard-theme .dashboard-sidebar-brand .admin-brand {
+  --brand-light-ink: #f8f8f5;
   width: fit-content;
   color: #fff;
   margin-block-end: 1.75rem;
