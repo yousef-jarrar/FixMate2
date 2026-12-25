@@ -9,6 +9,7 @@ import { amount } from '../admin/shared/adminDisplay'
 import BookingList from '../shared/BookingList'
 import { formatBookingAppointment } from '../shared/bookingAppointment'
 import BookingLocation from '../shared/BookingLocation'
+import BookingCallLink from '../shared/BookingCallLink'
 import RecordPagination from '../shared/RecordPagination'
 import { confirmCancellation } from '../shared/bookingDialogs'
 import { selectedBookingFilters } from '../shared/bookingFilters'
@@ -33,6 +34,7 @@ function VendorBookingActions({ booking, records }) {
   }
 
   return <>
+    <BookingCallLink phone={booking.contact_phone} label={t('Call customer')} />
     {booking.can_cancel && (
       <AdminIconAction icon="cancellations" label="Cancel booking" danger showLabel disabled={records.saving} onClick={async () => {
         if (await confirmCancellation(t, 'Cancel this booking and return any demo deposit to the customer?')) {

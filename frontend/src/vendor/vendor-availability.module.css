@@ -8,7 +8,7 @@
   padding: clamp(1rem, 2vw, 1.55rem);
   border: 1px solid #425975;
   border-radius: 1rem;
-  background: radial-gradient(ellipse at 20% 130%, #354d6e, transparent 70%), #151f30;
+  background: radial-gradient(ellipse at 20% 130%, var(--tekram-nav-hover), transparent 70%), var(--tekram-nav);
 }
 [data-dashboard-shell] .availability-heading h1 { color: #f5f7fc; }
 .availability-heading p { margin: .35rem 0 0; color: #dce6f6; }
@@ -18,7 +18,7 @@
   flex-direction: column;
   gap: .15rem;
   padding: .45rem .75rem;
-  border: 1px solid #ffbf3850;
+  border: 1px solid var(--tekram-nav-border);
   border-radius: .6rem;
   color: #ffe1a3;
   font-size: .85rem;
@@ -31,9 +31,9 @@
   flex: none;
   width: 3rem;
   aspect-ratio: 1;
-  border: 1px solid #ffbf3890;
+  border: 1px solid var(--tekram-nav-border);
   border-radius: .7rem;
-  background: #ffbf3829;
+  background: var(--tekram-accent-tint);
   color: #ffca61;
 }
 .availability-week [data-dashboard-panel-heading], .availability-day [data-dashboard-panel-heading] { margin-block-end: .75rem; gap: .45rem .65rem; }

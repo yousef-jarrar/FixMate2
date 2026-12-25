@@ -10,7 +10,7 @@
   margin-block-end: var(--admin-gap);
   border-radius: 1rem;
   border: 1px solid #425975;
-  background: radial-gradient(ellipse at 25% 145%, #354d6e, transparent 70%), #151f30;
+  background: radial-gradient(ellipse at 25% 145%, var(--tekram-nav-hover), transparent 70%), var(--tekram-nav);
   color: #fff;
 }
 .vendor-next-visit-icon {
@@ -20,10 +20,10 @@
   aspect-ratio: 1;
   flex: none;
   align-self: start;
-  border: 1px solid #ffbf3890;
+  border: 1px solid var(--tekram-nav-border);
   border-radius: .65rem;
-  background: #ffbf3829;
-  color: var(--fm-accent, #ffbf38);
+  background: var(--tekram-accent-tint);
+  color: var(--fm-accent, var(--tekram-primary));
 }
 .vendor-next-visit-copy { flex: 1 1 18rem; min-width: 0; overflow-wrap: anywhere; }
 [data-dashboard-shell] .vendor-next-visit h2 { color: #ffe1a3; font-size: .9rem; font-weight: 750; }
@@ -42,7 +42,7 @@
   min-height: 44px;
   padding: .45rem .75rem;
   border-radius: .6rem;
-  background: var(--fm-accent, #ffbf38);
+  background: var(--fm-accent, var(--tekram-primary));
   color: var(--fm-accent-ink, #211705);
   text-decoration: none;
   font-weight: 750;

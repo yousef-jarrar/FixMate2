@@ -1,10 +1,10 @@
 .diagnosis-section {
-  --diagnosis-border: #dce4ef;
-  --diagnosis-soft: #f5f7fb;
-  --diagnosis-accent: #795200;
-  --diagnosis-icon: #fff2d0;
+  --diagnosis-border: var(--tekram-border);
+  --diagnosis-soft: var(--tekram-soft);
+  --diagnosis-accent: var(--tekram-link);
+  --diagnosis-icon: var(--tekram-soft);
   padding-block: .25rem;
-  background: linear-gradient(145deg, #f6f7fb 5%, #e8eef7 100%);
+  background: linear-gradient(145deg, var(--tekram-bg) 5%, var(--tekram-soft) 100%);
   border-block: 1px solid var(--diagnosis-border);
   scroll-margin-top: 6rem;
 }
@@ -12,16 +12,17 @@
 .diagnosis-layout { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); gap: clamp(.85rem, 2.5vw, 1.6rem); align-items: stretch; }
 [data-site-home] .diagnosis-layout { padding-block: clamp(1.25rem, 2.7vw, 2.25rem); }
 .diagnosis-intro, .diagnosis-card { min-width: 0; border-radius: 1.05rem; padding: clamp(1.05rem, 3vw, 2rem); }
-.diagnosis-intro { display: flex; flex-direction: column; justify-content: center; color: #f8faff; background: radial-gradient(ellipse at top left, #324665 0%, #1b2a42 48%, #141e31 100%); }
+.diagnosis-intro { display: flex; flex-direction: column; justify-content: center; color: #f8faff; background: radial-gradient(ellipse at top left, var(--tekram-nav-hover), var(--tekram-nav) 75%); }
 [data-site-shell] .diagnosis-intro :is(h1, h2) { margin-block: .75rem; font-size: clamp(1.85rem, 4vw, 3.05rem); max-inline-size: 16ch; }
-.diagnosis-intro > p:not(.diagnosis-kicker), .diagnosis-benefits p { color: #cbd6e8; }
+.diagnosis-intro > p:not(.diagnosis-kicker), .diagnosis-benefits p { color: var(--tekram-nav-muted); }
 .diagnosis-kicker { display: flex; gap: .35rem; align-items: center; margin: 0; font-size: .8rem; font-weight: 800; color: var(--diagnosis-accent); }
-.diagnosis-intro .diagnosis-kicker { color: #ffd06c; }
+.diagnosis-booking-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem .85rem; }
+.diagnosis-intro .diagnosis-kicker { color: var(--tekram-nav-accent); }
 .diagnosis-benefits { display: grid; gap: .75rem; margin: 1.3rem 0 0; padding: 0; list-style: none; }
 .diagnosis-benefits li { display: flex; gap: .65rem; align-items: center; }
 .diagnosis-benefits p { margin: .12rem 0 0; font-size: .82rem; }
 .diagnosis-icon { display: inline-grid; flex: none; place-items: center; width: 2.35rem; height: 2.35rem; border-radius: .65rem; background: var(--diagnosis-icon); color: var(--diagnosis-accent); }
-.diagnosis-intro .diagnosis-icon { background: #ffffff12; color: #ffd06c; }
+.diagnosis-intro .diagnosis-icon { background: #ffffff12; color: var(--tekram-nav-accent); }
 .diagnosis-card { border: 1px solid var(--diagnosis-border); background: var(--site-panel); color: var(--site-ink); box-shadow: 0 12px 36px #1c2d4810; }
 .diagnosis-card h3 { margin: 0; font-size: 1.15rem; }
 .diagnosis-guest { align-content: center; }
@@ -50,7 +51,7 @@
 .diagnosis-photo-name { overflow-wrap: anywhere; margin: 0 0 .15rem; }
 .diagnosis-remove { flex-shrink: 0; }
 [data-site-shell] .diagnosis-submit { justify-self: start; min-height: 44px; }
-.diagnosis-error { margin: 0; padding: .6rem .75rem; border-radius: .55rem; background: #fff1ee; color: #9a2b23; font-size: .85rem; }
+.diagnosis-error { margin: 0; padding: .6rem .75rem; border-radius: .55rem; background: #fff1ee; color: var(--tekram-danger); font-size: .85rem; }
 
 .diagnosis-result { grid-column: 1 / -1; display: grid; gap: 1rem; scroll-margin-top: 7rem; }
 .diagnosis-card.diagnosis-loading { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .65rem .75rem; align-items: center; padding: .85rem 1rem; }
@@ -101,7 +102,7 @@
 .diagnosis-offer [data-site-button] { margin-block-start: auto; }
 .diagnosis-empty p { margin-block-start: 0; }
 
-[data-site-shell][data-home-theme='dark'] .diagnosis-section { --diagnosis-border: #42536a; --diagnosis-soft: #1a2637; --diagnosis-accent: #ffd06c; --diagnosis-icon: #2d3a50; background: #172233; }
+[data-site-shell][data-home-theme='dark'] .diagnosis-section { --diagnosis-border: var(--tekram-border); --diagnosis-soft: var(--tekram-soft); --diagnosis-accent: var(--tekram-nav-accent); --diagnosis-icon: var(--tekram-soft); background: var(--tekram-panel); }
 [data-site-shell][data-home-theme='dark'] .diagnosis-error { background: #4a2527; color: #ffcdc6; }
 @media (max-width: 850px) {
   .diagnosis-layout, .diagnosis-problem { grid-template-columns: minmax(0, 1fr); }

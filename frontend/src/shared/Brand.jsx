@@ -1,16 +1,15 @@
-import accountEntryStyles from '../account/account-entry.module.css'
 import { Link } from 'react-router-dom'
 import useSiteLanguage from './useSiteLanguage'
 import brandStyles from './brand.module.css'
 
 export function BrandLockup({ size = 34 }) {
-  const { t, language, direction } = useSiteLanguage()
+  const { t, language } = useSiteLanguage()
 
-  return <span className={brandStyles['brand-lockup']} lang={language} dir={direction}>
-    <img className={`${accountEntryStyles['brand-symbol']} ${brandStyles['brand-symbol']}`} src="/tekram-mark.svg" width={size} height={size} alt="" />
-    {language === 'ar'
-      ? <span className={brandStyles['brand-wordmark']}>{t('Tekram')}</span>
-      : <span className={brandStyles['brand-wordmark-image']} role="img" aria-label={t('Tekram')} />}
+  return <span className={brandStyles['brand-lockup']} lang={language} style={{ '--brand-size': size + 'px' }}>
+    <svg className={brandStyles['brand-symbol']} viewBox="0 0 490 320" aria-hidden="true" focusable="false">
+      <use href="/tekram-mark.svg#tekram-emblem" />
+    </svg>
+    <span className={brandStyles['brand-wordmark']}>{t('Tekram')}</span>
   </span>
 }
 

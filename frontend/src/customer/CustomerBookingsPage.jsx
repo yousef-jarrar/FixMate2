@@ -5,6 +5,7 @@ import bookingNoticeStyles from '../shared/booking-notice.module.css'
 import siteStyles from '../site/site.module.css'
 import techniciansStyles from '../site/technicians.module.css'
 import BookingNotice from '../shared/BookingNotice'
+import BookingCallLink from '../shared/BookingCallLink'
 import useSiteLanguage from '../shared/useSiteLanguage'
 import { useEffect } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
@@ -60,6 +61,7 @@ function CustomerBookingCard({ booking, onChanged }) {
         </dl>
         <div className={customerBookingsStyles['customer-booking-next']}>
           <h3>{t('Next step')}</h3>
+          <BookingCallLink phone={booking.contact_phone} label={t('Call technician')} />
           <CustomerBookingActions booking={booking} onChanged={onChanged} />
         </div>
       </div>

@@ -21,7 +21,7 @@ class BookingController extends Controller
         $search = new LocalizedSearch($term);
 
         $bookings = Booking::where('customer_id', $request->user()->id)
-            ->with('vendorService:id,vendor_id', 'vendorService.vendor:id,first_name,last_name', 'payment')
+            ->with('vendorService:id,vendor_id', 'vendorService.vendor:id,first_name,last_name,phone', 'payment')
             ->addSelect(['customer_rating' => Review::select('rating')
                 ->whereColumn('booking_id', 'bookings.id')
                 ->where('reviewer_id', $request->user()->id)->latest('id')->limit(1)])

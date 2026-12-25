@@ -10,7 +10,8 @@ import HomeMaintenanceHouse from './HomeMaintenanceHouse'
 import HomeDiagnosis from './HomeDiagnosis'
 import HomeTechnicians from './HomeTechnicians'
 import NearViewportImage from './NearViewportImage'
-import staticImage, { mobileHeroSources } from '../shared/staticImage'
+import staticImage from '../shared/staticImage'
+import HomeTour from './HomeTour'
 import { homeQuestions } from './siteQuestions'
 import homeSectionsStyles from './home-sections.module.css'
 
@@ -30,38 +31,7 @@ export default function HomePage() {
 
   return (
     <>
-      <section className={siteStyles['site-hero']} aria-labelledby="site-home-title">
-        <div className={siteStyles['site-hero-scene']} aria-hidden="true">
-          <div className={siteStyles['site-hero-visual']}>
-            <div className={siteStyles['site-hero-backdrop']}>
-              <picture>
-                <source media="(max-width: 760px)"
-                  srcSet={mobileHeroSources} sizes="100vw" />
-                <source media="(prefers-reduced-motion: no-preference)" srcSet={staticImage('/fixmate/hero-amman-room.webp')} />
-                <img className={siteStyles['site-hero-artwork']} src={staticImage('/fixmate/hero-amman.webp')} width={1600} height={900} alt="" fetchPriority="high" />
-              </picture>
-              <div className={siteStyles['site-hero-city-lights']} />
-            </div>
-            <div className={siteStyles['site-hero-technician']} />
-          </div>
-        </div>
-        <div className={`${siteStyles['site-wrap']} ${siteStyles['site-hero-inner']}`}>
-          <div className={siteStyles['site-hero-copy']}>
-            <p className={siteStyles['site-eyebrow']}>{t('Home maintenance in Jordan')}</p>
-            <h1 id="site-home-title"><span>{t('Need a home repair?')}</span><br /><em>{t('Tekram.')}</em></h1>
-            <div className={siteStyles['site-home-actions']}>
-              <Link className={siteStyles['site-button']} data-site-button="" to="/services">{t('Browse maintenance services')} <AdminIcon name="next" size={17} /></Link>
-              <a href="#fixmate-diagnosis">{t('Diagnose the issue')}</a>
-            </div>
-            {state?.resume && <Link className={siteStyles['site-resume']} to={state.resume}>{t('Continue where you left off')}</Link>}
-          </div>
-        </div>
-        <nav className={`${siteStyles['site-wrap']} ${siteStyles['site-home-shortcuts']}`} aria-label={t('Maintenance shortcuts')}>
-          <a href="#site-categories">{t('Browse categories')} <AdminIcon name="next" size={17} /></a>
-          <Link to="/technicians">{t('Meet the technicians')} <AdminIcon name="next" size={17} /></Link>
-          <a href="#how-it-works">{t('How to book')} <AdminIcon name="next" size={17} /></a>
-        </nav>
-      </section>
+      <HomeTour resume={state?.resume} />
       <section className={`${siteStyles['site-wrap']} ${siteStyles['site-section']} ${homeMaintenanceHouseStyles['site-home-categories']} ${homeSectionsStyles['site-home-categories']} ${siteStyles['site-home-categories']}`} aria-labelledby="site-categories">
         <div className={`${quickRepairStyles['site-section-heading']} ${homeMaintenanceHouseStyles['site-section-heading']} ${siteStyles['site-section-heading']}`}>
           <h2 id="site-categories">{t('Choose the type of maintenance')}</h2>

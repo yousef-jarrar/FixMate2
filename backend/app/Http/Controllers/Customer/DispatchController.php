@@ -56,7 +56,8 @@ class DispatchController extends Controller
                 'latitude' => $located ? round((float) $profile->base_latitude, 2) : null,
                 'longitude' => $located ? round((float) $profile->base_longitude, 2) : null,
                 'distance_km' => $match['distance_km'],
-                'next_visit' => CarbonImmutable::parse($match['slot']['date'].' '.$match['slot']['start_time'], Booking::SCHEDULE_TIMEZONE)->toIso8601String(),
+                'next_visit' => $match['slot'] === null ? null
+                    : CarbonImmutable::parse($match['slot']['date'].' '.$match['slot']['start_time'], Booking::SCHEDULE_TIMEZONE)->toIso8601String(),
             ];
         });
     }
@@ -69,8 +70,8 @@ class DispatchController extends Controller
         $records = $requests->with(['service:id,name',
             'booking' => fn ($query) => $query->where('customer_id', $request->user()->id)->with('payment'),
         ])
-            ->latest('id')->paginate(10, ['id', 'service_id', 'booking_id', 'expires_at', 'area', 'rapid_fee'])
-            ->through(fn (RapidRequest $rapid) => $rapid->only(['id', 'service_id', 'booking_id', 'expires_at', 'area', 'rapid_fee']) + [
+            ->latest('id')->paginate(10, ['id', 'service_id', 'booking_id', 'expires_at', 'area', 'rapid_fee', 'target_offer_id', 'declined_at'])
+            ->through(fn (RapidRequest $rapid) => $rapid->only(['id', 'service_id', 'booking_id', 'expires_at', 'area', 'rapid_fee', 'target_offer_id', 'declined_at']) + [
                 'service' => $rapid->service ? ['id' => $rapid->service->id, 'name' => __($rapid->service->name)] : null,
                 'expired' => $rapid->expires_at->isPast(),
                 'booking' => $rapid->booking ? ['id' => $rapid->booking->id] + BookingResource::actions($rapid->booking) : null,
@@ -84,6 +85,8 @@ class DispatchController extends Controller
     {
         $data = $request->validate($this->rules() + [
             'max_price' => ['required', ...$this->budgetRules()],
+            'target_offer_id' => ['sometimes', 'integer', 'min:1', 'prohibits:excluded_offer_id'],
+            'excluded_offer_id' => ['sometimes', 'integer', 'min:1'],
             'quoted_rapid_fee' => ['sometimes', 'numeric', 'decimal:0,2', 'between:0,99999'],
         ]);
         ['request' => $rapid, 'matches' => $matches] = $dispatch->send($request->user(), $data);

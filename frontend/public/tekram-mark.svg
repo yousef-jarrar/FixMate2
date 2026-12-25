@@ -1,1 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="324 240 376 376" fill="none" stroke-width="22"><g stroke="#FFBF38" xmlns="http://www.w3.org/2000/svg"><path d="M388 390V569H481V507C464 495 449 478 449 450C449 422 462 402 483 393V447L512 464L541 447V393C562 402 575 422 575 450C575 478 560 495 543 507V569H636V390" stroke-linejoin="miter" /><path d="M338 423L512 287L686 423" /></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 490 320">
+  <defs>
+    <linearGradient id="roller-color" x1="0" x2="1" y1="0" y2="0">
+      <stop stop-color="#b94416"/>
+      <stop offset=".42" stop-color="#e86a24"/>
+      <stop offset=".64" stop-color="#ffac77"/>
+      <stop offset="1" stop-color="#c4531e"/>
+    </linearGradient>
+    <linearGradient id="blade-color" x1="0" x2=".87" y1="1" y2="0">
+      <stop stop-color="#b64518"/>
+      <stop offset=".53" stop-color="#ffa165"/>
+      <stop offset="1" stop-color="#e86a24"/>
+    </linearGradient>
+  </defs>
+  <g id="tekram-emblem">
+    <g fill="url(#roller-color)">
+      <path d="M169 89 199 121q8 8 8 20v74h-31q-7 0-7-7ZM109 126c-26 13-42 36-42 60v95a6 6 0 0 0 12 0v-40c0-4 5-5 5 0v13a6 6 0 0 0 12 0V149c4-4 8-8 13-10z"/>
+      <rect x="97" y="89" width="12" height="176" rx="6"/>
+      <path d="M201 231h253v16H201z"/>
+      <rect x="473" y="221" width="11" height="37" rx="4"/>
+    </g>
+    <path d="M454 241h7l7 18q2 4 6 1l4-7"
+      stroke="var(--tekram-emblem-accent, #d75d21)" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <g fill="var(--tekram-emblem-frame, #123a40)">
+      <path d="M8 135 130 9l54 56V49h21v38l48 48h-37l-86-92-86 92z"/>
+      <path d="M166 94c-44-13-87 6-105 44-20 43-5 91 33 110 19 9 41 12 63 8v-13c-20 4-39 1-56-7-32-16-44-56-27-91 16-32 52-49 92-36z"/>
+      <path d="m119 81 14-13q3-3 7 0l14 13v62q9 6 9 16v32q0 12-9 16v72a6 6 0 0 1-12 0v-24q0-5-6-5t-6 5v58a6.5 6.5 0 0 1-13 0V204q-10-6-10-19v-26q0-12 12-19z"/>
+    </g>
+    <g fill="url(#roller-color)">
+      <rect x="123" y="157" width="9" height="12" rx="1"/>
+      <rect x="136" y="157" width="9" height="12" rx="1"/>
+      <rect x="123" y="173" width="9" height="12" rx="1"/>
+      <rect x="136" y="173" width="9" height="12" rx="1"/>
+    </g>
+    <g stroke-linejoin="round" stroke-linecap="round">
+      <path d="m158 279 38-43q4-4 9 0l60 45q5 5-2 7l-98 1q-11 0-7-10z"
+        fill="url(#blade-color)" stroke="var(--tekram-emblem-frame, #123a40)" stroke-width="5"/>
+      <path d="M114 206c-9-2-14 7-8 13 7 8 31 15 54 21l8-14c-20-10-44-18-54-20z"
+        fill="url(#roller-color)" stroke="var(--tekram-emblem-frame, #123a40)" stroke-width="5"/>
+      <path d="M164 232c9 2 10 10 12 16q2 8 16 11l18 6-22 1c-13-1-18-5-22-13l-3-10"
+        fill="url(#blade-color)" stroke="var(--tekram-emblem-frame, #123a40)" stroke-width="4"/>
+      <path d="m113 212 44 18" stroke="#ffd2ac" stroke-width="2.2" opacity=".72"/>
+    </g>
+  </g>
+</svg>

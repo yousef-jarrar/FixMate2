@@ -7,17 +7,18 @@ use App\Models\BookingSetting;
 use App\Models\Notification;
 use App\Models\User;
 use App\Models\VendorService;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
 class CustomerBookings
 {
     public function __construct(private CustomerSchedule $schedule) {}
 
-    public function store(User $customer, string $offerId, array $data, bool $rapid = false): Booking
+    public function store(User $customer, string $offerId, array $data, bool $rapid = false, ?CarbonImmutable $onDemandDeadline = null): Booking
     {
         $vendorId = VendorService::bookable()->findOrFail($offerId)->vendor_id;
 
-        return DB::transaction(function () use ($customer, $offerId, $vendorId, $data, $rapid) {
+        return DB::transaction(function () use ($customer, $offerId, $vendorId, $data, $rapid, $onDemandDeadline) {
             $participants = User::whereKey([$customer->id, $vendorId])->orderBy('id')->lockForUpdate()->get();
             $owner = $participants->find($customer->id);
             abort_unless($owner?->role === 'customer' && $owner->status === 'active', 403);
@@ -29,14 +30,13 @@ class CustomerBookings
             abort_unless((float) $offer->price === (float) $data['quoted_price']
                 && $offer->durationMinutes() === (int) $data['quoted_duration'], 409, 'The offer changed. Review the current price and duration before booking.');
 
-            $slots = collect($this->schedule->slots($owner, $offer, $data['date'], lock: true, rapid: $rapid));
-            if (isset($data['availability_id'], $data['start_time'])) {
-                $slot = $slots->first(fn (array $slot) => $slot['availability_id'] === (int) $data['availability_id']
-                    && $slot['start_time'] === $data['start_time']);
-                abort_if($slot === null, 409, 'This time is no longer available. Choose another appointment.');
+            if ($onDemandDeadline !== null) {
+                $slot = $this->schedule->onDemandSlot($owner, $offer, $onDemandDeadline);
+                abort_if($slot === null, 409, 'You have no matching time available.');
+                $data['date'] = $slot['date'];
+                unset($slot['date']);
             } else {
-                $slot = $slots->sortBy('start_time')->first();
-                abort_if($slot === null, 409, 'No appointments on this date. Choose another day.');
+                $slot = $this->scheduledSlot($owner, $offer, $data, $rapid);
             }
 
             $rapidFee = $data['rapid_fee'] ?? '0.00';
@@ -69,5 +69,20 @@ class CustomerBookings
 
             return $booking;
         }, 3);
+    }
+
+    private function scheduledSlot(User $owner, VendorService $offer, array $data, bool $rapid): array
+    {
+        $slots = collect($this->schedule->slots($owner, $offer, $data['date'], lock: true, rapid: $rapid));
+        if (isset($data['availability_id'], $data['start_time'])) {
+            $slot = $slots->first(fn (array $slot) => $slot['availability_id'] === (int) $data['availability_id']
+                && $slot['start_time'] === $data['start_time']);
+            abort_if($slot === null, 409, 'This time is no longer available. Choose another appointment.');
+        } else {
+            $slot = $slots->sortBy('start_time')->first();
+            abort_if($slot === null, 409, 'No appointments on this date. Choose another day.');
+        }
+
+        return $slot;
     }
 }

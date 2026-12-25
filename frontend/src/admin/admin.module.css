@@ -3,24 +3,24 @@
 html:has([data-dashboard-shell]) { font-size: 16px; }
 
 [data-dashboard-shell] {
-  --page: #f7f7f4;
-  --panel: #fff;
-  --admin-field: #f3f5f9;
-  --admin-hover: #edf1f6;
-  --admin-sidebar: #151f30;
-  --fm-accent: #ffbf38;
-  --fm-accent-hover: #efa714;
-  --fm-accent-ink: #261a05;
-  --green: #286247;
-  --mint: #fff0cc;
-  --admin-link: #2b4775;
+  --page: var(--tekram-bg);
+  --panel: var(--tekram-panel);
+  --admin-field: var(--tekram-soft);
+  --admin-hover: var(--tekram-soft);
+  --admin-sidebar: var(--tekram-nav);
+  --fm-accent: var(--tekram-primary);
+  --fm-accent-hover: var(--tekram-primary-hover);
+  --fm-accent-ink: var(--tekram-on-primary);
+  --green: var(--tekram-teal);
+  --mint: var(--tekram-soft);
+  --admin-link: var(--tekram-link);
   --admin-highlight: var(--mint);
-  --admin-chart: #9c5e06;
-  --ink: #181e2d;
+  --admin-chart: var(--tekram-primary);
+  --ink: var(--tekram-ink);
   --ink-2: #303b50;
-  --muted: #536076;
-  --line: #dfe4ed;
-  --line-strong: #b8c4d6;
+  --muted: var(--tekram-muted);
+  --line: var(--tekram-border);
+  --line-strong: var(--tekram-border);
   --topbar-h: 58px;
   --admin-gap: clamp(.85rem, 1.5vw, 1.25rem);
   --admin-panel-padding: clamp(1rem, 1.7vw, 1.5rem);
@@ -34,20 +34,20 @@ html:has([data-dashboard-shell]) { font-size: 16px; }
 }
 
 [data-dashboard-shell][data-theme="dark"] {
-  --page: #111827;
-  --panel: #1c283b;
-  --admin-field: #172235;
-  --admin-hover: #273650;
-  --admin-sidebar: #141e30;
-  --green: #ade2c8;
-  --mint: #42351c;
-  --admin-link: #ffdb91;
-  --admin-chart: #f3b64d;
-  --ink: #f4f6fa;
+  --page: var(--tekram-bg);
+  --panel: var(--tekram-panel);
+  --admin-field: var(--tekram-panel);
+  --admin-hover: var(--tekram-soft);
+  --admin-sidebar: var(--tekram-nav);
+  --green: var(--tekram-teal);
+  --mint: var(--tekram-soft);
+  --admin-link: var(--tekram-link);
+  --admin-chart: var(--tekram-primary);
+  --ink: var(--tekram-ink);
   --ink-2: #e0e6f3;
-  --muted: #bac7dd;
-  --line: #34445c;
-  --line-strong: #50627d;
+  --muted: var(--tekram-muted);
+  --line: var(--tekram-border);
+  --line-strong: var(--tekram-border);
   color-scheme: dark;
 }
 

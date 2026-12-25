@@ -33,6 +33,7 @@ export default function DiagnosisPage() {
   const [error, setError] = useState('')
   const [analysisError, setAnalysisError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [visit, setVisit] = useState(null)
   const hasOutput = Boolean(offers || result)
   const useFinalOffers = result && (result.offers.length > 0 || !offers?.offers.length)
   const outOfScope = result?.in_scope === false
@@ -99,6 +100,7 @@ export default function DiagnosisPage() {
     setResult(null)
     setOffers(null)
     setAnalysisError('')
+    setVisit({ area: city, position })
     setBusy(true)
     const controller = new AbortController()
     request.current = controller
@@ -191,7 +193,7 @@ export default function DiagnosisPage() {
         </div>
         <span className={diagnosisStyles['diagnosis-loading-track']} aria-hidden="true" />
       </div>}
-      {displayedOffers?.visit_area && <DiagnosisOffers result={displayedOffers} preliminary={!useFinalOffers || result?.analysis_source === 'catalog'} pending={busy}>
+      {displayedOffers?.visit_area && <DiagnosisOffers result={displayedOffers} visit={visit} preliminary={!useFinalOffers || result?.analysis_source === 'catalog'} pending={busy}>
         <div className={diagnosisStyles['diagnosis-progress']}>
           {analysisError && <p className={diagnosisStyles['diagnosis-error']} role="alert">{t(analysisError)}</p>}
           {result && <p role="status"><a className={`${siteStyles['site-text-link']} ${techniciansStyles['site-text-link']}`} href={'#' + analysisHeading}>{t(result.analysis_source === 'catalog' ? 'See preliminary review' : 'See the diagnosis')}</a></p>}

@@ -13,6 +13,16 @@ import homeMaintenanceHouseStyles from '../site/home-maintenance-house.module.cs
 import siteStyles from '../site/site.module.css'
 import techniciansStyles from '../site/technicians.module.css'
 
+export function QuickRepairAlternatives({ offerId, serviceId, visit }) {
+  const { t } = useSiteLanguage()
+  const search = new URLSearchParams({ exclude: offerId })
+  if (serviceId) search.set('service', serviceId)
+  return <div className={quickRepairStyles['quick-history-item-actions']}>
+    <Link className={siteStyles['site-button']} data-site-button="" to={'/services/' + offerId + '/book'}>{t('Book a regular visit with this technician')}</Link>
+    <Link className={siteStyles['site-text-link']} to={'/nearby?' + search} state={visit}>{t('Find another technician')}</Link>
+  </div>
+}
+
 export default function QuickRepairHistory({ history, onPageChange, money, clock }) {
   const { t } = useSiteLanguage()
   const { expireSession } = useAuth()
@@ -65,7 +75,7 @@ export default function QuickRepairHistory({ history, onPageChange, money, clock
     {(history.status !== 'loading' || !page) && <CustomerQueryState query={history} loading="Loading requests." error="Could not load your requests." />}
     {page && (page.data.length > 0 ? <ul className={quickRepairStyles['quick-history-list']}>
       {page.data.map(item => {
-        const status = item.booking_id ? 'booked' : item.expired ? 'expired' : 'pending'
+        const status = item.booking_id ? 'booked' : item.declined_at ? 'declined' : item.expired ? 'expired' : 'pending'
         return <li className={quickRepairStyles['quick-history-item']} key={item.id}>
           <div className={quickRepairStyles['quick-history-item-head']}>
             <span className={quickRepairStyles['quick-history-icon']}><AdminIcon name="tool" size={20} /></span>
@@ -75,7 +85,7 @@ export default function QuickRepairHistory({ history, onPageChange, money, clock
             </div>
             <span className={quickRepairStyles['quick-status']} data-status={status}>
               <AdminIcon name={status === 'booked' ? 'check' : status === 'expired' ? 'close' : 'bookings'} size={14} />
-              {t(status === 'booked' ? 'Booking created' : status === 'expired' ? 'Expired' : 'Waiting for a technician')}
+              {t(status === 'booked' ? 'Booking created' : status === 'declined' ? 'Technician declined' : status === 'expired' ? 'Expired' : 'Waiting for a technician')}
             </span>
           </div>
           <div className={quickRepairStyles['quick-history-item-details']}>
@@ -88,7 +98,9 @@ export default function QuickRepairHistory({ history, onPageChange, money, clock
               {t('View booking')} <bdi>#{item.booking_id}</bdi>
             </Link>
           </div>}
-          {status === 'expired' && <div className={quickRepairStyles['quick-history-item-actions']}>
+          {item.target_offer_id && (status === 'expired' || status === 'declined') &&
+            <QuickRepairAlternatives offerId={item.target_offer_id} serviceId={item.service_id} visit={{ area: item.area }} />}
+          {(status === 'expired' || status === 'declined') && <div className={quickRepairStyles['quick-history-item-actions']}>
             <button className={quickRepairStyles['quick-history-delete']} type="button" disabled={removing !== null || history.status === 'loading'} onClick={() => remove(item)}>
               <AdminIcon name="delete" size={17} />{t(removing === item.id ? 'Deleting request…' : 'Delete request')}
             </button>

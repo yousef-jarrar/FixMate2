@@ -8,12 +8,10 @@ import useAuth from '../useAuth'
 import CustomerQueryState from './CustomerQueryState'
 import LocationButton from '../shared/LocationButton'
 import LocationMap from '../shared/LocationMap'
-import adminStyles from '../admin/admin.module.css'
-import recordsStyles from '../admin/shared/records.module.css'
-import customerStyles from './customer.module.css'
+import AdminIcon from '../admin/shared/AdminIcon'
+import styles from './booking-visit.module.css'
 import siteStyles from '../site/site.module.css'
 import techniciansStyles from '../site/technicians.module.css'
-import vendorAvailabilityStyles from '../vendor/vendor-availability.module.css'
 
 export default function CustomerBookingForm({ offer, firstDate, lastDate, nextAvailableDate, updating, refreshOffer }) {
   const { t } = useSiteLanguage()
@@ -67,40 +65,41 @@ export default function CustomerBookingForm({ offer, firstDate, lastDate, nextAv
   }
 
   return (
-    <section className={adminStyles['dashboard-panel']} data-dashboard-panel="" aria-labelledby="customer-booking-heading">
-      <h2 id="customer-booking-heading">{t('Book a visit')}</h2>
-      <form className={`${recordsStyles['admin-record-form']} ${vendorAvailabilityStyles['admin-record-form']} ${customerStyles['customer-booking-form']}`} onSubmit={submit} aria-busy={saving}>
-        <BookingNotice>
-          <p>{t('Book a scheduled visit at least 3 hours in advance. For a visit within an hour, choose Quick repair.')}</p>
-          <p>{t('Choose a visit day. We’ll assign the first available appointment on that day and show it in My bookings.')}</p>
-          <p>{t('Pay the deposit after approval and track the booking from your account.')}</p>
-        </BookingNotice>
-        <div className={customerStyles['customer-booking-layout']}>
-          <div className={customerStyles['customer-booking-fields']}>
-            <div className={customerStyles['customer-booking-day']}>
-              <div className={recordsStyles['admin-record-field']} data-admin-record-field="">
-                <label htmlFor="visit-date">{t('Visit day')}</label>
-                <input id="visit-date" type="date" min={firstDate} max={lastDate} value={date} disabled={saving} required
-                  onChange={changeDate} />
-              </div>
+    <section className={styles.panel} aria-labelledby="customer-booking-heading">
+      <h2 id="customer-booking-heading">{t('Visit details')}</h2>
+      <form className={styles.form} onSubmit={submit} aria-busy={saving}>
+        <div className={styles.fields}>
+          <div className={styles.field}>
+            <label htmlFor="visit-date">{t('Visit day')}</label>
+            <input id="visit-date" type="date" min={firstDate} max={lastDate} value={date} disabled={saving} required
+              aria-describedby="visit-date-hint" onChange={changeDate} />
+            <p id="visit-date-hint" className={styles.hint}>{t('Choose a visit day. We’ll assign the first available appointment on that day and show it in My bookings.')}</p>
+            <div className={styles.availability}>
               <CustomerQueryState query={availability} loading="Checking available times." error="Could not load available times." />
               {availability.status === 'ready' && !hasAppointment && <p role="status">{t('No appointments on this date. Choose another day.')}</p>}
             </div>
-            <div className={recordsStyles['admin-record-field']} data-admin-record-field="">
-              <label htmlFor="visit-area">{t('Neighborhood or area')}</label>
-              <input id="visit-area" name="visit_area" maxLength={100} disabled={saving} required />
-            </div>
-            <div className={recordsStyles['admin-record-field']} data-admin-record-field="">
-              <label htmlFor="visit-notes">{t('Visit notes (optional)')}</label>
-              <textarea id="visit-notes" name="visit_notes" rows={3} maxLength={255} disabled={saving} />
-            </div>
           </div>
-          <BookingLocation position={position} onChange={setPosition} disabled={saving} />
+          <div className={styles.field}>
+            <label htmlFor="visit-area">{t('Neighborhood or area')}</label>
+            <input id="visit-area" name="visit_area" maxLength={100} disabled={saving} required />
+          </div>
+          <div className={[styles.field, styles.notes].join(' ')}>
+            <label htmlFor="visit-notes">{t('Visit notes (optional)')}</label>
+            <textarea id="visit-notes" name="visit_notes" rows={3} maxLength={255} disabled={saving} />
+          </div>
         </div>
-        {error && <p className={customerStyles['customer-booking-error']} role="alert">{t(error)}</p>}
-        <button type="submit" className={customerStyles['customer-action']} data-customer-action="" disabled={!canSubmit}>
-          {saving ? t('Sending request…') : t('Request booking')}
-        </button>
+        <BookingLocation position={position} onChange={setPosition} disabled={saving} />
+        <div className={styles.footer}>
+          <BookingNotice>
+            <p>{t('Book a scheduled visit at least 3 hours in advance. For a visit within an hour, choose Quick repair.')}</p>
+            <p>{t('Pay the deposit after approval and track the booking from your account.')}</p>
+          </BookingNotice>
+          {error && <p className={styles.error} role="alert">{t(error)}</p>}
+          <button type="submit" className={[siteStyles['site-button'], styles.submit].join(' ')} data-site-button="" disabled={!canSubmit}>
+            <AdminIcon name="bookings" size={18} />
+            {saving ? t('Sending request…') : t('Request booking')}
+          </button>
+        </div>
       </form>
     </section>
   )
@@ -111,11 +110,11 @@ function BookingLocation({ position, onChange, disabled }) {
   const [open, setOpen] = useState(false)
 
   return (
-    <details className={customerStyles['customer-booking-map']} onToggle={event => setOpen(event.currentTarget.open)}>
-      <summary>{t(position ? 'Visit location pinned' : 'Pin visit location (optional)')}</summary>
-      {open && <div className={customerStyles['customer-booking-map-body']}>
+    <details className={styles.map} onToggle={event => setOpen(event.currentTarget.open)}>
+      <summary><AdminIcon name="pin" size={18} />{t(position ? 'Visit location pinned' : 'Pin visit location (optional)')}</summary>
+      {open && <div className={styles.mapBody}>
         <LocationMap position={position} onPick={disabled ? undefined : onChange} />
-        <div className={customerStyles['customer-booking-map-actions']}>
+        <div className={styles.mapActions}>
           <LocationButton onLocate={onChange} disabled={disabled} />
           {position && <button className={`${siteStyles['site-text-link']} ${techniciansStyles['site-text-link']}`} type="button" disabled={disabled} onClick={() => onChange(null)}>
             {t('Remove pin')}

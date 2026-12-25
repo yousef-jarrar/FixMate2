@@ -60,7 +60,7 @@ export default function VendorDispatchPage() {
                 <h2 dir="auto">{item.service?.name}</h2>
               </div>
               <span className={recordsStyles['admin-status']} data-admin-status="" data-status={item.status}>
-                {t({ open: 'Open to accept', accepted: 'Accepted', expired: 'Expired' }[item.status] ?? item.status)}
+                {t({ open: 'Open to accept', accepted: 'Accepted', declined: 'Declined request', expired: 'Expired' }[item.status] ?? item.status)}
               </span>
             </header>
             <dl>
@@ -71,6 +71,8 @@ export default function VendorDispatchPage() {
             </dl>
             {item.status === 'open' && <AdminIconAction className={vendorServicesStyles['vendor-primary-action']} icon="check" label="Accept request" showLabel
               disabled={records.saving} onClick={() => records.change('post', item.id)} />}
+            {item.status === 'open' && item.targeted && <AdminIconAction icon="close" label="Decline request" showLabel danger
+              disabled={records.saving} onClick={() => records.change('post', item.id + '/decline')} />}
             {item.status === 'accepted' && <AdminIconAction icon="bookings" label="View bookings" showLabel to="/vendor/bookings" />}
           </li>)}
         </ul>} />

@@ -1,5 +1,5 @@
 .booking-notice {
-  --notice-accent: var(--site-mint, var(--fm-accent, #ffbf38));
+  --notice-accent: var(--site-mint, var(--fm-accent, var(--tekram-primary)));
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: start;

@@ -5,6 +5,21 @@
   margin-block: .25rem;
 }
 
+.booking-call {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-block-size: 44px;
+  padding: .4rem .7rem;
+  border-radius: .45rem;
+  background: var(--tekram-primary);
+  font-size: .85rem;
+  font-weight: 750;
+}
+
+:is([data-site-shell], [data-dashboard-shell]) .booking-call { color: var(--tekram-on-primary); }
+.booking-call:hover { background: var(--tekram-primary-hover); }
+
 .booking-actions :is([data-customer-action], .booking-cancel), .booking-actions-table .booking-cancel {
   min-height: 44px;
   box-sizing: border-box;

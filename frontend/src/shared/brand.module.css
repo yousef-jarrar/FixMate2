@@ -1,36 +1,40 @@
 .brand-lockup {
-  display: inline-flex;
-  align-items: center;
-  gap: .45em;
-  --wordmark-image: url('/tekram-light.svg#wordmark');
-  color: var(--brand-light-ink, #121a28);
-  line-height: 1.26;
-  white-space: nowrap;
+  --brand-height: calc(var(--brand-size, 34px) * 1.43);
+  --tekram-emblem-frame: var(--brand-light-ink, var(--tekram-nav));
+  --tekram-emblem-accent: var(--tekram-primary);
+  position: relative;
+  display: inline-block;
+  inline-size: calc(var(--brand-height) * 1.53125);
+  block-size: var(--brand-height);
+  flex: none;
+  direction: ltr;
+  vertical-align: middle;
+  color: var(--brand-light-ink, var(--tekram-ink));
 }
+
 .brand-symbol {
   display: block;
-  flex: none;
-  object-fit: contain;
+  inline-size: 100%;
+  block-size: 100%;
 }
+
 .brand-wordmark {
-  font: 800 1em/1.26 'Segoe UI', Arial, sans-serif;
-  letter-spacing: -.045em;
+  position: absolute;
+  top: 43%;
+  left: 42%;
+  font: 900 calc(var(--brand-height) * .26)/1 'Segoe UI', Arial, sans-serif;
+  white-space: nowrap;
+  letter-spacing: -.055em;
 }
+
 .brand-lockup[lang='ar'] .brand-wordmark {
+  direction: rtl;
   font-family: Cairo, 'IBM Plex Sans Arabic', Tahoma, sans-serif;
+  font-size: calc(var(--brand-height) * .30);
   letter-spacing: normal;
 }
 
-.brand-wordmark-image {
-  display: block;
-  flex: none;
-  block-size: 1em;
-  aspect-ratio: 585 / 152;
-  background-color: currentColor;
-  mask: var(--wordmark-image) center / contain no-repeat;
-}
-
 :is([data-home-theme='dark'], [data-dashboard-shell][data-theme='dark']) .brand-lockup {
-  --wordmark-image: url('/tekram-dark.svg#wordmark');
-  color: #f2c778;
+  --tekram-emblem-frame: var(--brand-light-ink, var(--tekram-nav-ink));
+  color: var(--tekram-nav-accent);
 }

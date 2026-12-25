@@ -60,6 +60,35 @@ class CustomerSchedule
         return null;
     }
 
+    public function onDemandSlot(User $customer, VendorService $offer, CarbonImmutable $deadline): ?array
+    {
+        $start = CarbonImmutable::now(Booking::SCHEDULE_TIMEZONE)->addMinutes(Booking::PAYMENT_MINUTES)->ceilMinute();
+        if ($start->gt($deadline)) {
+            return null;
+        }
+
+        $busyByDate = $this->busy($customer, $offer)
+            ->whereBetween('booking_date', [$start->toDateString(), $deadline->setTimezone(Booking::SCHEDULE_TIMEZONE)->toDateString()])
+            ->lockForUpdate()
+            ->get(['booking_date', 'start_time', 'end_time'])
+            ->groupBy(fn (Booking $booking) => $booking->booking_date->toDateString());
+
+        for (; $start->lte($deadline); $start = $start->addMinute()) {
+            $end = $start->addMinutes($offer->durationMinutes());
+            $date = $start->toDateString();
+            $from = $start->toTimeString();
+            $to = $end->toTimeString();
+            if (! $start->isSameDay($end) || $busyByDate->get($date, collect())
+                ->contains(fn (Booking $booking) => $booking->start_time < $to && $booking->end_time > $from)) {
+                continue;
+            }
+
+            return ['availability_id' => null, 'date' => $date, 'start_time' => $from, 'end_time' => $to];
+        }
+
+        return null;
+    }
+
     private function busy(?User $customer, VendorService $offer): Builder
     {
         return Booking::blockingSlot()->forParticipants($customer ? [$customer->id, $offer->vendor_id] : [$offer->vendor_id]);

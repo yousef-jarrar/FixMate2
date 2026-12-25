@@ -1,3 +1,4 @@
+import quickRepairStyles from './quick-repair.module.css'
 import useSiteLanguage from '../shared/useSiteLanguage'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import AdminIcon from '../admin/shared/AdminIcon'
@@ -7,8 +8,7 @@ import useAuth from '../useAuth'
 import CustomerBookingForm from './CustomerBookingForm'
 import CustomerFavoriteButton from './CustomerFavoriteButton'
 import CustomerQueryState from './CustomerQueryState'
-import adminStyles from '../admin/admin.module.css'
-import customerStyles from './customer.module.css'
+import styles from './booking-visit.module.css'
 
 export default function CustomerOfferPage() {
   const { t } = useSiteLanguage()
@@ -20,32 +20,41 @@ export default function CustomerOfferPage() {
   const offer = String(details?.data.id) === offerId ? details.data : null
 
   return (
-    <>
-      <Link className={customerStyles['customer-back']} to={{ pathname: '/services', search: state?.filters ?? '' }}>
+    <div className={styles.page}>
+      <Link className={styles.back} to={{ pathname: '/services', search: state?.filters ?? '' }}>
         <AdminIcon name="back" size={18} />{t('Browse services')}
       </Link>
-      <header className={adminStyles['dashboard-heading']} data-dashboard-heading=""><h1 dir="auto">{offer?.name ?? 'Service offer'}</h1></header>
+      <header className={styles.heading}>
+        <h1>{t('Book a visit')}</h1>
+        {offer && <p dir="auto">{offer.name}</p>}
+      </header>
       {!offer && <CustomerQueryState query={query} loading="Loading the offer." error="Could not load this service offer." />}
       {offer && (
-        <div className={customerStyles['customer-booking-page']}>
-          <section className={`${adminStyles['dashboard-panel']} ${customerStyles['customer-offer-summary']}`} data-dashboard-panel="" aria-labelledby="customer-offer-details">
-            <div className={customerStyles['customer-offer-summary-heading']}>
+        <div className={styles.layout}>
+          <aside className={[styles.panel, styles.summary].join(' ')} aria-labelledby="customer-offer-details">
+            <div className={styles.summaryHeader}>
               <h2 id="customer-offer-details">{t('Offer details')}</h2>
               <CustomerFavoriteButton key={offer.id} offerId={offer.id} initialSaved={details.saved} />
             </div>
-            <dl className={customerStyles['customer-details']}>
+            <dl className={[styles.facts, styles.metrics].join(' ')}>
+              <div><dt>{t('Price')}</dt><dd><bdi>{offer.price} {t('JOD')}</bdi></dd></div>
+              <div><dt>{t('Duration')}</dt><dd><bdi>{offer.duration_minutes} {t('min')}</bdi></dd></div>
+            </dl>
+            <Link className={quickRepairStyles['quick-entry']} to={'/nearby?offer=' + offer.id} state={state}>
+              <AdminIcon name="tool" size={18} />
+              {t('Request quick repair with this technician')}
+            </Link>
+            <dl className={styles.facts}>
               <div><dt>{t('Technician')}</dt><dd dir="auto"><Link to={offer.technician_url}>{offer.technician}</Link></dd></div>
               <div><dt>{t('Category')}</dt><dd dir="auto">{offer.category}</dd></div>
-              <div><dt>{t('Price')}</dt><dd><bdi>{offer.price} {t("JOD")}</bdi></dd></div>
-              <div><dt>{t('Duration')}</dt><dd><bdi>{offer.duration_minutes} {t("min")}</bdi></dd></div>
-              <div><dt>{t('Coverage')}</dt><dd><bdi>{offer.areas.length ? offer.areas.join(' · ') : t('Ask the technician')}</bdi></dd></div>
+              <div className={styles.coverage}><dt>{t('Coverage')}</dt><dd dir="auto">{offer.areas.length ? offer.areas.join(' · ') : t('Ask the technician')}</dd></div>
             </dl>
-            <p dir="auto">{offer.description}</p>
-          </section>
+            {offer.description && <p dir="auto">{offer.description}</p>}
+          </aside>
           <CustomerBookingForm key={offer.id} offer={offer}
             firstDate={details.first_date} lastDate={details.last_date} nextAvailableDate={details.next_available_date} updating={query.status === 'loading'} refreshOffer={query.retry} />
         </div>
       )}
-    </>
+    </div>
   )
 }

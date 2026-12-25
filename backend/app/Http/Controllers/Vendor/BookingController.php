@@ -18,7 +18,7 @@ class BookingController extends Controller
         $filters = $request->validated();
         $direction = ($filters['view'] ?? null) === 'current' ? 'asc' : 'desc';
         $bookings = $workspace->listing($vendorId, $filters)
-            ->with(['customer:id,first_name,last_name', 'payment', 'walletTransactions' => fn ($entries) => $entries->servicePayouts()
+            ->with(['customer:id,first_name,last_name,phone', 'payment', 'walletTransactions' => fn ($entries) => $entries->servicePayouts()
                 ->where('vendor_id', $vendorId)])
             ->orderBy('booking_date', $direction)->orderBy('start_time', $direction)->latest('id')->paginate(12)
             ->through(function (Booking $booking) {
@@ -34,6 +34,7 @@ class BookingController extends Controller
                     'can_cancel' => $booking->canCancel(byCustomer: false),
                     'booking_date' => $booking->booking_date->toDateString(),
                     'customer_name' => trim($booking->customer->first_name.' '.$booking->customer->last_name),
+                    'contact_phone' => $booking->canShareParticipantPhone() ? $booking->customer->phone : null,
                     'marked_complete' => $booking->vendor_completed_at !== null,
                     'can_complete' => $booking->canConfirmCompletion(true),
                     'location' => in_array($status, ['paid', 'confirmed', 'in_progress'], true) ? $booking->visitLocation() : null,

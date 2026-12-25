@@ -38,6 +38,11 @@ export async function requestReplacement(bookingId, details) {
   return data.data
 }
 
+export async function searchRepairLocation(area, street, signal) {
+  const { data } = await sendRequest({ method: 'get', url: quickRepair + '/location', params: { area, street }, signal })
+  return data.data
+}
+
 export async function requestQuickRepair(details) {
   const { data } = await sendRequest({ method: 'post', url: quickRepair, data: details })
   return data

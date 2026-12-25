@@ -12,17 +12,17 @@
   padding-block: clamp(2rem, 5.5vw, 4.8rem);
   overflow: hidden;
   border-radius: clamp(1rem, 2vw, 1.8rem);
-  background: linear-gradient(var(--catalog-shade), #111a2cf7, #152137e5 36%, #1521374d 80%),
-    var(--catalog-art) center 48% / cover no-repeat #141d2d;
+  background: linear-gradient(var(--catalog-shade), var(--tekram-nav), color-mix(in srgb, var(--tekram-nav) 90%, transparent) 36%, color-mix(in srgb, var(--tekram-nav) 35%, transparent) 80%),
+    var(--catalog-art) center 48% / cover no-repeat var(--tekram-nav);
   color: #f8f8fb;
   text-align: start;
 }
 .catalog-hero-copy { position: relative; padding-inline: clamp(1rem, 4.5vw, 4.25rem); }
 .site-catalog-hero h1 { color: #fff; font-size: clamp(2rem, 5vw, 4.15rem); }
 .site-catalog-hero p { max-inline-size: 36rem; margin-block: .65rem 1.15rem; color: #e1e7f0; }
-.catalog-switch { display: inline-flex; flex-wrap: wrap; gap: .25rem; padding: .3rem; border: 1px solid #ffffff50; border-radius: .8rem; background: #101828c4; }
+.catalog-switch { display: inline-flex; flex-wrap: wrap; gap: .25rem; padding: .3rem; border: 1px solid #ffffff50; border-radius: .8rem; background: color-mix(in srgb, var(--tekram-nav) 90%, transparent); }
 .catalog-switch a { display: flex; align-items: center; min-block-size: 44px; padding: .35rem .85rem; border-radius: .55rem; font-weight: 750; }
-[data-site-shell] .catalog-switch [aria-current='page'] { background: var(--site-mint); color: var(--site-forest); }
+[data-site-shell] .catalog-switch [aria-current='page'] { background: var(--site-mint); color: var(--tekram-on-primary); }
 .catalog-switch a:hover { text-decoration: underline; }
 
 [data-site-shell] .site-catalog-layout {
@@ -100,7 +100,7 @@
 [data-site-shell] .site-catalog .site-offer-footer { border-block-start: 1px solid var(--site-line); margin-block-start: auto; padding-block-start: .65rem; }
 .site-catalog .site-offer-footer p { margin: 0; color: var(--site-muted); }
 .site-catalog .site-offer-footer strong { color: var(--site-ink); font-size: 1rem; }
-[data-site-shell] .site-catalog .site-offer-button { min-block-size: 40px; align-items: center; border-radius: .5rem; background: var(--site-mint); color: var(--site-forest); }
+[data-site-shell] .site-catalog .site-offer-button { min-block-size: 40px; align-items: center; border-radius: .5rem; background: var(--site-mint); color: var(--tekram-on-primary); }
 [data-site-shell] .site-catalog .site-offer-button:hover { background: var(--site-mint-hover); }
 [data-site-shell][dir='rtl'] .site-catalog .site-category-copy svg { transform: scaleX(-1); }
 

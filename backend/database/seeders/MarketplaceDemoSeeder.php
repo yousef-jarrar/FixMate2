@@ -101,7 +101,7 @@ class MarketplaceDemoSeeder extends Seeder
                 }
                 VendorProfile::firstOrCreate(['user_id' => $vendor->id], [
                     'work_type' => self::SERVICES[$trades[0]][0], 'experience_years' => $index + 3,
-                    'bio' => 'حساب تجريبي لتوضيح طريقة عرض الخدمات والحجز.',
+                    'bio' => MarketplaceTechnicianBioSeeder::bio($key),
                     'work_permit_path' => 'demo', 'permit_expiry_date' => '2030-01-01',
                     'application_status' => 'approved', 'service_areas' => [$city],
                     'base_latitude' => $latitude, 'base_longitude' => $longitude,

@@ -13,6 +13,7 @@ class OfferResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'service_id' => $this->service_id,
             'name' => __($this->service->name),
             'description' => __($this->description ?: $this->service->description ?: ''),
             'category' => __($this->service->category->name),

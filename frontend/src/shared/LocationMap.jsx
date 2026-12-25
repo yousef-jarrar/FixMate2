@@ -24,7 +24,7 @@ function loadMap() {
   return leaflet
 }
 
-export default function LocationMap({ position, offers, onPick }) {
+export default function LocationMap({ position, offers, onPick, areaCenter, pinLabel }) {
   const { t } = useSiteLanguage()
   const element = useRef(null)
   const [view, setView] = useState(null)
@@ -46,7 +46,7 @@ export default function LocationMap({ position, offers, onPick }) {
     return () => { active = false; map?.remove() }
   }, [])
 
-  const selectedLabel = t('Visit location pinned')
+  const selectedLabel = pinLabel || t('Visit location pinned')
   useEffect(() => {
     if (!view) return
     const { map, L } = view
@@ -54,7 +54,9 @@ export default function LocationMap({ position, offers, onPick }) {
     const locations = []
     if (position) {
       locations.push(position)
-      L.circleMarker(position, { color: '#154c36', radius: 10 }).addTo(markers).bindTooltip(selectedLabel)
+      const caption = document.createElement('span')
+      caption.textContent = selectedLabel
+      L.circleMarker(position, { color: '#154c36', radius: 10 }).addTo(markers).bindTooltip(caption)
     }
     for (const offer of offers ?? []) {
       if (offer.latitude == null || offer.longitude == null) continue
@@ -65,9 +67,10 @@ export default function LocationMap({ position, offers, onPick }) {
       L.circleMarker(point, { color: '#166692', radius: 8 }).addTo(markers).bindTooltip(caption)
     }
     if (locations.length > 1) map.fitBounds(locations, { padding: [22, 22], maxZoom: 14 })
-    else if (position) map.setView(position, Math.max(map.getZoom(), 15))
+    else if (position) map.setView(position, Math.max(map.getZoom(), 16))
+    else if (areaCenter) map.setView(areaCenter.point, areaCenter.zoom)
     return () => markers.remove()
-  }, [view, position, offers, selectedLabel])
+  }, [view, position, offers, selectedLabel, areaCenter])
 
   useEffect(() => {
     if (!view || !onPick) return

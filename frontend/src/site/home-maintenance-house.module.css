@@ -14,12 +14,12 @@
 .home-maintenance-picker {
   min-width: 0;
   padding: clamp(.75rem, 1.8vw, 1.35rem);
-  border: 1px solid #40536c;
+  border: 1px solid var(--tekram-nav-border);
   border-radius: 1.1rem;
-  background: radial-gradient(ellipse at 45% 42%, #2c4670 0, transparent 70%), #151f30;
-  color: #f4f6fc;
+  background: radial-gradient(ellipse at 45% 42%, var(--tekram-nav-hover), transparent 70%), var(--tekram-nav);
+  color: var(--tekram-nav-ink);
 }
-.home-maintenance-picker > p { margin: 0; font-size: .92rem; text-align: center; color: #dce5f2; }
+.home-maintenance-picker > p { margin: 0; font-size: .92rem; text-align: center; color: var(--tekram-nav-muted); }
 .home-maintenance-map { max-width: 34rem; margin-inline: auto; position: relative; }
 .home-maintenance-map img { width: 100%; height: auto; aspect-ratio: 3 / 2; }
 .home-maintenance-pin {
@@ -41,14 +41,14 @@
   padding: .38rem;
   border: 1px solid #e6eef9;
   border-radius: 50%;
-  background: #142238;
+  background: var(--tekram-nav);
   box-shadow: 0 2px 9px #1018289c;
 }
 .home-maintenance-pin:is([aria-pressed=true], :hover, :focus-visible) svg {
   background: var(--site-mint);
-  border-color: #ffdd88;
-  color: #181e2d;
-  box-shadow: 0 0 0 4px #ffbf3852, 0 0 22px #ffbf3899;
+  border-color: var(--tekram-nav-accent);
+  color: var(--tekram-on-primary);
+  box-shadow: 0 0 0 4px var(--tekram-accent-tint), 0 0 22px color-mix(in srgb, var(--tekram-primary) 58%, transparent);
 }
 .home-maintenance-choices {
   display: flex;
@@ -60,16 +60,16 @@
   min-height: 44px;
   padding: .35rem .65rem;
   border-radius: .6rem;
-  border: 1px solid #677990;
-  background: #1b2a40;
-  color: #f4f6fc;
+  border: 1px solid var(--tekram-nav-border);
+  background: var(--tekram-nav-surface);
+  color: var(--tekram-nav-ink);
   font-size: .82rem;
   font-weight: 700;
   cursor: pointer;
 }
 [data-site-shell] .home-maintenance-choices button:hover { border-color: var(--site-mint); }
-[data-site-shell] .home-maintenance-choices button[aria-pressed=true] { background: var(--site-mint); color: #181e2d; border-color: var(--site-mint); }
-[data-site-shell] .home-maintenance-picker :focus-visible { outline-color: #ffdd88; }
+[data-site-shell] .home-maintenance-choices button[aria-pressed=true] { background: var(--site-mint); color: var(--tekram-on-primary); border-color: var(--site-mint); }
+[data-site-shell] .home-maintenance-picker :focus-visible { outline-color: var(--tekram-nav-accent); }
 .home-maintenance-preview {
   display: grid;
   min-width: 0;

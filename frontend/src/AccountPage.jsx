@@ -12,6 +12,25 @@ export default function AccountPage({ admin = false }) {
   const { checking, busy, error, sessionAvailable, handleSignIn } = useAuth()
   const { state } = useLocation()
 
+  function enableManualEntry(event) {
+    if (admin) event.currentTarget.readOnly = false
+  }
+
+  function submit(event) {
+    if (admin) {
+      const { email, password } = event.currentTarget.elements
+      const empty = [email, password].find(field => !field.value)
+      if (empty) {
+        event.preventDefault()
+        empty.focus()
+        empty.reportValidity()
+        return
+      }
+    }
+
+    return handleSignIn(event)
+  }
+
   return (
     <div className={checking ? `${authStyles['auth-layout']} ${siteStyles['auth-layout']}` : `${siteStyles['site-wrap']} ${accountEntryStyles['account-entry']} ${accountEntryStyles['account-entry-login']}`} dir={direction} lang={language}>
       {!checking && <AccountEntryArtwork />}
@@ -27,14 +46,14 @@ export default function AccountPage({ admin = false }) {
               ? 'Account created and technician application submitted. Sign in to track its status.'
               : 'Account created. Sign in to continue.')}</p>}
             {sessionAvailable && (
-              <form onSubmit={handleSignIn}>
+              <form key={admin ? 'admin-sign-in' : 'site-sign-in'} onSubmit={submit} autoComplete={admin ? 'off' : undefined}>
                 <label>
                   {t('Email')}
-                  <input name="email" type="email" autoComplete="username" required />
+                  <input name="email" type="email" autoComplete={admin ? 'off' : 'username'} readOnly={admin} onFocus={enableManualEntry} required />
                 </label>
                 <label>
                   {t('Password')}
-                  <input name="password" type="password" autoComplete="current-password" required />
+                  <input name="password" type="password" autoComplete={admin ? 'new-password' : 'current-password'} readOnly={admin} onFocus={enableManualEntry} required />
                 </label>
                 <label className={authStyles['auth-remember']}>
                   <input name="remember" type="checkbox" />

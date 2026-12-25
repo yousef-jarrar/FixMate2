@@ -1,3 +1,4 @@
+import quickRepairStyles from './quick-repair.module.css'
 import { useId } from 'react'
 import { Link } from 'react-router-dom'
 import AdminIcon from '../admin/shared/AdminIcon'
@@ -50,7 +51,7 @@ export default function DiagnosisResults({ result, headingId }) {
   </section>
 }
 
-export function DiagnosisOffers({ result, preliminary, pending, children }) {
+export function DiagnosisOffers({ result, visit, preliminary, pending, children }) {
   const { t, language } = useSiteLanguage()
   const offersHeading = useId()
   const locale = language === 'ar' ? 'ar-JO' : 'en-JO'
@@ -85,7 +86,13 @@ export function DiagnosisOffers({ result, preliminary, pending, children }) {
           {offer.distance_km != null && <p className={diagnosisStyles['diagnosis-offer-distance']}><AdminIcon name="pin" size={16} />
             {offer.distance_km === 0 ? t('Less than 1 km') : <>{t('Approx.')} <bdi>{distance.format(offer.distance_km)}</bdi></>}
           </p>}
-          <Link className={siteStyles['site-button']} data-site-button="" to={'/services/' + offer.id + '/book'}>{t('Book a visit')}</Link>
+          <div className={diagnosisStyles['diagnosis-booking-actions']}>
+            <Link className={siteStyles['site-button']} data-site-button="" to={'/services/' + offer.id + '/book'} state={visit}>{t('Book a visit')}</Link>
+            {!pending && <Link className={quickRepairStyles['quick-entry']} to={'/nearby?offer=' + offer.id} state={visit}>
+              <AdminIcon name="tool" size={18} />
+              {t('Request quick repair with this technician')}
+            </Link>}
+          </div>
         </li>)}
       </ul> : <div className={diagnosisStyles['diagnosis-empty']}>
         <p>{t(pending ? 'No immediate matches. The AI will look for the right service.'
