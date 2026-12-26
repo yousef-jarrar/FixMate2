@@ -17,6 +17,7 @@ class PaymentDetailResource extends PaymentResource
             'booking_date' => $booking?->booking_date?->toDateString(),
             'booking_time' => $booking ? substr($booking->start_time ?? '', 0, 5) : null,
             'technician_name' => $this->name($booking?->vendorService?->vendor),
+            'refund_status' => $booking?->refundRequest?->status,
             'has_refund' => $booking?->refundRequest !== null,
             'transactions' => WalletTransactionResource::collection($booking?->walletTransactions ?? collect())->resolve($request),
         ];

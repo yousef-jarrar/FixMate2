@@ -34,10 +34,9 @@
 .diagnosis-form :is(select, input:not([type='file']), textarea) { box-sizing: border-box; width: 100%; min-height: 44px; min-width: 0; padding: .58rem .7rem; border: 1px solid var(--diagnosis-border); border-radius: .55rem; background: var(--diagnosis-soft); color: inherit; font-size: .88rem; font-weight: 400; }
 .diagnosis-form :is(select, input):disabled { opacity: .64; }
 .diagnosis-form textarea { resize: vertical; }
-.diagnosis-map { border: 1px solid var(--diagnosis-border); border-radius: .6rem; padding: .65rem .75rem; font-size: .84rem; }
-.diagnosis-map summary { cursor: pointer; font-weight: 750; }
-.diagnosis-map :is(p, summary span) { color: var(--site-muted); }
-.diagnosis-pin-remove { margin-block-start: .55rem; border: 0; padding: .3rem .4rem; background: transparent; color: var(--diagnosis-accent); cursor: pointer; }
+.diagnosis-map { min-width: 0; border: 1px solid var(--diagnosis-border); border-radius: .6rem; padding: .65rem .75rem; font-size: .84rem; }
+.diagnosis-map .diagnosis-location-row { margin-block-start: .7rem; align-items: center; justify-content: space-between; overflow-wrap: anywhere; }
+.diagnosis-map p { color: var(--site-muted); }
 .diagnosis-location-row { display: flex; align-items: flex-start; gap: .45rem .7rem; flex-wrap: wrap; font-size: .76rem; }
 .diagnosis-location-row p { margin: 0; color: var(--site-muted); }
 .diagnosis-location-row p svg { vertical-align: middle; }

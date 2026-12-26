@@ -32,17 +32,19 @@ export default function QuickRepairAddressSearch({ area, busy, onPick }) {
   }
 
   return <div className={styles['quick-address']}>
-    <form className={styles['quick-address-form']} onSubmit={search}>
+    <div className={styles['quick-address-form']} role="search">
       <label>
         {t('Street name')}
-        <input type="search" value={street} onChange={event => { setStreet(event.target.value); setMatches(null); setError(false) }}
+        <input type="search" value={street} onKeyDown={event => {
+          if (event.key === 'Enter' && !event.nativeEvent.isComposing) search(event)
+        }} onChange={event => { setStreet(event.target.value); setMatches(null); setError(false) }}
           placeholder={t(area ? 'Enter a street in this area' : 'Choose your area first')} minLength={2} maxLength={120}
           disabled={!area || busy || loading} dir="auto" />
       </label>
-      <button type="submit" disabled={!area || busy || loading || street.trim().length < 2}>
+      <button type="button" onClick={search} disabled={!area || busy || loading || street.trim().length < 2}>
         <AdminIcon name="search" size={17} />{t(loading ? 'Searching…' : 'Search')}
       </button>
-    </form>
+    </div>
     {error && <p role="status">{t('Address search is unavailable. You can still pin the location on the map.')}</p>}
     {matches?.length === 0 && <p role="status">{t('No matching streets found. Try another spelling or pin the location on the map.')}</p>}
     {matches?.length > 0 && <ul aria-label={t('Matching streets')}>

@@ -38,13 +38,13 @@ export default function RefundDetails({ refund, retry, onSessionExpired }) {
               ] : []),
             ]} />
           )}
-          <div className={recordsStyles['admin-record-actions']} data-admin-record-actions="">
-            <AdminIconAction icon="close" label="Close" onClick={close} />
+          <div className={recordsStyles['admin-record-actions']} data-admin-record-actions="" data-labeled="">
+            <AdminIconAction showLabel directional icon="back" label="Close details" onClick={close} />
             {refund.status === 'pending' && (
               <>
-                <AdminAction label={t('Approve refund')} title={t('Approve refund?')} method="patch" url={url}
+                <AdminAction showLabel confirmLabel="Confirm approval" label={t('Approve refund')} title={t('Approve refund?')} method="patch" url={url}
                   data={{ decision: 'accepted' }} onComplete={retry} onSessionExpired={onSessionExpired} />
-                <AdminAction icon="close" label={t('Reject refund')} title={t('Reject refund?')} method="patch" url={url}
+                <AdminAction showLabel confirmLabel="Confirm rejection" icon="close" label={t('Reject refund')} title={t('Reject refund?')} method="patch" url={url}
                   data={{ decision: 'rejected' }} danger onComplete={retry} onSessionExpired={onSessionExpired} />
               </>
             )}

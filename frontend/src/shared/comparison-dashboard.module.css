@@ -63,6 +63,7 @@
 .comparison-plot {
   --track-min: 12.625rem;
   --label-height: 1.75rem;
+  container-type: inline-size;
   flex: 1;
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
@@ -80,7 +81,7 @@
 .comparison-bars {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(2.35rem, 1fr);
+  grid-auto-columns: minmax(1.85rem, 1fr);
   gap: .35rem;
   overflow: auto;
   margin: 0;
@@ -103,7 +104,22 @@
 }
 .comparison-bar-track > span { width: min(33%, 1.5rem); height: var(--bar-size); border-radius: .2rem .2rem 0 0; background: var(--overview-previous); }
 .comparison-bar-track > span:nth-child(2) { background: var(--overview-current); }
-.comparison-bar-label { padding-block-start: .25rem; color: var(--muted); font-size: .72rem; white-space: nowrap; }
+.comparison-bar-label {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: .2rem;
+  padding-block-start: .25rem;
+  color: var(--muted);
+  font-size: .72rem;
+  line-height: 1.25;
+}
+@container (max-width: 42rem) {
+  .comparison-bars { gap: .12rem; }
+  .comparison-bars, .comparison-axis { --label-height: 2.75rem; }
+  .comparison-bar-label { flex-direction: column; align-items: center; justify-content: start; gap: 0; font-size: .66rem; }
+  .comparison-bar-label > span { line-height: .7; }
+}
 .comparison-tooltip { display: none; position: absolute; z-index: 1; inset-block-start: 1rem; width: max-content; max-width: 9rem; background: var(--admin-sidebar); color: white; font-size: .71rem; border-radius: .3rem; padding: .15rem .35rem; }
 .comparison-bars li:first-child .comparison-tooltip { inset-inline-start: 0; }
 .comparison-bars li:last-child .comparison-tooltip { inset-inline-end: 0; }
@@ -151,7 +167,7 @@
   .comparison-metrics { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .45rem; }
   .comparison-metrics > div { grid-column: span 2; padding: .55rem; }
   .comparison-metrics > div:nth-child(-n + 2) { grid-column: span 3; }
-  .comparison-bars { grid-auto-columns: minmax(4.5rem, 1fr); }
+
   .comparison-map-canvas svg { block-size: clamp(10rem, 47vw, 13rem); }
   .comparison-plot { --track-min: 9.375rem; }
 }

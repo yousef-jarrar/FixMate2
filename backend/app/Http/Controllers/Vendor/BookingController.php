@@ -34,6 +34,7 @@ class BookingController extends Controller
                     'can_cancel' => $booking->canCancel(byCustomer: false),
                     'booking_date' => $booking->booking_date->toDateString(),
                     'customer_name' => trim($booking->customer->first_name.' '.$booking->customer->last_name),
+                    'can_message' => $booking->canMessageParticipant(),
                     'contact_phone' => $booking->canShareParticipantPhone() ? $booking->customer->phone : null,
                     'marked_complete' => $booking->vendor_completed_at !== null,
                     'can_complete' => $booking->canConfirmCompletion(true),

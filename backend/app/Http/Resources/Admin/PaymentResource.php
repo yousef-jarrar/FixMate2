@@ -15,6 +15,9 @@ class PaymentResource extends AdminResource
             'service_name' => __($booking?->service_name ?? ''),
             'booking_archived' => $booking?->trashed() ?? false,
             'paid_at' => $this->paid_at?->format('Y-m-d H:i'),
+            'refund_amount' => $this->status === 'refunded'
+                ? ($booking?->refundRequest?->refund_amount ?? $booking?->cancellation_refund_amount ?? $this->amount)
+                : null,
             'total_received' => $this->status === 'paid' ? round((float) $this->amount + (float) $this->balance_paid_amount, 2) : null,
         ];
     }

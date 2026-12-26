@@ -8,6 +8,6 @@ export function getNotifications(admin, params, signal) {
   return requestData(notificationsUrl(admin), { params, signal })
 }
 
-export async function markNotificationsRead(through, admin) {
-  await sendRequest({ method: 'patch', url: notificationsUrl(admin), data: { through } })
+export async function markNotificationsRead(selection, admin) {
+  await sendRequest({ method: 'patch', url: notificationsUrl(admin), data: selection })
 }

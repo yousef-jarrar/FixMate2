@@ -30,17 +30,17 @@ export default function AdminFilters({ fields, filters, data, onApply }) {
 
         return (
           <div className={recordsStyles['admin-record-field']} data-admin-record-field="" key={name}>
-            <label htmlFor={input.id}>{field.label}</label>
+            <label htmlFor={input.id}>{t(field.label)}</label>
             {choices ? (
               <select {...input}>
                 <option value="">{t('All')}</option>
                 {value && !choices.some(choice => String(choice.value ?? choice) === value) && <option value={value}>{value}</option>}
                 {choices.map(choice => {
                   const option = choice.value ?? choice
-                  return <option key={option} value={option}>{choice.label ?? t(label(choice))}</option>
+                  return <option key={option} value={option}>{t(choice.label ?? label(choice))}</option>
                 })}
               </select>
-            ) : <input {...input} type={type} min={min} maxLength={maxLength} placeholder={placeholder} />}
+            ) : <input {...input} type={type} min={min} maxLength={maxLength} placeholder={placeholder && t(placeholder)} />}
           </div>
         )
       })}

@@ -13,7 +13,8 @@ const tabs = [
   ['Account details', '/profile', 'users'],
   ['My bookings', '/profile/bookings', 'bookings'],
   ['Favorites', '/profile/favorites', 'reviews'],
-  ['Notifications', '/profile/notifications', 'messages'],
+  ['Notifications', '/profile/notifications', 'bell'],
+  ['Messages', '/profile/messages', 'messages'],
 ]
 
 export default function CustomerProfileLayout() {

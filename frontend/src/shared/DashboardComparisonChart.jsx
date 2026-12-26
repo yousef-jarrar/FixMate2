@@ -7,15 +7,20 @@ import vendorOverviewStyles from '../vendor/vendor-overview.module.css'
 
 export default function DashboardComparisonChart({ report, daily, days, title, area, controls, footer }) {
   const { t, language } = useAdminLocale()
-  const dateLabel = new Intl.DateTimeFormat(language === 'ar' ? 'ar-JO' : 'en-JO', { day: 'numeric', month: 'short', timeZone: 'UTC' })
+  const locale = language === 'ar' ? 'ar-JO' : 'en-JO'
+  const shortDate = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'numeric', timeZone: 'UTC' })
+  const dateLabel = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' })
   const money = cents => dashboardMoney(cents, language) + ' ' + t('JOD')
-  const step = days === 7 ? 1 : days === 30 ? 2 : 5
+  const step = days === 7 ? 1 : days === 30 ? 5 : 15
   const points = report ? Array.from({ length: Math.ceil(days / step) }, (_, index) => {
     const offset = index * step
     const length = Math.min(step, days - offset)
     const date = dashboardDate(report.current_start, offset)
+    const end = dashboardDate(report.current_start, offset + length - 1)
     return {
-      label: dateLabel.format(date),
+      label: dateLabel.formatRange(date, end),
+      start: shortDate.format(date),
+      end: length > 1 ? shortDate.format(end) : null,
       current: seriesTotal(daily, date.toISOString().slice(0, 10), length),
       previous: seriesTotal(daily, dashboardDate(report.previous_start, offset).toISOString().slice(0, 10), length),
     }
@@ -42,9 +47,12 @@ export default function DashboardComparisonChart({ report, daily, days, title, a
               <div className={`${comparisonDashboardStyles['comparison-bar-track']} ${vendorOverviewStyles['comparison-bar-track']}`} aria-hidden="true">
                 <span style={{ '--bar-size': point.previous / ceiling * 100 + '%' }} />
                 <span style={{ '--bar-size': point.current / ceiling * 100 + '%' }} />
-                <div className={comparisonDashboardStyles['comparison-tooltip']}><bdi>{money(point.current)} / {money(point.previous)}</bdi></div>
+                <div className={comparisonDashboardStyles['comparison-tooltip']}><div>{point.label}</div><bdi>{money(point.current)} / {money(point.previous)}</bdi></div>
               </div>
-              <span className={comparisonDashboardStyles['comparison-bar-label']}>{point.label}</span>
+              <span className={comparisonDashboardStyles['comparison-bar-label']}>
+                <bdi>{point.start}</bdi>
+                {point.end && <><span>–</span><bdi>{point.end}</bdi></>}
+              </span>
             </li>
           ))}
         </ul>

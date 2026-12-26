@@ -91,10 +91,16 @@ class Booking extends Model
             && $this->payment?->status === 'paid';
     }
 
+    public function canMessageParticipant(): bool
+    {
+        return $this->payment?->status === 'paid'
+            && in_array($this->participantStatus(), ['paid', 'confirmed', 'in_progress', 'awaiting_balance'], true)
+            && ! ($this->vendor_completed_at && $this->customer_completed_at && $this->isFullyPaid());
+    }
+
     public function canShareParticipantPhone(): bool
     {
-        return in_array($this->participantStatus(), ['paid', 'confirmed', 'in_progress'], true)
-            && $this->payment?->status === 'paid';
+        return $this->canMessageParticipant() && $this->participantStatus() !== 'awaiting_balance';
     }
 
     public function canPayBalance(): bool

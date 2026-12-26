@@ -17,6 +17,7 @@ class BookingResource extends JsonResource
             'service_name' => __($this->service_name),
             'booking_date' => $this->booking_date->toDateString(),
             'technician' => trim($technician->first_name.' '.$technician->last_name),
+            'can_message' => $this->canMessageParticipant(),
             'contact_phone' => $this->canShareParticipantPhone() ? $technician->phone : null,
             'balance_due' => $this->remainingAmount(),
             'balance_paid_amount' => $this->payment?->balance_paid_amount,

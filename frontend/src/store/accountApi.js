@@ -1,3 +1,4 @@
+import { getMessages, sendReply } from '../api/contact'
 import { createApi, fakeBaseQuery } from '@reduxjs/toolkit/query/react'
 import { createSlice } from '@reduxjs/toolkit'
 import { getFavorites, setFavorite } from '../api/favorites'
@@ -18,8 +19,17 @@ function accountTag(type, account) {
 export const accountApi = createApi({
   reducerPath: 'accountApi',
   baseQuery: fakeBaseQuery(),
-  tagTypes: ['Favorites', 'Notifications'],
+  tagTypes: ['Favorites', 'Notifications', 'Messages'],
   endpoints: build => ({
+    messages: build.query({
+      queryFn: (args, { signal }) => runRequest(() => getMessages(args, signal)),
+      providesTags: (_, __, args) => [accountTag('Messages', args.account)],
+      keepUnusedDataFor: 0,
+    }),
+    reply: build.mutation({
+      queryFn: args => runRequest(() => sendReply(args)),
+      invalidatesTags: (result, _, args) => result ? [accountTag('Messages', args.account)] : [],
+    }),
     favorites: build.query({
       queryFn: ({ page }, { signal }) => runRequest(() => getFavorites(page, signal)),
       providesTags: (_, __, args) => [accountTag('Favorites', args.account)],
@@ -36,8 +46,8 @@ export const accountApi = createApi({
       providesTags: (_, __, args) => [accountTag('Notifications', args.account)],
     }),
     readNotifications: build.mutation({
-      queryFn: ({ through, admin }) => runRequest(async () => {
-        await markNotificationsRead(through, admin)
+      queryFn: ({ through, notification, admin }) => runRequest(async () => {
+        await markNotificationsRead(notification ? { notification } : { through }, admin)
         return true
       }),
       invalidatesTags: (result, _, args) => result ? [accountTag('Notifications', args.account)] : [],

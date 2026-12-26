@@ -61,7 +61,7 @@ export default function AdminListing({ title, endpoint, fields = [], onSessionEx
       {data && (
         <>
           {summary?.(data)}
-          <section className={`${adminStyles['dashboard-panel']} ${recordsStyles['admin-record-results']}`} data-dashboard-panel="" aria-label={`${title} results`}>
+          <section className={`${adminStyles['dashboard-panel']} ${recordsStyles['admin-record-results']}`} data-dashboard-panel="" aria-label={t('{title} results', { title })}>
             <p>{data.pagination.total} {data.pagination.total === 1 ? t('result') : t('results')}</p>
             {children({ data, retry, search: search.toString() })}
             <AdminPagination pagination={data.pagination} filters={filters} />

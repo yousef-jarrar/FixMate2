@@ -11,6 +11,11 @@ class Notification extends Model
 
     protected $fillable = ['user_id', 'booking_id', 'action_record_id', 'title', 'message', 'type'];
 
+    public function contactMessage(): BelongsTo
+    {
+        return $this->belongsTo(ContactMessage::class, 'action_record_id');
+    }
+
     public function booking(): BelongsTo
     {
         return $this->belongsTo(Booking::class);

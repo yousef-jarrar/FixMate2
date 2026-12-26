@@ -2,10 +2,11 @@ import siteStyles from '../site/site.module.css'
 import techniciansStyles from '../site/technicians.module.css'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { bookingUrls, requestQuickRepair, searchRepairLocation } from '../api/bookings'
+import { bookingUrls, requestQuickRepair } from '../api/bookings'
 import AdminIcon from '../admin/shared/AdminIcon'
 import useAdminQuery from '../admin/useAdminQuery'
 import useAuth from '../useAuth'
+import useRepairArea from './useRepairArea'
 import LocationMap from '../shared/LocationMap'
 import BookingNotice from '../shared/BookingNotice'
 import LocationButton from '../shared/LocationButton'
@@ -41,7 +42,7 @@ function QuickRepair() {
   const [position, setPosition] = useState(visit?.position ?? null)
   const [area, setArea] = useState(visit?.area ?? '')
   const [addressLabel, setAddressLabel] = useState('')
-  const [areaView, setAreaView] = useState(null)
+  const areaView = useRepairArea(area)
   const [offers, setOffers] = useState(null)
   const [quotedFee, setQuotedFee] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -54,7 +55,7 @@ function QuickRepair() {
   const activeRequest = receipt && receipt.snapshot === history.latestData ? receipt : history.latestData?.active_request
   const activeRequestId = activeRequest?.id
   const hasUnpaid = history.latestData?.data.some(item => item.booking?.awaiting_deposit)
-  const canSend = !busy && !activeRequest && Boolean(history.latestData)
+  const canSend = !busy && !activeRequest
   const responseMinutes = options.data?.response_minutes
 
   useEffect(() => {
@@ -67,20 +68,8 @@ function QuickRepair() {
     if (offers) results.current?.focus()
   }, [offers])
 
-  useEffect(() => {
-    if (!area) return
-
-    const controller = new AbortController()
-    searchRepairLocation(area, undefined, controller.signal)
-      .then(matches => setAreaView({ area, center: matches[0] ?? null }))
-      .catch(() => { if (!controller.signal.aborted) setAreaView({ area, center: null }) })
-
-    return () => controller.abort()
-  }, [area, language])
-
   function changeArea(event) {
     setArea(event.target.value)
-    setAreaView(null)
     setPosition(null)
     setAddressLabel('')
   }
@@ -150,6 +139,13 @@ function QuickRepair() {
     }
   }
 
+  const requestBlock = activeRequest && <p className={quickRepairStyles['quick-send-note']} role="status">
+    {t('You already have an active quick repair request.')} <bdi>#{activeRequest.id}</bdi>
+    {' '}<a className={siteStyles['site-text-link']} href="#quick-history">{t('View request status')}</a>
+  </p>
+  const locationError = error === 'Pin the visit location before sending your request.'
+  const requestError = error && !locationError && <p className={quickRepairStyles['quick-alert']} role="alert">{t(error)}</p>
+
   return <div className={quickRepairStyles['quick-repair']}>
     <header className={quickRepairStyles['quick-hero']}>
       <div className={quickRepairStyles['quick-hero-icon']}><AdminIcon name="tool" size={28} /></div>
@@ -170,16 +166,21 @@ function QuickRepair() {
         <span>{t('Total including quick repair fee')}</span>
         <strong><bdi>{money.format(Number(target.price) + Number(options.data.rapid_fee))}</bdi></strong>
       </div>}
-      <button className={`${siteStyles['site-button']} ${quickRepairStyles['quick-target-send']}`} data-site-button="" type="submit" form="quick-form" disabled={!canSend || !options.data}>
-        <AdminIcon name="tool" size={19} />
-        {t(busy ? 'Checking availability…' : 'Send quick repair request to this technician')}
-      </button>
+      <div className={quickRepairStyles['quick-target-actions']}>
+        <button className={`${siteStyles['site-button']} ${quickRepairStyles['quick-target-send']}`} data-site-button="" type="submit" form="quick-form" disabled={!canSend || !options.data}>
+          <AdminIcon name="tool" size={19} />
+          {t(busy ? 'Checking availability…' : 'Send quick repair request to this technician')}
+        </button>
+        {requestBlock}
+        {!options.data && <CustomerQueryState query={options} loading="Loading service areas." error="Could not load service areas." />}
+        {requestError}
+      </div>
     </section>}
     {targetId && !target && <CustomerQueryState query={targetQuery} loading="Loading the offer." error="Could not load this service offer." />}
     <div className={quickRepairStyles['quick-main']}>
       <section className={quickRepairStyles['quick-card']}>
         <h2 className={quickRepairStyles['quick-step']}><span aria-hidden="true">1</span>{t('Choose the service and budget')}</h2>
-        <CustomerQueryState query={options} loading="Loading service areas." error="Could not load service areas." />
+        {!target && <CustomerQueryState query={options} loading="Loading service areas." error="Could not load service areas." />}
         {options.data && (!targetId || target) && <form id="quick-form" ref={form} className={quickRepairStyles['quick-form']} onSubmit={sendRequest} onChange={resetResults} aria-busy={Boolean(busy)}>
           {target && <input type="hidden" name="service_id" value={target.service_id} />}
           <label>{t('Service')}<select name={target ? undefined : 'service_id'} required defaultValue={target?.service_id ?? params.get('service') ?? ''} disabled={Boolean(busy || target)}>
@@ -210,26 +211,27 @@ function QuickRepair() {
       <section className={`${quickRepairStyles['quick-card']} ${quickRepairStyles['quick-map-card']}`}>
         <h2 className={quickRepairStyles['quick-step']} ref={mapHeading} tabIndex={-1}><span aria-hidden="true">2</span>{t('Pin the visit location')}</h2>
         <p>{t('Tap the map to place your pin. Technician pins show approximate work locations.')}</p>
+        {locationError && <p className={quickRepairStyles['quick-alert']} role="alert">{t(error)}</p>}
         <QuickRepairAddressSearch key={area} area={area} busy={busy} onPick={pick} />
-        {area && !position && areaView?.area === area && !areaView.center && <p role="status">{t('Could not find the area on the map. Search for a street or place the pin manually.')}</p>}
-        {area && !position && areaView?.area === area && areaView.center?.approximate && <p role="status">{t('Showing the surrounding area. Search for your street or place the pin on the map.')}</p>}
-        <LocationMap position={position} offers={offers} onPick={busy ? undefined : pick} areaCenter={areaView?.area === area ? areaView?.center : null} pinLabel={addressLabel} />
+        {area && !position && areaView && !areaView.center && <p role="status">{t('Could not find the area on the map. Search for a street or place the pin manually.')}</p>}
+        {area && !position && areaView && areaView.center?.approximate && <p role="status">{t('Showing the surrounding area. Search for your street or place the pin on the map.')}</p>}
+        <LocationMap position={position} offers={offers} onPick={busy ? undefined : pick} areaCenter={areaView?.center} pinLabel={addressLabel} />
         <div className={quickRepairStyles['quick-map-actions']}>
           <LocationButton onLocate={pick} disabled={Boolean(busy)} />
           <span data-pinned={Boolean(position)}><AdminIcon name={position ? 'check' : 'pin'} size={17} />{t(position ? 'Visit location pinned' : 'Pin a location to start searching')}</span>
         </div>
-        {!targetId && <button className={`${siteStyles['site-button']} ${quickRepairStyles['quick-search']}`} data-site-button="" type="submit" form="quick-form" disabled={!canSend || !position || !options.data}><AdminIcon name="pin" size={17} />{t(busy ? 'Searching and sending request…' : 'Search and send request')}</button>}
+        {!targetId && <button className={`${siteStyles['site-button']} ${quickRepairStyles['quick-search']}`} data-site-button="" type="submit" form="quick-form" disabled={!canSend || !options.data}><AdminIcon name="pin" size={17} />{t(busy ? 'Searching and sending request…' : 'Search and send request')}</button>}
+        {!targetId && requestBlock}
+        {!targetId && requestError}
       </section>
     </div>
     {targetId && targetQuery.status === 'error' && <section className={quickRepairStyles['quick-card']} aria-live="polite">
       <p>{t('Could not load this service offer.')}</p>
       <QuickRepairAlternatives offerId={targetId} serviceId={target?.service_id} visit={state} />
     </section>}
-    {error && <p className={quickRepairStyles['quick-alert']} role="alert">{t(error)}</p>}
     <section className={`${quickRepairStyles['quick-card']} quick-results`} aria-live="polite">
       <h2 className={quickRepairStyles['quick-step']} ref={results} tabIndex={-1}><span aria-hidden="true">3</span>{t('Track your quick repair request')}</h2>
       {receipt && <p className={quickRepairStyles['quick-success']} role="status">{t('Request sent. Follow its status under Quick repair requests.')} <bdi>#{receipt.id}</bdi></p>}
-      {activeRequest && !receipt && <a className={`${siteStyles['site-text-link']} ${techniciansStyles['site-text-link']} ${quickRepairStyles['quick-active-request']}`} href="#quick-history">{t('You already have an active quick repair request.')}</a>}
       {!targetId && !offers && !activeRequest && <p>{t('Technicians who receive the request will appear here, closest first.')}</p>}
       {offers && <div className={quickRepairStyles['quick-offers']}>{offers.map(offer => <article key={offer.id}>
           {offer.image_url ? <img className={quickRepairStyles['quick-match-icon']} src={offer.image_url} alt="" />

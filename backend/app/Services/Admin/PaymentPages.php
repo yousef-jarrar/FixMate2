@@ -12,7 +12,7 @@ class PaymentPages
     {
         $search = trim($filters['q'] ?? '');
 
-        $query = Payment::with(['booking.customer', 'booking.vendorService.vendor']);
+        $query = Payment::with(['booking.customer', 'booking.refundRequest']);
 
         if ($search !== '') {
             $labels = new LocalizedSearch($search);

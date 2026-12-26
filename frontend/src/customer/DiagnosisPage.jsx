@@ -4,6 +4,9 @@ import useAuth from '../useAuth'
 import useAdminQuery from '../admin/useAdminQuery'
 import AdminIcon from '../admin/shared/AdminIcon'
 import useSiteLanguage from '../shared/useSiteLanguage'
+import useRepairArea from './useRepairArea'
+import QuickRepairAddressSearch from './QuickRepairAddressSearch'
+import LocationButton from '../shared/LocationButton'
 import LocationMap from '../shared/LocationMap'
 import DiagnosisResults, { DiagnosisOffers } from './DiagnosisResults'
 import diagnosisStyles from '../site/diagnosis.module.css'
@@ -26,7 +29,7 @@ export default function DiagnosisPage() {
   const [city, setCity] = useState('')
   const [neighborhood, setNeighborhood] = useState('')
   const [position, setPosition] = useState(null)
-  const [mapOpen, setMapOpen] = useState(false)
+  const [addressLabel, setAddressLabel] = useState('')
   const [preview, setPreview] = useState(null)
   const [result, setResult] = useState(null)
   const [offers, setOffers] = useState(null)
@@ -40,6 +43,15 @@ export default function DiagnosisPage() {
   const displayedOffers = outOfScope ? null : useFinalOffers ? result : offers
   const districts = Object.entries(areas.data?.find(item => item.city === city)?.options ?? {})
     .filter(([name]) => name !== city)
+
+  function findDistrict(value) {
+    const name = value.trim().toLowerCase()
+    return districts.find(([ar, en]) => ar === name || en.toLowerCase() === name)?.[0]
+  }
+
+  const district = findDistrict(neighborhood)
+  const area = district || city
+  const areaView = useRepairArea(area)
 
   useEffect(() => () => {
     if (preview) URL.revokeObjectURL(preview.url)
@@ -73,7 +85,12 @@ export default function DiagnosisPage() {
     choosePhoto.current.focus()
   }
 
-  function pickPosition(point) {
+  function clearPin() {
+    setPosition(null)
+    setAddressLabel('')
+  }
+
+  function pickPosition(point, label = '') {
     const [latitude, longitude] = point
     if (latitude < 29 || latitude > 34 || longitude < 34 || longitude > 40) {
       setError('Pin a visit location in Jordan.')
@@ -81,6 +98,7 @@ export default function DiagnosisPage() {
     }
     setError('')
     setPosition(point)
+    setAddressLabel(label)
   }
 
   async function submit(event) {
@@ -154,7 +172,7 @@ export default function DiagnosisPage() {
           <select name="city" value={city} required disabled={busy || !areas.data} onChange={event => {
             setCity(event.target.value)
             setNeighborhood('')
-            setPosition(null)
+            clearPin()
           }}>
             <option value="">{t('Choose a city in Jordan')}</option>
             {areas.data?.map(item => <option key={item.city} value={item.city}>{item.label}</option>)}
@@ -162,19 +180,30 @@ export default function DiagnosisPage() {
         </label>
         <label>{t('Neighborhood (optional)')}
           <input name="neighborhood" list={areaSuggestions} value={neighborhood} maxLength={100}
-            placeholder={t('Type your neighborhood')} disabled={busy || !city} onChange={event => setNeighborhood(event.target.value)} />
+            placeholder={t('Type your neighborhood')} disabled={busy || !city} onChange={event => {
+              const value = event.target.value
+              clearPin()
+              setNeighborhood(value)
+            }} />
           <datalist id={areaSuggestions}>{districts.map(([arabic, english]) =>
             <option key={arabic} value={language === 'ar' ? arabic : english} />)}</datalist>
         </label>
       </div>
-      {city && <details className={diagnosisStyles['diagnosis-map']} onToggle={event => setMapOpen(event.currentTarget.open)}>
-        <summary>{t('Pin a visit location (optional)')}{position && <span> · {t('Visit location pinned')}</span>}</summary>
-        {mapOpen && <>
-          <p>{t('Pin an address to compare approximate distances, or continue using your city and area.')}</p>
-          <LocationMap position={position} onPick={busy ? undefined : pickPosition} />
-          {position && <button type="button" className={diagnosisStyles['diagnosis-pin-remove']} disabled={busy} onClick={() => setPosition(null)}>{t('Remove pin')}</button>}
-        </>}
-      </details>}
+      {city && <section className={diagnosisStyles['diagnosis-map']}>
+        <strong>{t('Pin a visit location (optional)')}</strong>
+        <p>{t('Pin an address to compare approximate distances, or continue using your city and area.')}</p>
+        <QuickRepairAddressSearch key={area} area={area} busy={busy} onPick={pickPosition} />
+        {!position && areaView && !areaView.center && <p role="status">{t('Could not find the area on the map. Search for a street or place the pin manually.')}</p>}
+        {!position && areaView?.center?.approximate && <p role="status">{t('Showing the surrounding area. Search for your street or place the pin on the map.')}</p>}
+        <LocationMap areaCenter={areaView?.center} position={position} pinLabel={addressLabel} onPick={busy ? undefined : pickPosition} />
+        <div className={diagnosisStyles['diagnosis-location-row']}>
+          <LocationButton onLocate={pickPosition} disabled={busy} />
+          {position && <>
+            <span role="status"><bdi>{addressLabel || t('Visit location pinned')}</bdi></span>
+            <button type="button" disabled={busy} onClick={clearPin}>{t('Remove pin')}</button>
+          </>}
+        </div>
+      </section>}
       {areas.status === 'error' && <div className={diagnosisStyles['diagnosis-location-row']}>
         <p role="alert">{t('Could not load cities.')}</p>
         <button type="button" onClick={areas.retry}>{t('Try again')}</button>

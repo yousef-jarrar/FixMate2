@@ -6,6 +6,7 @@ const currencies = Object.fromEntries(['ar', 'en'].map(language => [language, ne
 })]))
 const dates = Object.fromEntries(['ar', 'en'].map(language => [language, {
   date: new Intl.DateTimeFormat(language + '-JO', { dateStyle: 'medium', timeZone: 'UTC' }),
+  localDate: new Intl.DateTimeFormat(language + '-JO', { dateStyle: 'medium', timeZone: 'Asia/Amman' }),
   dateTime: new Intl.DateTimeFormat(language + '-JO', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Amman' }),
 }]))
 
@@ -13,14 +14,14 @@ export function amount(value) {
   return value == null ? '-' : currencies[getAdminLanguage()].format(value)
 }
 
-export function adminDate(value) {
+export function adminDate(value, { hideTime = false } = {}) {
   if (!value) return '–'
   const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(value)
   const databaseDate = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(:\d{2})?$/.test(value)
   const date = new Date(databaseDate ? value.replace(' ', 'T') + 'Z' : value)
   if (!Number.isFinite(date.getTime())) return value
 
-  return dates[getAdminLanguage()][dateOnly ? 'date' : 'dateTime'].format(date)
+  return dates[getAdminLanguage()][dateOnly ? 'date' : hideTime ? 'localDate' : 'dateTime'].format(date)
 }
 
 export function label(value) {

@@ -71,6 +71,7 @@ export default function ContactPage() {
       </div>
       <nav className={siteStyles['site-contact-links']} aria-label={t('Help and contact')}>
         <Link to="/faq">{t('FAQs')}<AdminIcon name="next" size={16} /></Link>
+        {user && <Link to={user.role === 'vendor' ? '/vendor/messages' : '/profile/messages'}>{t('Messages')}<AdminIcon name="messages" size={16} /></Link>}
         {bookings && <Link to={bookings}>{t(user.role === 'customer' ? 'My bookings' : 'Bookings')}<AdminIcon name="next" size={16} /></Link>}
       </nav>
     </section>

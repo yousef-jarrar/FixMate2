@@ -31,15 +31,16 @@ const footerGroups = [
 
 const primaryNavigation = [
   ['Home', '/'],
-  ['About', '/about'],
   ['Service categories', '/categories'],
   ['Services', '/services'],
   ['How it works', '/#how-it-works'],
-  ['Contact', '/contact'],
   ['Quick repair', '/nearby'],
 ]
 
 const accountTitles = {
+  '/become-vendor': 'Join as a technician',
+  '/about': 'About',
+  '/contact': 'Contact',
   '/login': 'Sign in',
   '/admin/login': 'Administrator sign-in',
   '/register': 'Create an account',
@@ -164,7 +165,6 @@ export default function SiteLayout() {
       <a className={siteStyles['site-skip']} href="#site-main">{t('Skip to main content')}</a>
       <div className={siteStyles['site-home-utility']}><div className={siteStyles['site-wrap']}>
         <span><span aria-hidden="true">◈</span> {t('Home maintenance in Jordan')}</span>
-        <Link to="/contact">{t('Help and contact')} <AdminIcon name="next" size={14} /></Link>
       </div></div>
       {header}
       <main id="site-main" tabIndex={-1}>

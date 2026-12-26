@@ -8,7 +8,7 @@ import vendorAvailabilityStyles from '../../vendor/vendor-availability.module.cs
 
 export default function AdminAction({
   label, title = label, description, method, url, data, formData, children,
-  confirmLabel = 'Confirm', danger, icon = 'check', onComplete, onSessionExpired,
+  confirmLabel = 'Confirm', showLabel, danger, icon = 'check', onComplete, onSessionExpired,
 }) {
   const { t } = useAdminLocale()
   const { run, pending, error, clearError } = useAdminMutation(onSessionExpired)
@@ -29,7 +29,7 @@ export default function AdminAction({
   }
 
   return (
-    <AdminDialog label={label} title={title} icon={icon} danger={danger} pending={pending} onOpen={() => {
+    <AdminDialog showLabel={showLabel} label={label} title={title} icon={icon} danger={danger} pending={pending} onOpen={() => {
       clearError()
       form.current.reset()
     }}>
@@ -38,9 +38,9 @@ export default function AdminAction({
           {description && <p>{description}</p>}
           {children}
           {error && <p className={recordsStyles['admin-record-error']} role="alert" dir="auto">{error}</p>}
-          <div className={recordsStyles['admin-record-actions']} data-admin-record-actions="">
-            <AdminIconAction icon="close" label="Cancel" disabled={pending} onClick={close} />
-            <AdminIconAction icon={icon} label={pending ? 'Saving…' : confirmLabel} danger={danger} type="submit" disabled={pending} />
+          <div className={recordsStyles['admin-record-actions']} data-admin-record-actions="" data-labeled={showLabel || undefined}>
+            <AdminIconAction showLabel={showLabel} icon={showLabel ? 'back' : 'close'} directional={showLabel} label={showLabel ? 'Go back' : 'Cancel'} disabled={pending} onClick={close} />
+            <AdminIconAction showLabel={showLabel} icon={icon} label={pending ? 'Saving…' : confirmLabel} danger={danger} type="submit" disabled={pending} />
           </div>
         </form>
       )}

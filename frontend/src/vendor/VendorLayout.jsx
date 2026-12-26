@@ -15,7 +15,8 @@ const navigation = [
     ['Quick repairs', '/vendor/dispatch', 'tool'],
     ['Service coverage', '/vendor/coverage', 'categories'],
     ['Portfolio', '/vendor/portfolio', 'archive'],
-    ['Notifications', '/vendor/notifications', 'messages'],
+    ['Notifications', '/vendor/notifications', 'bell'],
+    ['Messages', '/vendor/messages', 'messages'],
   ]],
   ['Finance', [['Earnings', '/vendor/wallet', 'wallet']]],
   ['Account', [

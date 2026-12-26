@@ -1,0 +1,92 @@
+.payments { container-type: inline-size; }
+.payments table {
+  width: 100%;
+  border-spacing: 0;
+  border: 1px solid var(--line);
+  border-radius: .8rem;
+  background: var(--panel);
+  font-size: .88rem;
+}
+.payments :is(th, td) { padding: .8rem; text-align: start; }
+.payments th { color: var(--muted); font-size: .82rem; }
+.payments td { border-block-start: 1px solid var(--line); }
+.row { position: relative; }
+.row td { font-variant-numeric: tabular-nums; }
+.row td[data-label] { white-space: nowrap; }
+.row td:nth-child(2), .service { white-space: normal; overflow-wrap: anywhere; }
+.service a { color: var(--ink); font-weight: 700; text-decoration: none; }
+.service a::after { content: ''; position: absolute; inset: 0; }
+.service a:focus-visible::after { outline: 2px solid var(--ink); outline-offset: -3px; }
+.row:is(:hover, :focus-within) .service a { text-decoration: underline; text-underline-offset: .25em; }
+:is(.status, .summary) [data-status="refunded"] { background: #e1edff; color: #184989; }
+
+@container (max-width: 48rem) {
+  .payments table { display: block; border: 0; }
+  .payments thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .payments tbody { display: grid; gap: .7rem; }
+  .payments td { border: 0; padding: 0; }
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: .5rem;
+    padding: .85rem;
+    border: 1px solid var(--line);
+    border-radius: .8rem;
+  }
+  .status { grid-area: 1 / 2; }
+  .row td[data-label] {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .2rem .6rem;
+    white-space: normal;
+  }
+  .row td[data-label]::before { content: attr(data-label); color: var(--muted); }
+  .row td[data-label] bdi { min-width: 0; overflow-wrap: anywhere; }
+}
+
+.receipt, .panels { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
+.panels { grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
+.summary, .receipt section { padding: clamp(1rem, 2vw, 1.5rem); border-radius: 1rem; }
+.summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .5rem;
+  background: linear-gradient(115deg, #10343a, #17545a);
+  color: #fff;
+  border-inline-start: .35rem solid var(--fm-accent);
+}
+.summary strong { display: block; font-size: clamp(1.5rem, 3vw, 2.1rem); line-height: 1.4; }
+.receipt section { min-width: 0; background: var(--panel); border: 1px solid var(--line); }
+.receipt h2, .booking { display: flex; align-items: center; gap: .5rem; }
+.receipt h2 { font-size: 1.08rem; margin: 0 0 .7rem; }
+.receipt h2 svg { color: var(--admin-link); }
+.receipt dl, .receipt dd { margin: 0; }
+.receipt dl > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .2rem .7rem;
+  padding-block: .55rem;
+  font-size: .9rem;
+}
+.receipt dl > div + div { border-block-start: 1px solid var(--line); }
+.receipt dd { text-align: end; font-weight: 700; overflow-wrap: anywhere; margin-inline-start: auto; }
+.receipt dt, .receipt small, .receipt p { color: var(--muted); }
+.receipt small { display: block; font-weight: 500; }
+.booking {
+  background: var(--admin-hover);
+  padding: .65rem .85rem;
+  border-radius: .65rem;
+  color: var(--admin-link);
+  font-weight: 700;
+  margin-block-start: .6rem;
+}
+.booking:hover { text-decoration: underline; }
+.booking svg { margin-inline-start: auto; }
+[dir="rtl"] .booking svg { transform: scaleX(-1); }

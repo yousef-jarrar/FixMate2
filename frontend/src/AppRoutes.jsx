@@ -14,6 +14,7 @@ const BookingsPage = lazy(() => import('./admin/bookings/BookingsPage'))
 const CategoriesPage = lazy(() => import('./admin/catalog/CategoriesPage'))
 const ServiceRequestsPage = lazy(() => import('./admin/catalog/ServiceRequestsPage'))
 const ServicesPage = lazy(() => import('./admin/catalog/ServicesPage'))
+const SupportMessagesPage = lazy(() => import('./shared/SupportMessagesPage'))
 const MessageDetailsPage = lazy(() => import('./admin/feedback/MessageDetailsPage'))
 const MessagesPage = lazy(() => import('./admin/feedback/MessagesPage'))
 const ReviewsPage = lazy(() => import('./admin/feedback/ReviewsPage'))
@@ -34,6 +35,7 @@ const CustomerFavoritesPage = lazy(() => import('./customer/CustomerFavoritesPag
 const NotificationsPage = lazy(() => import('./shared/NotificationsPage'))
 const VendorServicesPage = lazy(() => import('./vendor/VendorServicesPage'))
 const VendorLayout = lazy(() => import('./vendor/VendorLayout'))
+const VendorMessagesPage = lazy(() => import('./vendor/VendorMessagesPage'))
 const VendorBookingsPage = lazy(() => import('./vendor/VendorBookingsPage'))
 const VendorAvailabilityPage = lazy(() => import('./vendor/VendorAvailabilityPage'))
 const VendorAccountPage = lazy(() => import('./vendor/VendorAccountPage'))
@@ -179,6 +181,7 @@ function AppRoutes() {
           <Route path="bookings/:bookingId/replacement" element={<ReplacementBookingPage />} />
           <Route path="bookings/:bookingId/invoice" element={<CustomerInvoicePage />} />
           <Route path="favorites" element={<CustomerFavoritesPage />} />
+          <Route path="messages/:recordId?" element={<SupportMessagesPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
         </Route>
         {/* Redirects for existing customer links */}
@@ -195,6 +198,7 @@ function AppRoutes() {
           <Route path="coverage" element={<VendorCoveragePage />} />
           <Route path="dispatch" element={<VendorDispatchPage />} />
           <Route path="portfolio" element={<VendorPortfolioPage />} />
+          <Route path="messages/:recordId?" element={<VendorMessagesPage />} />
           <Route path="notifications" element={<NotificationsPage dashboard />} />
           <Route path="wallet" element={<VendorWalletPage />} />
           <Route path="account" element={<VendorAccountPage />} />

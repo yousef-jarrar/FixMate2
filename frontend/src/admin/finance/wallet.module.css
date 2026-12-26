@@ -1,0 +1,91 @@
+.wallet {
+  container-type: inline-size;
+  min-width: 0;
+}
+
+.wallet table td[data-label] { overflow-wrap: break-word; }
+.wallet td[data-field="id"], .wallet td[data-field="movement"] { white-space: nowrap; }
+
+.wallet tr[data-transaction="payout"] { --tone: #238356; }
+.wallet tr[data-transaction="refund_share"] { --tone: #cf7808; }
+.wallet tr[data-transaction="penalty"] { --tone: #ce4141; }
+.wallet tr[data-transaction="credit"] { --tone: #3377c9; }
+.wallet tr[data-transaction="adjustment"] { --tone: #9051bd; }
+.wallet tr[data-transaction] {
+  --tint: color-mix(in srgb, var(--tone, var(--muted)) 8%, var(--panel));
+  background: var(--tint);
+}
+.wallet tr[data-transaction]:hover { --tint: color-mix(in srgb, var(--tone, var(--muted)) 14%, var(--panel)); }
+.wallet tr[data-transaction] td { background: transparent; }
+.wallet tr[data-transaction] td:first-child { border-inline-start: 4px solid var(--tone); }
+.type {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  color: var(--ink);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.type::before {
+  content: '';
+  width: .55rem;
+  height: .55rem;
+  border-radius: 50%;
+  background: var(--tone, var(--muted));
+}
+
+@container (max-width: 64rem) {
+  .wallet > [role="region"] { border: 0; overflow: visible; }
+  .wallet table { display: block; min-width: 0; }
+  .wallet thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .wallet tbody {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+    gap: .8rem;
+  }
+  .wallet tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    gap: .65rem .75rem;
+    padding: .85rem;
+    border: 1px solid var(--line);
+    border-radius: .85rem;
+    border-inline-start: 4px solid var(--tone, var(--line));
+  }
+  .wallet tbody tr td {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    overflow-wrap: anywhere;
+    font-weight: 600;
+  }
+  .wallet tbody tr[data-transaction] td:first-child { border: 0; }
+  .wallet td[data-field="booking"] { grid-row: 3; }
+  .wallet td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--muted);
+    font-size: .76rem;
+    font-weight: 600;
+  }
+  .wallet td:is([data-field="booking"], [data-field="description"], [data-field="movement"], [colspan]) {
+    grid-column: 1 / -1;
+  }
+  .wallet td[data-field="date"] { grid-area: 1 / 2; text-align: end; font-size: .8rem; }
+  .wallet td[data-field="id"] { grid-area: 1 / 1; }
+  .wallet td[data-field="booking"] a { color: var(--admin-link); text-decoration: underline; }
+  .wallet tbody tr td[data-field="movement"] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .3rem;
+    padding: .55rem .65rem;
+    background: color-mix(in srgb, var(--tone, var(--muted)) 16%, var(--panel));
+    border-radius: .55rem;
+    font-weight: 800;
+    font-size: 1rem;
+  }
+  .wallet td[data-field="description"] { font-size: .8rem; color: var(--muted); }
+}

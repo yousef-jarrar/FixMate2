@@ -34,6 +34,7 @@ function VendorBookingActions({ booking, records }) {
   }
 
   return <>
+    {booking.can_message && <AdminIconAction icon="messages" label="Message customer" showLabel to={'/vendor/messages/booking-' + booking.id} />}
     <BookingCallLink phone={booking.contact_phone} label={t('Call customer')} />
     {booking.can_cancel && (
       <AdminIconAction icon="cancellations" label="Cancel booking" danger showLabel disabled={records.saving} onClick={async () => {

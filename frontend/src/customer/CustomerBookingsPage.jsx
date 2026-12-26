@@ -61,6 +61,7 @@ function CustomerBookingCard({ booking, onChanged }) {
         </dl>
         <div className={customerBookingsStyles['customer-booking-next']}>
           <h3>{t('Next step')}</h3>
+          {booking.can_message && <Link className={customerStyles['customer-action']} data-customer-action="" to={'/profile/messages/booking-' + booking.id}><AdminIcon name="messages" size={17} />{t('Message technician')}</Link>}
           <BookingCallLink phone={booking.contact_phone} label={t('Call technician')} />
           <CustomerBookingActions booking={booking} onChanged={onChanged} />
         </div>

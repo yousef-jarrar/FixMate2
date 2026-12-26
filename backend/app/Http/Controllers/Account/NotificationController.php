@@ -20,7 +20,16 @@ class NotificationController extends Controller
         $user = $request->user();
         $notifications = Notification::where('user_id', $user->id);
         $unread = (clone $notifications)->where('is_read', false)->count();
-        $filters = $request->validate(['search' => ['nullable', 'string', 'max:100'], 'status' => ['nullable', 'in:read,unread'], ...ActivityDateRange::rules($request)]);
+        $latestId = (clone $notifications)->max('id');
+        $filters = $request->validate([
+            'notification' => ['nullable', 'integer', 'min:1'],
+            'search' => ['nullable', 'string', 'max:100'],
+            'status' => ['nullable', 'in:read,unread'],
+            ...ActivityDateRange::rules($request),
+        ]);
+        if (isset($filters['notification'])) {
+            $notifications->whereKey($filters['notification']);
+        }
         $term = trim($filters['search'] ?? '');
         if ($term !== '') {
             $search = new LocalizedSearch($term, ['ar', 'en']);
@@ -35,18 +44,23 @@ class NotificationController extends Controller
             $notifications->where('is_read', $filters['status'] === 'read');
         }
 
-        $inbox = $notifications->with(['booking' => fn ($query) => $query->where('customer_id', $user->id)
+        $inbox = $notifications->with(['contactMessage:id,parent_id', 'booking' => fn ($query) => $query->where('customer_id', $user->id)
             ->with('payment', 'vendorService:id,vendor_id')])
-            ->latest('id')->paginate(15, ['id', 'booking_id', 'action_record_id', 'type', 'title', 'message', 'created_at', 'is_read'])
+            ->latest('created_at')->latest('id')->paginate(15, ['id', 'booking_id', 'action_record_id', 'type', 'title', 'message', 'created_at', 'is_read'])
             ->through(function (Notification $notice) use ($user) {
                 $approval = $user->role === 'customer' && $notice->type === 'booking' && $notice->title === 'Booking approved';
                 $cancelled = $user->role === 'customer' && $notice->type === 'booking' && $notice->title === 'Technician cancelled the booking';
                 $booking = $approval ? ($notice->booking ?? $this->legacyBooking($notice, $user->id)) : ($cancelled ? $notice->booking : null);
 
+                $contact = $notice->type === 'system' ? $notice->contactMessage : null;
+                $prefix = $user->role === 'customer' ? 'profile' : $user->role;
+                $threadId = $contact && $notice->booking_id ? 'booking-'.$notice->booking_id : ($contact?->parent_id ?? $contact?->id);
+
                 return [
                     ...$notice->only(['id', 'type', 'created_at', 'is_read']),
                     'title' => $this->localizedTitle($notice),
-                    'message' => $this->localizedMessage($notice),
+                    'message' => $contact ? $notice->message : $this->localizedMessage($notice),
+                    'conversation_path' => $threadId ? "/$prefix/messages/$threadId" : null,
                     'action_path' => $user->role === 'admin' ? $this->adminActionPath($notice) : null,
                     'booking_approved' => $approval,
                     'booking_replacement_available' => $cancelled && $booking?->wasCancelledByTechnician(),
@@ -55,7 +69,7 @@ class NotificationController extends Controller
             });
 
         return response()->json($inbox->toArray() + [
-            'unread' => $unread, 'search' => $term, 'from' => $filters['from'] ?? '',
+            'unread' => $unread, 'latest_id' => $latestId, 'search' => $term, 'from' => $filters['from'] ?? '',
             'to' => $filters['to'] ?? '', 'status' => $filters['status'] ?? '',
         ])->header('Cache-Control', 'no-store, private');
     }
@@ -134,8 +148,16 @@ class NotificationController extends Controller
 
     public function markRead(Request $request): Response
     {
-        $data = $request->validate(['through' => ['required', 'integer', 'min:1']]);
-        Notification::where('user_id', $request->user()->id)->where('id', '<=', $data['through'])->where('is_read', false)->update(['is_read' => true]);
+        $data = $request->validate([
+            'through' => ['required_without:notification', 'prohibits:notification', 'integer', 'min:1'],
+            'notification' => ['required_without:through', 'integer', 'min:1'],
+        ]);
+        Notification::where('user_id', $request->user()->id)
+            ->where('is_read', false)
+            ->when(isset($data['notification']),
+                fn ($query) => $query->whereKey($data['notification']),
+                fn ($query) => $query->where('id', '<=', $data['through']))
+            ->update(['is_read' => true]);
 
         return response()->noContent();
     }

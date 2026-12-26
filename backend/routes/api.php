@@ -27,6 +27,7 @@ use App\Http\Controllers\Customer\FavoriteController;
 use App\Http\Controllers\Customer\OfferController as CustomerOfferController;
 use App\Http\Controllers\Customer\ReplacementBookingController;
 use App\Http\Controllers\DashboardComparisonController;
+use App\Http\Controllers\Account\BookingConversationController;
 use App\Http\Controllers\PublicSite\ContactController;
 use App\Http\Controllers\PublicSite\HomeController;
 use App\Http\Controllers\PublicSite\OfferController as PublicOfferController;
@@ -93,8 +94,11 @@ Route::prefix('admin')->name('api.admin.')->middleware([SetLocale::class, 'auth:
     Route::get('reviews', [ReviewController::class, 'index'])->name('reviews.index');
     Route::put('reviews/{id}', [ReviewController::class, 'update'])->whereNumber('id')->name('reviews.update');
     Route::delete('reviews/{id}', [ReviewController::class, 'destroy'])->whereNumber('id')->name('reviews.destroy');
+    Route::get('messages/technicians', [MessageController::class, 'technicians'])->name('messages.technicians');
+    Route::post('messages', [MessageController::class, 'store'])->middleware('throttle:30,1')->name('messages.store');
     Route::get('messages', [MessageController::class, 'index'])->name('messages.index');
     Route::get('messages/{message}', [MessageController::class, 'show'])->whereNumber('message')->name('messages.show');
+    Route::post('messages/{message}/replies', [ContactController::class, 'reply'])->whereNumber('message')->middleware('throttle:30,1');
     Route::patch('messages/{message}', [MessageController::class, 'update'])->whereNumber('message')->name('messages.update');
     Route::get('refunds/{refund}/evidence', [RefundController::class, 'evidence'])->whereNumber('refund')->name('refunds.evidence');
 });
@@ -114,7 +118,7 @@ Route::prefix('site')->name('api.site.')->group(function () {
     Route::get('technicians/{technician}', [TechnicianController::class, 'show'])->whereNumber('technician')->middleware('throttle:120,1,site-browse:')->name('technicians.show');
     Route::get('technicians/{technician}/photo', [TechnicianController::class, 'photo'])->whereNumber('technician')->middleware('throttle:120,1,site-browse:')->name('technicians.photo');
     Route::get('portfolio/{image}/photo', [TechnicianController::class, 'image'])->whereNumber('image')->name('portfolio.image');
-    Route::post('contact', [ContactController::class, 'store'])->middleware(['auth:sanctum', ActiveUser::class, 'throttle:6,1,site-contact:'])->name('contact.store');
+    Route::post('contact', [ContactController::class, 'store'])->middleware(['auth:sanctum', ActiveUser::class.':customer,vendor', 'throttle:6,1,site-contact:'])->name('contact.store');
 });
 
 Route::prefix('customer')->name('api.customer.')->middleware(['auth:sanctum', ActiveCustomer::class])->group(function () {
@@ -188,6 +192,13 @@ Route::prefix('vendor')->name('api.vendor.')->middleware(['auth:sanctum', Active
 Route::middleware(['auth:sanctum', ActiveUser::class])->group(function () {
     Route::get('notifications', [NotificationController::class, 'index']);
     Route::patch('notifications', [NotificationController::class, 'markRead']);
+    Route::middleware(ActiveUser::class.':customer,vendor')->group(function () {
+        Route::get('messages/booking/{booking}', [BookingConversationController::class, 'show'])->whereNumber('booking');
+        Route::post('messages/booking/{booking}/replies', [BookingConversationController::class, 'store'])->whereNumber('booking')->middleware('throttle:30,1');
+        Route::get('messages', [ContactController::class, 'index']);
+        Route::get('messages/{message}', [ContactController::class, 'show'])->whereNumber('message');
+        Route::post('messages/{message}/replies', [ContactController::class, 'reply'])->whereNumber('message')->middleware('throttle:30,1');
+    });
     Route::get('technician-application', [AccountTechnicianApplicationController::class, 'show']);
     Route::post('technician-application', [AccountTechnicianApplicationController::class, 'store']);
 });

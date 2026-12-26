@@ -1,3 +1,6 @@
+.notification-focus { scroll-margin-block-start: 6rem; }
+.notification-focus:focus-visible { outline: 2px solid var(--tekram-primary); outline-offset: 4px; }
+
 .booking-actions, .notification-booking {
   display: grid;
   justify-items: start;
@@ -5,6 +8,7 @@
   margin-block: .25rem;
 }
 
+.booking-contact { min-width: 0; }
 .booking-call {
   display: inline-flex;
   align-items: center;
@@ -15,10 +19,39 @@
   background: var(--tekram-primary);
   font-size: .85rem;
   font-weight: 750;
+  cursor: pointer;
+  list-style: none;
 }
+
+.booking-call::-webkit-details-marker { display: none; }
 
 :is([data-site-shell], [data-dashboard-shell]) .booking-call { color: var(--tekram-on-primary); }
 .booking-call:hover { background: var(--tekram-primary-hover); }
+.booking-contact-details {
+  display: grid;
+  gap: .35rem;
+  margin-block-start: .4rem;
+  padding: .45rem .6rem;
+  border: 1px solid currentColor;
+  border-color: color-mix(in srgb, currentColor 25%, transparent);
+  border-radius: .45rem;
+}
+.booking-phone-number { justify-self: start; font-weight: 750; user-select: all; }
+.booking-contact-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; }
+:is([data-site-shell], [data-dashboard-shell]) .booking-contact-actions :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: .8rem;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.booking-phone-feedback { font-size: .78rem; }
 
 .booking-actions :is([data-customer-action], .booking-cancel), .booking-actions-table .booking-cancel {
   min-height: 44px;

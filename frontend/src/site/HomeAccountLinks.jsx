@@ -1,3 +1,4 @@
+import ConversationLink from '../shared/ConversationLink'
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import AdminIcon from '../admin/shared/AdminIcon'
@@ -13,7 +14,7 @@ export default function HomeAccountLinks({ destination }) {
   const menus = useRef(null)
   const customer = user.role === 'customer'
   const inboxPath = { admin: '/admin/notifications', vendor: '/vendor/notifications', customer: '/profile/notifications' }[user.role]
-  const notifications = useNotificationList(undefined, user.role === 'admin' ? 20000 : 0)
+  const notifications = useNotificationList(undefined, 15000)
   const favorites = useFavoriteList()
   const inbox = notifications.data
   const unread = inbox?.unread ?? 0
@@ -57,9 +58,8 @@ export default function HomeAccountLinks({ destination }) {
         {inbox?.data.slice(0, 5).map(notice => {
           const content = <><strong dir="auto">{notice.title}</strong><p dir="auto">{notice.message}</p></>
           const props = { className: `${adminStyles['site-home-notice']} ${siteStyles['site-home-notice']}`, 'data-unread': !notice.is_read }
-          return notice.action_path
-            ? <Link key={notice.id} {...props} to={notice.action_path}>{content}</Link>
-            : <div key={notice.id} {...props}>{content}</div>
+          if (notice.conversation_path) return <ConversationLink key={notice.id} notice={notice} {...props}>{content}</ConversationLink>
+          return <Link key={notice.id} {...props} to={inboxPath + '?notification=' + notice.id + '#notification-' + notice.id}>{content}</Link>
         })}
         {inbox?.data.length === 0 && <p>{t('No notifications yet.')}</p>}
         {inboxPath && <Link to={inboxPath}>{t('View all notifications')}</Link>}

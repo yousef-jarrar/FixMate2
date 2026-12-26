@@ -1,4 +1,11 @@
 {
+    "Message from administration": "رسالة من الإدارة",
+    "New booking message": "رسالة جديدة بخصوص الحجز",
+    "New support message": "رسالة دعم جديدة",
+    "Reply from support": "ردّ من فريق الدعم",
+    "New reply in support conversation": "ردّ جديد على محادثة الدعم",
+  "Deposit retained after late customer cancellation": "عربون محتفظ به بعد إلغاء العميل خارج المهلة",
+  "Demo wallet entry for technician dashboard.": "حركة في محفظة الفني.",
     "New technician application awaiting review": "طلب انضمام فني جديد بانتظار المراجعة",
     "New refund request awaiting review": "طلب استرداد جديد بانتظار المراجعة",
     "This booking is no longer eligible for a refund request.": "هذا الحجز لم يعد مؤهلاً لطلب الاسترداد.",

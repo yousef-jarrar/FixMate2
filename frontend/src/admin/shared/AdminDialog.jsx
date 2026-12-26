@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import AdminIconAction from './AdminIconAction'
 import recordsStyles from './records.module.css'
 
-export default function AdminDialog({ label, title, icon = 'view', danger, pending, onOpen, children }) {
+export default function AdminDialog({ label, title, icon = 'view', showLabel, danger, pending, onOpen, children }) {
   const ref = useRef(null)
   const id = useId()
   const [opened, setOpened] = useState(false)
@@ -20,7 +20,7 @@ export default function AdminDialog({ label, title, icon = 'view', danger, pendi
 
   return (
     <>
-      <AdminIconAction icon={icon} label={label} danger={danger} onClick={open} aria-haspopup="dialog" />
+      <AdminIconAction showLabel={showLabel} icon={icon} label={label} danger={danger} onClick={open} aria-haspopup="dialog" />
       <dialog
         className={recordsStyles['admin-record-dialog']}
         ref={ref}

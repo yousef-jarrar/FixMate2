@@ -182,6 +182,38 @@
 .admin-record-dialog .admin-record-actions { margin-top: 0.8rem; }
 .admin-record-dialog dl { margin: 0; }
 
+[data-dashboard-shell] .admin-record-actions[data-labeled] > .admin-icon-button {
+  display: inline-flex;
+  justify-content: center;
+  gap: .35rem;
+  flex: 1 0 auto;
+  min-block-size: 2.75rem;
+  border: 1px solid currentColor;
+  border-radius: .55rem;
+  font-size: .875rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+[data-dashboard-shell] .admin-record-actions[data-labeled] > .admin-icon-button:not([data-directional], [data-danger]) {
+  background: #126044;
+  border-color: #126044;
+  color: white;
+}
+[data-dashboard-shell] .admin-record-actions[data-labeled] > .admin-icon-button[data-danger] {
+  color: #ac2424;
+  background: #fff1f1;
+}
+[data-dashboard-shell][data-theme="dark"] .admin-record-actions[data-labeled] > .admin-icon-button[data-danger] {
+  color: #ffbdbd;
+  background: #481f24;
+}
+[data-dashboard-shell] .admin-record-actions[data-labeled] > .admin-icon-button:hover {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+@media (max-width: 32rem) {
+  [data-dashboard-shell] .admin-record-actions[data-labeled] > .admin-icon-button { flex-basis: 100%; }
+}
+
 .admin-record-details dl { margin-bottom: 0; }
 .admin-record-details dl div + div,
 .admin-record-dialog dl div + div { margin-top: 0.65rem; }
