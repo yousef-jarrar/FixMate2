@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom'
 import useAdminQuery from '../admin/useAdminQuery'
 import { bookingUrls, requestBooking } from '../api/bookings'
 import useAuth from '../useAuth'
+import useVisitDraft from './useVisitDraft'
 import CustomerQueryState from './CustomerQueryState'
 import LocationButton from '../shared/LocationButton'
 import LocationMap from '../shared/LocationMap'
@@ -13,14 +14,15 @@ import styles from './booking-visit.module.css'
 import siteStyles from '../site/site.module.css'
 import techniciansStyles from '../site/technicians.module.css'
 
-export default function CustomerBookingForm({ offer, firstDate, lastDate, nextAvailableDate, updating, refreshOffer }) {
+export default function CustomerBookingForm({ offer, visit, firstDate, lastDate, nextAvailableDate, updating, refreshOffer }) {
   const { t } = useSiteLanguage()
   const { expireSession } = useAuth()
   const navigate = useNavigate()
+  const { clearVisit } = useVisitDraft()
   const [date, setDate] = useState(nextAvailableDate ?? firstDate)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
-  const [position, setPosition] = useState(null)
+  const [position, setPosition] = useState(visit?.position ?? null)
   const validDate = date && date >= firstDate && date <= lastDate
   const availability = useAdminQuery(validDate ? bookingUrls.availability(offer.id, date) : null, expireSession)
   const hasAppointment = availability.status === 'ready' && availability.data.data.length > 0
@@ -48,6 +50,7 @@ export default function CustomerBookingForm({ offer, firstDate, lastDate, nextAv
         visit_latitude: position?.[0],
         visit_longitude: position?.[1],
       })
+      clearVisit()
       navigate('/profile/bookings', { replace: true, state: { booked: true } })
     } catch (failure) {
       const { status, data } = failure.response ?? {}
@@ -81,7 +84,7 @@ export default function CustomerBookingForm({ offer, firstDate, lastDate, nextAv
           </div>
           <div className={styles.field}>
             <label htmlFor="visit-area">{t('Neighborhood or area')}</label>
-            <input id="visit-area" name="visit_area" maxLength={100} disabled={saving} required />
+            <input id="visit-area" name="visit_area" defaultValue={visit?.neighborhood || visit?.area || ''} maxLength={100} disabled={saving} required />
           </div>
           <div className={[styles.field, styles.notes].join(' ')}>
             <label htmlFor="visit-notes">{t('Visit notes (optional)')}</label>

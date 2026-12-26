@@ -5,6 +5,7 @@ import AdminIcon from '../admin/shared/AdminIcon'
 import { bookingUrls } from '../api/bookings'
 import useAdminQuery from '../admin/useAdminQuery'
 import useAuth from '../useAuth'
+import useVisitDraft from './useVisitDraft'
 import CustomerBookingForm from './CustomerBookingForm'
 import CustomerFavoriteButton from './CustomerFavoriteButton'
 import CustomerQueryState from './CustomerQueryState'
@@ -14,6 +15,7 @@ export default function CustomerOfferPage() {
   const { t } = useSiteLanguage()
   const { offerId } = useParams()
   const { state } = useLocation()
+  const { visit } = useVisitDraft(offerId, state?.area || state?.position ? state : null)
   const { expireSession } = useAuth()
   const query = useAdminQuery(bookingUrls.customerOffer(offerId), expireSession)
   const details = query.data ?? (query.status === 'loading' ? query.latestData : null)
@@ -40,7 +42,7 @@ export default function CustomerOfferPage() {
               <div><dt>{t('Price')}</dt><dd><bdi>{offer.price} {t('JOD')}</bdi></dd></div>
               <div><dt>{t('Duration')}</dt><dd><bdi>{offer.duration_minutes} {t('min')}</bdi></dd></div>
             </dl>
-            <Link className={quickRepairStyles['quick-entry']} to={'/nearby?offer=' + offer.id} state={state}>
+            <Link className={quickRepairStyles['quick-entry']} to={'/nearby?offer=' + offer.id} state={visit ?? state}>
               <AdminIcon name="tool" size={18} />
               {t('Request quick repair with this technician')}
             </Link>
@@ -51,7 +53,7 @@ export default function CustomerOfferPage() {
             </dl>
             {offer.description && <p dir="auto">{offer.description}</p>}
           </aside>
-          <CustomerBookingForm key={offer.id} offer={offer}
+          <CustomerBookingForm key={offer.id} offer={offer} visit={visit}
             firstDate={details.first_date} lastDate={details.last_date} nextAvailableDate={details.next_available_date} updating={query.status === 'loading'} refreshOffer={query.retry} />
         </div>
       )}

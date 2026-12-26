@@ -100,7 +100,7 @@ export default function DiagnosisPage() {
     setResult(null)
     setOffers(null)
     setAnalysisError('')
-    setVisit({ area: city, position })
+    setVisit({ area: city, neighborhood, position })
     setBusy(true)
     const controller = new AbortController()
     request.current = controller

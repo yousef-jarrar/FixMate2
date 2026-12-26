@@ -1,31 +1,29 @@
 import useSiteLanguage from '../shared/useSiteLanguage'
 import { useState } from 'react'
-import { setFavorite } from '../api/favorites'
+import { useSelector } from 'react-redux'
+import { accountKey, useChangeFavoriteMutation } from '../store/accountApi'
 import AdminIcon from '../admin/shared/AdminIcon'
 import useAuth from '../useAuth'
 import customerStyles from './customer.module.css'
 import siteStyles from '../site/site.module.css'
 
-export default function CustomerFavoriteButton({ offerId, initialSaved, compact = false, onSavedChange }) {
+export default function CustomerFavoriteButton({ offerId, initialSaved, compact = false }) {
   const { t } = useSiteLanguage()
-  const { expireSession } = useAuth()
-  const [saved, setSaved] = useState(initialSaved)
-  const [busy, setBusy] = useState(false)
+  const { user, expireSession } = useAuth()
+  const account = accountKey(user)
+  const saved = useSelector(state => state.favoriteChanges[account]?.[offerId]) ?? initialSaved
+  const [changeFavorite, { isLoading: busy }] = useChangeFavoriteMutation({ fixedCacheKey: account + ':' + offerId })
   const [error, setError] = useState('')
   const label = t(saved ? 'Remove from favorites' : 'Save to favorites')
 
   async function toggle() {
-    setBusy(true)
+    if (busy || !account) return
     setError('')
     try {
-      await setFavorite(offerId, !saved)
-      setSaved(!saved)
-      onSavedChange?.(!saved)
+      await changeFavorite({ account, offerId, saved: !saved }).unwrap()
     } catch (failure) {
-      if ([401, 419].includes(failure.response?.status)) expireSession()
+      if ([401, 419].includes(failure.status)) expireSession()
       else setError('Could not update favorites.')
-    } finally {
-      setBusy(false)
     }
   }
 

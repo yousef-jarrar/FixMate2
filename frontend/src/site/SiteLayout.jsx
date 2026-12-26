@@ -5,6 +5,7 @@ import { Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternal
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import AdminIcon from '../admin/shared/AdminIcon'
 import useAuth from '../useAuth'
+import useTheme from '../shared/useTheme'
 import SiteLanguageButton from '../shared/SiteLanguageButton'
 import useSiteLanguage from '../shared/useSiteLanguage'
 import useAdminQuery from '../admin/useAdminQuery'
@@ -72,7 +73,7 @@ export default function SiteLayout() {
   const { pathname } = useLocation()
   const isHome = pathname === '/'
   const home = useAdminQuery(isHome ? '/api/site/home' : null, expireSession)
-  const [theme, setTheme] = useState(() => localStorage.getItem('fixmate-home-theme') === 'dark' ? 'dark' : 'light')
+  const [theme, toggleTheme] = useTheme('siteTheme')
   const [openMenu, setOpenMenu] = useState(null)
   const menu = useRef(null)
   const navigationRef = useRef(null)
@@ -106,12 +107,6 @@ export default function SiteLayout() {
     document.addEventListener('pointerdown', dismiss)
     return () => document.removeEventListener('pointerdown', dismiss)
   }, [menuOpen])
-
-  function toggleTheme() {
-    const next = theme === 'dark' ? 'light' : 'dark'
-    setTheme(next)
-    localStorage.setItem('fixmate-home-theme', next)
-  }
 
   function closeOnEscape(event) {
     if (event.key !== 'Escape' || !menuOpen) return

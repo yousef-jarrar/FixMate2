@@ -4,14 +4,14 @@ import bookingNoticeStyles from './booking-notice.module.css'
 import siteStyles from '../site/site.module.css'
 import techniciansStyles from '../site/technicians.module.css'
 import useSiteLanguage from '../shared/useSiteLanguage'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import useAdminQuery from '../admin/useAdminQuery'
+import { useNotificationList } from './useAccountQuery'
 import AdminTable from '../admin/shared/AdminTable'
 import AdminIconAction from '../admin/shared/AdminIconAction'
 import useAuth from '../useAuth'
 import RecordPagination from './RecordPagination'
-import { getNotifications, markNotificationsRead, notificationsUrl } from '../api/notifications'
+import { accountKey, useReadNotificationsMutation } from '../store/accountApi'
 import CustomerBookingActions from '../customer/CustomerBookingActions'
 import DashboardNotificationInbox from './DashboardNotificationInbox'
 import bookingActionsStyles from './booking-actions.module.css'
@@ -40,23 +40,14 @@ export default function NotificationsPage({ dashboard = false }) {
   ) : {}
   const hasFilters = Object.keys(activeFilters).length > 0
   const page = params.get('page') ?? '1'
-  const requestParams = new URLSearchParams({ ...activeFilters, page })
-  const query = useAdminQuery(notificationsUrl(admin) + '?' + requestParams, expireSession)
+  const query = useNotificationList(hasFilters || page !== '1' ? { ...activeFilters, page } : undefined, 15000)
+  const latestQuery = useNotificationList()
   const [error, setError] = useState('')
-  const [marking, setMarking] = useState(false)
+  const [readNotifications, { isLoading: marking }] = useReadNotificationsMutation()
   const { retry } = query
 
-  useEffect(() => {
-    const interval = window.setInterval(retry, 15000)
-    window.addEventListener('focus', retry)
-    return () => { window.clearInterval(interval); window.removeEventListener('focus', retry) }
-  }, [retry])
-
-  const previous = query.latestData
-  const sameSearchPage = previous?.current_page === Number(page) &&
-    ['search', 'from', 'to', 'status'].every(key => previous[key] === (activeFilters[key] ?? ''))
-  const inbox = query.data ?? (!dashboard || sameSearchPage ? previous : null)
-  const unread = (query.data ?? query.latestData)?.unread
+  const inbox = query.data
+  const unread = latestQuery.data?.unread ?? inbox?.unread
 
   function updateSearch(filters) {
     setParams(filters)
@@ -65,19 +56,13 @@ export default function NotificationsPage({ dashboard = false }) {
   async function markRead() {
     if (!inbox || marking) return
     setError('')
-    setMarking(true)
     try {
-      const latest = hasFilters || inbox.current_page !== 1
-        ? await getNotifications(admin)
-        : inbox
+      const latest = hasFilters || inbox.current_page !== 1 ? await latestQuery.retry().unwrap() : inbox
       if (latest.data.length === 0) return
-      await markNotificationsRead(latest.data[0].id, admin)
-      retry()
+      await readNotifications({ account: accountKey(user), through: latest.data[0].id, admin }).unwrap()
     } catch (failure) {
-      if ([401, 419].includes(failure.response?.status)) expireSession()
+      if ([401, 419].includes(failure.status)) expireSession()
       else setError(t('Could not mark notifications as read.'))
-    } finally {
-      setMarking(false)
     }
   }
 
@@ -94,7 +79,7 @@ export default function NotificationsPage({ dashboard = false }) {
       {!inbox && query.status === 'loading' && <p role="status">{t('Loading notifications.')}</p>}
       {query.status === 'error' && <div className={recordsStyles['admin-record-actions']} data-admin-record-actions=""><p role="alert">{t('Could not load notifications.')}</p><AdminIconAction icon="retry" label="Try again" onClick={retry} /></div>}
       {inbox && <>
-        {inbox.unread > 0 && <AdminIconAction icon="check" label="Mark notifications as read" disabled={marking} onClick={markRead} />}
+        {unread > 0 && <AdminIconAction icon="check" label="Mark notifications as read" disabled={marking} onClick={markRead} />}
         {error && <p role="alert">{error}</p>}
         <AdminTable label={t('Notifications')} columns={columns(t, language, retry)} rows={inbox.data} emptyMessage={t('You have no notifications yet.')} />
         <RecordPagination pagination={inbox} label="Notification pages" onPageChange={changePage} />

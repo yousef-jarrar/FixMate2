@@ -3,6 +3,7 @@ import { useId } from 'react'
 import { Link } from 'react-router-dom'
 import AdminIcon from '../admin/shared/AdminIcon'
 import useSiteLanguage from '../shared/useSiteLanguage'
+import useVisitDraft from './useVisitDraft'
 import diagnosisStyles from '../site/diagnosis.module.css'
 import siteStyles from '../site/site.module.css'
 import techniciansStyles from '../site/technicians.module.css'
@@ -54,6 +55,7 @@ export default function DiagnosisResults({ result, headingId }) {
 export function DiagnosisOffers({ result, visit, preliminary, pending, children }) {
   const { t, language } = useSiteLanguage()
   const offersHeading = useId()
+  const { selectVisit } = useVisitDraft()
   const locale = language === 'ar' ? 'ar-JO' : 'en-JO'
   const currency = new Intl.NumberFormat(locale, { style: 'currency', currency: 'JOD', minimumFractionDigits: 0, maximumFractionDigits: 3 })
   const distance = new Intl.NumberFormat(locale, { style: 'unit', unit: 'kilometer' })
@@ -87,8 +89,8 @@ export function DiagnosisOffers({ result, visit, preliminary, pending, children 
             {offer.distance_km === 0 ? t('Less than 1 km') : <>{t('Approx.')} <bdi>{distance.format(offer.distance_km)}</bdi></>}
           </p>}
           <div className={diagnosisStyles['diagnosis-booking-actions']}>
-            <Link className={siteStyles['site-button']} data-site-button="" to={'/services/' + offer.id + '/book'} state={visit}>{t('Book a visit')}</Link>
-            {!pending && <Link className={quickRepairStyles['quick-entry']} to={'/nearby?offer=' + offer.id} state={visit}>
+            <Link className={siteStyles['site-button']} data-site-button="" to={'/services/' + offer.id + '/book'} state={visit} onClick={event => selectVisit(event, offer.id, visit)}>{t('Book a visit')}</Link>
+            {!pending && <Link className={quickRepairStyles['quick-entry']} to={'/nearby?offer=' + offer.id} state={visit} onClick={event => selectVisit(event, offer.id, visit)}>
               <AdminIcon name="tool" size={18} />
               {t('Request quick repair with this technician')}
             </Link>}

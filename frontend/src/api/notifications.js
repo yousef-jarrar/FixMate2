@@ -4,8 +4,8 @@ export function notificationsUrl(admin) {
   return admin ? '/api/admin/notifications' : '/api/notifications'
 }
 
-export function getNotifications(admin) {
-  return requestData(notificationsUrl(admin))
+export function getNotifications(admin, params, signal) {
+  return requestData(notificationsUrl(admin), { params, signal })
 }
 
 export async function markNotificationsRead(through, admin) {

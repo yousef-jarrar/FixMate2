@@ -8,7 +8,7 @@ import serviceImage from './serviceImages'
 import catalogStyles from './catalog.module.css'
 import siteStyles from './site.module.css'
 
-export default function SiteOfferCard({ offer, saved, servicePath, onSavedChange }) {
+export default function SiteOfferCard({ offer, saved, servicePath }) {
   const { t } = useSiteLanguage()
   const ratingScore = useRatingScore()
   const { user, checking } = useAuth()
@@ -18,7 +18,7 @@ export default function SiteOfferCard({ offer, saved, servicePath, onSavedChange
     <div className={`${catalogStyles['site-offer-media']} ${siteStyles['site-offer-media']}`}>
       <img src={offer.image_url || serviceImage(offer.category)} alt="" loading="lazy" />
       <span className={`${catalogStyles['site-tag']} ${siteStyles['site-tag']}`} dir="auto">{offer.category}</span>
-      {!checking && (user?.role === 'customer' ? <CustomerFavoriteButton offerId={offer.id} initialSaved={saved} compact onSavedChange={onSavedChange} />
+      {!checking && (user?.role === 'customer' ? <CustomerFavoriteButton offerId={offer.id} initialSaved={saved} compact />
         : !user && <Link className={siteStyles['site-favorite-toggle']} to="/login" state={{ returnTo: path }} aria-label={t('Sign in to save this offer')} title={t('Sign in to save this offer')}>
           <AdminIcon name="heart" size={17} />
         </Link>)}

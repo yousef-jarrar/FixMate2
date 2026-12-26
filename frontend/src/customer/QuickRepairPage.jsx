@@ -11,6 +11,7 @@ import BookingNotice from '../shared/BookingNotice'
 import LocationButton from '../shared/LocationButton'
 import useSiteLanguage from '../shared/useSiteLanguage'
 import CustomerQueryState from './CustomerQueryState'
+import useVisitDraft from './useVisitDraft'
 import QuickRepairAddressSearch from './QuickRepairAddressSearch'
 import QuickRepairHistory, { QuickRepairAlternatives } from './QuickRepairHistory'
 import quickRepairStyles from './quick-repair.module.css'
@@ -28,6 +29,7 @@ function QuickRepair() {
   const navigate = useNavigate()
   const targetId = params.get('offer')
   const excludedId = params.get('exclude')
+  const { visit, clearVisit } = useVisitDraft(targetId, state?.area || state?.position ? state : null)
   const targetQuery = useAdminQuery(targetId ? bookingUrls.customerOffer(targetId) : null, expireSession)
   const target = targetQuery.data?.data
   const options = useAdminQuery(bookingUrls.quickRepair + '/options', expireSession)
@@ -36,8 +38,8 @@ function QuickRepair() {
   const form = useRef(null)
   const results = useRef(null)
   const mapHeading = useRef(null)
-  const [position, setPosition] = useState(state?.position ?? null)
-  const [area, setArea] = useState(state?.area ?? '')
+  const [position, setPosition] = useState(visit?.position ?? null)
+  const [area, setArea] = useState(visit?.area ?? '')
   const [addressLabel, setAddressLabel] = useState('')
   const [areaView, setAreaView] = useState(null)
   const [offers, setOffers] = useState(null)
@@ -119,6 +121,7 @@ function QuickRepair() {
         quoted_rapid_fee: options.data.rapid_fee,
         ...(targetId ? { target_offer_id: targetId } : excludedId ? { excluded_offer_id: excludedId } : {}),
       })
+      clearVisit()
       setReceipt({ id: data.id, expires_at: data.expires_at, snapshot: history.latestData })
       setQuotedFee(data.rapid_fee)
       setOffers(data.data)

@@ -2,6 +2,7 @@ import vendorServicesStyles from '../vendor/vendor-services.module.css'
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { Link, Outlet, useLocation, useOutletContext } from 'react-router-dom'
 import useAuth from '../useAuth'
+import useTheme from './useTheme'
 import { useAdminLocale } from '../admin/adminLocale'
 import AdminIcon from '../admin/shared/AdminIcon'
 import AdminIconAction from '../admin/shared/AdminIconAction'
@@ -12,8 +13,6 @@ import Brand from './Brand'
 import adminStyles from '../admin/admin.module.css'
 import dashboardThemeStyles from './dashboard-theme.module.css'
 
-const themeKey = 'fixmate-admin-theme'
-
 export default function DashboardShell({ brandTo, sidebarId, menuLabel, sidebar }) {
   const { user, error } = useAuth()
   const { language, t } = useAdminLocale()
@@ -22,12 +21,8 @@ export default function DashboardShell({ brandTo, sidebarId, menuLabel, sidebar 
   const [sidebarRoute, setSidebarRoute] = useState(null)
   const menuToggle = useRef(null)
   const sidebarOpen = mobileWorkspace && sidebarRoute === routeKey
-  const [dark, setDark] = useState(() => localStorage.getItem(themeKey) === 'dark')
-
-  function toggleTheme() {
-    setDark(!dark)
-    localStorage.setItem(themeKey, dark ? 'light' : 'dark')
-  }
+  const [theme, toggleTheme] = useTheme('dashboardTheme')
+  const dark = theme === 'dark'
 
   const closeSidebar = () => setSidebarRoute(null)
 

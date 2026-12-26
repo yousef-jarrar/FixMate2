@@ -1,24 +1,21 @@
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import AdminIcon from '../admin/shared/AdminIcon'
-import { favoritesUrl } from '../api/favorites'
-import { notificationsUrl } from '../api/notifications'
-import useAdminQuery from '../admin/useAdminQuery'
+import { useFavoriteList, useNotificationList } from '../shared/useAccountQuery'
 import useAuth from '../useAuth'
 import useSiteLanguage from '../shared/useSiteLanguage'
 import adminStyles from '../admin/admin.module.css'
 import siteStyles from './site.module.css'
 
 export default function HomeAccountLinks({ destination }) {
-  const { user, handleSignOut, busy, expireSession } = useAuth()
+  const { user, handleSignOut, busy } = useAuth()
   const { t } = useSiteLanguage()
   const menus = useRef(null)
   const customer = user.role === 'customer'
   const inboxPath = { admin: '/admin/notifications', vendor: '/vendor/notifications', customer: '/profile/notifications' }[user.role]
-  const notifications = useAdminQuery(notificationsUrl(user.role === 'admin'), expireSession)
-  const favorites = useAdminQuery(customer ? favoritesUrl : null, expireSession)
-  const inbox = notifications.data ?? notifications.latestData
-  const { retry } = notifications
+  const notifications = useNotificationList(undefined, user.role === 'admin' ? 20000 : 0)
+  const favorites = useFavoriteList()
+  const inbox = notifications.data
   const unread = inbox?.unread ?? 0
   const saved = favorites.data?.meta.total ?? 0
 
@@ -32,17 +29,6 @@ export default function HomeAccountLinks({ destination }) {
     document.addEventListener('pointerdown', closeOutside)
     return () => document.removeEventListener('pointerdown', closeOutside)
   }, [])
-
-  useEffect(() => {
-    if (user.role !== 'admin') return
-
-    const interval = window.setInterval(retry, 20000)
-    window.addEventListener('focus', retry)
-    return () => {
-      window.clearInterval(interval)
-      window.removeEventListener('focus', retry)
-    }
-  }, [retry, user.role])
 
   function closeMenu(event) {
     if (event.key !== 'Escape') return
