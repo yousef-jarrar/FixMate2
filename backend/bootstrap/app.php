@@ -27,5 +27,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prependToPriorityList(AuthenticatesRequests::class, SetLocale::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->render(function (\Stripe\Exception\ApiErrorException $error, Request $request) {
+            if ($request->is('api/*')) {
+                return response()->json(['message' => 'Stripe is unavailable. Please try again.'], 502);
+            }
+        });
         $exceptions->shouldRenderJsonWhen(fn (Request $request) => $request->is('api/*') || $request->expectsJson());
     })->create();

@@ -10,7 +10,7 @@ import recordsStyles from '../shared/records.module.css'
 const fields = [
   { name: 'q', label: 'Search payments', placeholder: 'Payment, booking, service, or customer', maxLength: 100 },
   { name: 'status', label: 'Status', options: ['pending', 'paid', 'failed', 'refunded'] },
-  { name: 'method', label: 'Payment method', options: ['card', 'cash', { value: 'simulated', label: 'No funds charged' }] },
+  { name: 'method', label: 'Payment method', options: ['card', 'cash', { value: 'stripe_test', label: 'Stripe (test)' }, { value: 'simulated', label: 'No funds charged' }] },
   { name: 'from', label: 'Paid from', type: 'date' },
   { name: 'to', label: 'Paid to', type: 'date' },
 ]

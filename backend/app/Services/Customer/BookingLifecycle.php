@@ -16,10 +16,10 @@ class BookingLifecycle
 
     public function __construct(private AdminRequestNotifications $adminNotifications) {}
 
-    public function payDeposit(User $customer, string $id, float $quotedDeposit): void
+    public function payDeposit(User $customer, string $id, float $quotedDeposit, string $method = 'simulated'): void
     {
         abort_unless(app()->environment('local', 'testing'), 403);
-        DB::transaction(function () use ($customer, $id, $quotedDeposit) {
+        DB::transaction(function () use ($customer, $id, $quotedDeposit, $method) {
             $booking = Booking::where('customer_id', $customer->id)->lockForUpdate()->findOrFail($id);
             if (in_array($booking->status, ['paid', 'confirmed'], true) && $booking->payment?->payment_method === 'simulated') {
                 return;
@@ -33,7 +33,7 @@ class BookingLifecycle
 
             $booking->payment()->create([
                 'amount' => $amount,
-                'payment_method' => 'simulated',
+                'payment_method' => $method,
                 'status' => 'paid',
                 'paid_at' => now(),
             ]);
@@ -99,7 +99,7 @@ class BookingLifecycle
 
             if ($bothConfirmed) {
                 if ($booking->isFullyPaid()) {
-                    if ($booking->payment->payment_method === 'simulated') {
+                    if (in_array($booking->payment->payment_method, ['simulated', 'stripe_test'], true)) {
                         $this->settle($booking, $booking->payment, 0);
                     }
                     $this->finish($booking);
@@ -121,7 +121,7 @@ class BookingLifecycle
         DB::transaction(function () use ($customer, $id, $quotedBalance) {
             $booking = Booking::where('customer_id', $customer->id)->lockForUpdate()->findOrFail($id);
             $booking->setRelation('payment', $booking->payment()->lockForUpdate()->first());
-            abort_unless($booking->canPayBalance() && $booking->payment->payment_method === 'simulated', 409,
+            abort_unless($booking->canPayBalance() && in_array($booking->payment->payment_method, ['simulated', 'stripe_test'], true), 409,
                 'Both parties must confirm completion before the remaining balance can be paid.');
             $amount = $booking->remainingAmount();
             abort_if(round($amount * 100) !== round($quotedBalance * 100), 409, 'The payment amount changed. Review the new amount.');
@@ -205,7 +205,7 @@ class BookingLifecycle
     private function demoPayment(Booking $booking): ?Payment
     {
         $payment = $booking->payment()->lockForUpdate()->first();
-        abort_if($payment && $payment->payment_method !== 'simulated' && $payment->status === 'paid', 409, 'Contact support for settlement of this payment.');
+        abort_if($payment && ! in_array($payment->payment_method, ['simulated', 'stripe_test'], true) && $payment->status === 'paid', 409, 'Contact support for settlement of this payment.');
 
         return $payment;
     }

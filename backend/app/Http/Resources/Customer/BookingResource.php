@@ -27,7 +27,7 @@ class BookingResource extends JsonResource
             'customer_completed' => $this->customer_completed_at !== null,
             'technician_completed' => $this->vendor_completed_at !== null,
             'can_confirm' => $this->canConfirmCompletion(false),
-            'can_pay_balance' => app()->environment('local', 'testing') && $this->payment?->payment_method === 'simulated'
+            'can_pay_balance' => app()->environment('local', 'testing') && in_array($this->payment?->payment_method, ['simulated', 'stripe_test'], true)
                 && $this->canPayBalance(),
             'can_request_refund' => $this->canRequestRefund(),
             'reviewed' => $this->customer_rating !== null,

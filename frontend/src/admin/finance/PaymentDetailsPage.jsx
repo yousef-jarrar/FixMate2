@@ -21,7 +21,7 @@ function PaymentReceipt({ payment }) {
   const { t } = useAdminLocale()
   const refunded = payment.refund_amount != null
   const total = payment.refund_amount ?? payment.total_received ?? payment.amount
-  const method = payment.payment_method === 'simulated' ? 'No funds charged' : label(payment.payment_method)
+  const method = payment.payment_method === 'simulated' ? 'No funds charged' : payment.payment_method === 'stripe_test' ? 'Stripe (test)' : label(payment.payment_method)
 
   return (
     <article className={styles.receipt}>

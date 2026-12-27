@@ -21,6 +21,7 @@ use App\Http\Controllers\Auth\SessionController;
 use App\Http\Controllers\Customer\BookingActionController;
 use App\Http\Controllers\Customer\BookingController as CustomerBookingController;
 use App\Http\Controllers\Customer\CardCheckoutController;
+use App\Http\Controllers\Customer\StripeController;
 use App\Http\Controllers\Customer\DiagnosisController;
 use App\Http\Controllers\Customer\DispatchController as CustomerDispatchController;
 use App\Http\Controllers\Customer\DispatchLocationController;
@@ -48,6 +49,8 @@ use App\Http\Middleware\ActiveUser;
 use App\Http\Middleware\ActiveVendor;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Support\Facades\Route;
+
+Route::post('stripe/webhook', [StripeController::class, 'webhook']);
 
 Route::get('/admin/session', [SessionController::class, 'user'])->middleware(['auth:admin', ActiveAdmin::class]);
 
@@ -141,8 +144,11 @@ Route::prefix('customer')->name('api.customer.')->middleware(['auth:sanctum', Ac
         ->middleware('throttle:6,1,booking-replacement-summary:')->name('bookings.replacement.summary');
     Route::post('bookings/{booking}/replacement', [ReplacementBookingController::class, 'store'])->whereNumber('booking')
         ->middleware('throttle:10,1,customer-booking:')->name('bookings.replacement.store');
-    Route::post('bookings/{booking}/checkout', [CardCheckoutController::class, 'store'])->whereNumber('booking')
-        ->middleware('throttle:10,1,customer-checkout:')->name('bookings.checkout');
+    Route::post('bookings/{booking}/stripe', [StripeController::class, 'prepare'])->whereNumber('booking')->middleware('throttle:15,1,stripe-start:');
+    Route::post('bookings/{booking}/stripe/confirm', [StripeController::class, 'confirm'])->whereNumber('booking')->middleware('throttle:20,1,stripe-confirm:');
+    if (app()->runningUnitTests()) {
+        Route::post('bookings/{booking}/checkout', [CardCheckoutController::class, 'store'])->whereNumber('booking');
+    }
     Route::post('bookings/{booking}/cancel', [BookingActionController::class, 'cancel'])->whereNumber('booking')->name('bookings.cancel');
     Route::post('bookings/{booking}/complete', [BookingActionController::class, 'complete'])->whereNumber('booking')->name('bookings.complete');
     Route::post('bookings/{booking}/refund', [BookingActionController::class, 'requestRefund'])->whereNumber('booking')->name('bookings.refund');

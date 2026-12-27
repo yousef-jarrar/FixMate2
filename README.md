@@ -23,7 +23,7 @@ For a different frontend origin, update `FRONTEND_URL` and include its host and 
 ## Booking, dispatch and diagnosis
 
 - Run `php artisan migrate` against the local development schema to add the dispatch tables. Run `php artisan schedule:work` from `backend` to expire unanswered bookings and notify the customer. Run one scheduler per local instance.
-- Configure the deposit percentage in the admin booking settings. After technician approval, the customer can pay the deposit in JOD using the prefilled local test card. When both parties confirm the visit is complete, the customer can pay any remaining balance using the same form. The invoice updates after each payment, and settlement records 10% of the service price as platform commission.
+- Configure the deposit percentage in the admin booking settings. After technician approval, the customer can pay the deposit with Stripe Elements in test mode. When both parties confirm the visit is complete, the customer can pay any remaining balance using the same form. The invoice updates after each payment, and settlement uses the booking commission rate.
 - Technicians with approved profiles can set service coverage and an approximate business location from Service coverage. Customers grant location access or select a point on the map to find matching technicians. Quick repair also checks the requested service, the budget and available slots.
 - Run Ollama locally and download the default vision model with `ollama pull gemma3:4b`. Laravel connects to `http://127.0.0.1:11434` by default. Set `FIXMATE_OLLAMA_URL` and `FIXMATE_OLLAMA_MODEL` in `backend/.env` if your Ollama server or model differs.
 
@@ -61,3 +61,13 @@ Set `FIXMATE_IMAGE_DRIVER=cloudinary` and `CLOUDINARY_URL` in the FixMate2 backe
 Profile photos use authenticated Cloudinary delivery. FixMate2 checks access before generating a short-lived link. Earlier local images continue to work. Work permits and other private documents use their existing storage, and diagnosis attachments are processed for the current request.
 
 Run `php artisan images:migrate-cloudinary` from the backend to inventory legacy image records. Add `--apply` to upload each local image and check its delivery before updating the database. The command keeps the local originals.
+
+### Stripe test payments
+
+Run php artisan migrate after installing Composer and frontend dependencies. Set STRIPE_SECRET and STRIPE_WEBHOOK_SECRET in backend/.env and VITE_STRIPE_KEY in frontend/.env. Use test keys from the same account. Restart Vite after changing its environment.
+
+With the Stripe CLI authenticated to that test account, run the following alongside Laravel after each restart. Use the signing secret from this listener locally. Never commit keys.
+
+    stripe listen --events payment_intent.amount_capturable_updated,payment_intent.succeeded --forward-to http://127.0.0.1:8000/api/stripe/webhook
+
+Use 4242 4242 4242 4242 with a future expiry and any three-digit CVC. This account processes test charges in USD at a fixed test rate of 0.709 JOD per USD, rounded per payment. Invoices and settlement remain in JOD. Booking refunds are local accounting entries only. Live payments are disabled.

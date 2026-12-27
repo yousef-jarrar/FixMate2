@@ -1,17 +1,13 @@
-import TestCard from './TestCard'
+import StripePaymentForm from './StripePaymentForm'
 import adminStyles from '../admin/admin.module.css'
-import recordsStyles from '../admin/shared/records.module.css'
-import customerStyles from './customer.module.css'
 import bookingNoticeStyles from '../shared/booking-notice.module.css'
 import siteStyles from '../site/site.module.css'
 import techniciansStyles from '../site/technicians.module.css'
-import vendorAvailabilityStyles from '../vendor/vendor-availability.module.css'
 import BookingNotice from '../shared/BookingNotice'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import useAdminQuery from '../admin/useAdminQuery'
 import { bookingUrls } from '../api/bookings'
-import { checkoutBooking } from '../api/payments'
 import { bookingAlert } from '../shared/bookingDialogs'
 import useSiteLanguage from '../shared/useSiteLanguage'
 import useAuth from '../useAuth'
@@ -45,38 +41,16 @@ export default function CustomerDepositPage() {
     return () => window.clearInterval(timer)
   }, [deadline])
 
-  async function pay(event) {
-    event.preventDefault()
-    if (busy || !canPay) return
-    const fields = Object.fromEntries(new FormData(event.currentTarget))
-    setBusy(true)
-    try {
-      await checkoutBooking(booking.id, {
-        ...fields, phase: balance ? 'balance' : 'deposit', amount: payableAmount,
-      })
-      await bookingAlert({
-        titleText: t(balance ? 'Remaining balance paid' : 'Deposit paid'),
-        text: t(balance ? 'The test balance payment was recorded and the visit is complete.' : 'Demo deposit paid. The booking is confirmed.'),
-        icon: 'success',
-        confirmButtonText: t('View invoice'),
-        confirmButtonColor: '#1d3859',
-      })
-      navigate(invoiceLink, { replace: true })
-    } catch (failure) {
-      if ([401, 419].includes(failure.response?.status)) {
-        expireSession()
-        return
-      }
-      if (failure.response?.status === 409) query.retry()
-      await bookingAlert({
-        titleText: t('Could not record payment.'),
-        text: t(Object.values(failure.response?.data?.errors ?? {}).flat()[0] || failure.response?.data?.message || 'Try again'),
-        icon: 'error',
-      })
-    } finally {
-      setBusy(false)
-    }
-  }
+  const paid = useCallback(async () => {
+    await bookingAlert({
+      titleText: language === 'ar' ? (balance ? 'تم دفع المبلغ المتبقي' : 'تم دفع العربون') : (balance ? 'Remaining balance paid' : 'Deposit paid'),
+      text: language === 'ar' ? (balance ? 'اكتملت الزيارة وسُدّد المبلغ بالكامل.' : 'تم تأكيد الحجز.') : (balance ? 'The visit is complete and paid in full.' : 'Booking confirmed.'),
+      icon: 'success',
+      confirmButtonText: language === 'ar' ? 'عرض الفاتورة' : 'View invoice',
+      confirmButtonColor: '#123a40',
+    })
+    navigate(invoiceLink, { replace: true })
+  }, [balance, language, navigate, invoiceLink])
 
   return <div className={checkoutStyles['payment-page']}>
     <Link className={`${siteStyles['site-text-link']} ${techniciansStyles['site-text-link']}`} to={bookingLink}>{t('My bookings')}</Link>
@@ -107,14 +81,10 @@ export default function CustomerDepositPage() {
         <div className={checkoutStyles['payment-amount']}><span>{t(balance ? 'Remaining balance' : 'Deposit')}</span>
           <strong>{payableAmount === null ? '—' : <bdi>{money.format(payableAmount)}</bdi>}</strong>
         </div>
-        {canPay ? <form onSubmit={pay} autoComplete="off" className={`${recordsStyles['admin-record-form']} ${vendorAvailabilityStyles['admin-record-form']} ${checkoutStyles['payment-form']}`}>
-          <BookingNotice><p>{t('The test card is already filled in. No real money is charged.')}</p></BookingNotice>
-          <TestCard busy={busy} />
-          <button type="submit" className={`${customerStyles['customer-action']} ${checkoutStyles['payment-submit']}`} data-customer-action="" disabled={busy}>
-            {t(busy ? 'Processing payment…' : 'Pay')} <bdi>{money.format(payableAmount)}</bdi>
-          </button>
-          {secondsLeft !== null && <p className={checkoutStyles['payment-deadline']}>{t('Time left to pay')} <bdi role="timer">{Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, '0')}</bdi></p>}
-        </form> : alreadyPaid ? <Link className={`${siteStyles['site-text-link']} ${techniciansStyles['site-text-link']}`} to={invoiceLink}>{t('View invoice')}</Link>
+        {canPay ? <StripePaymentForm key={[booking.id, balance, language, payableAmount].join('-')}
+          bookingId={booking.id} phase={balance ? 'balance' : 'deposit'} amount={payableAmount}
+          formatted={money.format(payableAmount)} secondsLeft={secondsLeft} busy={busy} setBusy={setBusy} onPaid={paid} />
+          : alreadyPaid ? <Link className={`${siteStyles['site-text-link']} ${techniciansStyles['site-text-link']}`} to={invoiceLink}>{t('View invoice')}</Link>
           : <p role="status">{t(booking.status === 'expired' || secondsLeft === 0 ? 'The deposit payment window ended.'
             : balance ? 'Both parties must confirm completion before the remaining balance can be paid.'
               : booking.awaiting_deposit && booking.deposit_amount === null ? 'The admin has not set the deposit percentage yet.'

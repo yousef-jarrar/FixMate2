@@ -41,3 +41,6 @@
 .payment-form { margin-top:.9rem; }
 .payment-panel .payment-submit { min-height:46px; border:0; border-radius:.75rem; background:var(--tekram-primary); color:var(--tekram-on-primary); font-weight:800; cursor:pointer; }
 .payment-panel .payment-submit:disabled { opacity:.6; cursor:wait; }
+
+.stripe { background: #fff; border-radius: .75rem; min-width: 0; width: 100%; }
+.stripe:not(:empty) { padding: .85rem; border: 1px solid var(--site-line); }

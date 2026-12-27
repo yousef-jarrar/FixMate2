@@ -115,7 +115,7 @@ class Booking extends Model
     public function canRequestRefund(): bool
     {
         return $this->status === 'in_progress'
-            && $this->payment?->payment_method === 'simulated'
+            && in_array($this->payment?->payment_method, ['simulated', 'stripe_test'], true)
             && $this->canPayBalance()
             && ($this->objection_deadline === null || $this->objection_deadline->isFuture());
     }
