@@ -239,3 +239,16 @@
 @media (max-width: 43rem) {
   .admin-record-table { min-width: 32rem; }
 }
+
+[data-dashboard-shell] .admin-record-dialog[data-drawer=true] {
+  margin:0; margin-inline-start:auto; height:100dvh; max-height:100dvh;
+  width:min(36rem,100%); max-width:100%; overscroll-behavior:contain; border-radius:0;
+  border-block-start:4px solid var(--tekram-primary); --slide:100%;
+}
+[data-dashboard-shell] .admin-record-dialog[data-drawer=true]:dir(rtl) { --slide:-100%; }
+.admin-record-dialog[data-drawer=true]::backdrop { backdrop-filter:blur(4px); background:#06272c88; }
+.admin-record-filters :is(select,input) { border-radius:.65rem; transition:border-color .2s,box-shadow .2s; }
+@media (prefers-reduced-motion:no-preference) {
+  .admin-record-dialog[data-drawer=true][open] { animation:slide .26s ease-out; }
+}
+@keyframes slide { from { transform:translateX(var(--slide)); } }

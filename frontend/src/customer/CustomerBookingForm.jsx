@@ -1,3 +1,4 @@
+import VisitCalendar from './VisitCalendar'
 import BookingNotice from '../shared/BookingNotice'
 import useSiteLanguage from '../shared/useSiteLanguage'
 import { useState } from 'react'
@@ -14,7 +15,7 @@ import styles from './booking-visit.module.css'
 import siteStyles from '../site/site.module.css'
 import techniciansStyles from '../site/technicians.module.css'
 
-export default function CustomerBookingForm({ offer, visit, firstDate, lastDate, nextAvailableDate, updating, refreshOffer }) {
+export default function CustomerBookingForm({ offer, visit, availableDates, firstDate, lastDate, nextAvailableDate, updating, refreshOffer }) {
   const { t } = useSiteLanguage()
   const { expireSession } = useAuth()
   const navigate = useNavigate()
@@ -28,8 +29,8 @@ export default function CustomerBookingForm({ offer, visit, firstDate, lastDate,
   const hasAppointment = availability.status === 'ready' && availability.data.data.length > 0
   const canSubmit = hasAppointment && !saving && !updating
 
-  function changeDate(event) {
-    setDate(event.target.value)
+  function changeDate(value) {
+    setDate(value)
     setError('')
   }
 
@@ -71,11 +72,13 @@ export default function CustomerBookingForm({ offer, visit, firstDate, lastDate,
     <section className={styles.panel} aria-labelledby="customer-booking-heading">
       <h2 id="customer-booking-heading">{t('Visit details')}</h2>
       <form className={styles.form} onSubmit={submit} aria-busy={saving}>
+        {availableDates && <VisitCalendar first={firstDate} last={lastDate} dates={availableDates}
+          selected={date} onSelect={changeDate} disabled={saving || updating} />}
         <div className={styles.fields}>
           <div className={styles.field}>
             <label htmlFor="visit-date">{t('Visit day')}</label>
             <input id="visit-date" type="date" min={firstDate} max={lastDate} value={date} disabled={saving} required
-              aria-describedby="visit-date-hint" onChange={changeDate} />
+              aria-describedby="visit-date-hint" onChange={event => changeDate(event.target.value)} />
             <p id="visit-date-hint" className={styles.hint}>{t('Choose a visit day. We’ll assign the first available appointment on that day and show it in My bookings.')}</p>
             <div className={styles.availability}>
               <CustomerQueryState query={availability} loading="Checking available times." error="Could not load available times." />

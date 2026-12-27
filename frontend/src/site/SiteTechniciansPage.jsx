@@ -1,3 +1,5 @@
+import EmptyIllustration from '../shared/EmptyIllustration'
+import CardSkeleton from '../shared/CardSkeleton'
 import siteStyles from './site.module.css'
 import { Link, useSearchParams } from 'react-router-dom'
 import useAdminQuery from '../admin/useAdminQuery'
@@ -5,23 +7,8 @@ import RecordPagination from '../shared/RecordPagination'
 import useSiteLanguage from '../shared/useSiteLanguage'
 import useAuth from '../useAuth'
 import AdminIcon from '../admin/shared/AdminIcon'
-import TechnicianPhoto from './TechnicianPhoto'
+import TechnicianCard from './TechnicianCard'
 import techniciansStyles from './technicians.module.css'
-
-function TechnicianCard({ technician, profileLabel }) {
-  return <article className={`${siteStyles['site-technician-card']} ${techniciansStyles['site-technician-card']}`}>
-    <TechnicianPhoto technician={technician} className={techniciansStyles['directory-portrait']} />
-    <div className={techniciansStyles['directory-card-body']}>
-      {technician.trade && <p className={techniciansStyles['directory-trade']}><bdi>{technician.trade}</bdi></p>}
-      <h2><bdi>{technician.name}</bdi></h2>
-      {technician.location && <p className={techniciansStyles['technician-place']}><AdminIcon name="pin" size={16} /><bdi>{technician.location}</bdi></p>}
-      {technician.bio && <p className={techniciansStyles['directory-bio']}><bdi>{technician.bio}</bdi></p>}
-      <Link to={'/technicians/' + technician.id} className={techniciansStyles['directory-profile-link']}>
-        {profileLabel}<AdminIcon name="next" size={18} />
-      </Link>
-    </div>
-  </article>
-}
 
 export default function SiteTechniciansPage() {
   const { t } = useSiteLanguage()
@@ -72,15 +59,15 @@ export default function SiteTechniciansPage() {
     </div>
 
     <section className={techniciansStyles['directory-results']} aria-label={t('Technicians')} aria-busy={query.status === 'loading'}>
-      {query.status === 'loading' && <p className={techniciansStyles['directory-feedback']} role="status">{t('Loading technicians.')}</p>}
+      {query.status === 'loading' && <CardSkeleton label={t('Loading technicians.')} />}
       {query.status === 'error' && <div className={techniciansStyles['directory-feedback']}>
         <p role="alert">{t('Could not load technicians.')}</p>
         <button type="button" className={siteStyles['site-button']} data-site-button="" onClick={query.retry}>{t('Try again')}</button>
       </div>}
       {query.data && <>
         {query.data.data.length > 0 ? <div className={`${siteStyles['site-technician-grid']} ${techniciansStyles['site-technician-grid']}`}>
-          {query.data.data.map(technician => <TechnicianCard key={technician.id} technician={technician} profileLabel={t('View technician profile')} />)}
-        </div> : <p className={techniciansStyles['directory-feedback']} role="status">{t('No technicians found.')}</p>}
+          {query.data.data.map(technician => <TechnicianCard key={technician.id} technician={technician} directory />)}
+        </div> : <p className={techniciansStyles['directory-feedback']} role="status"><EmptyIllustration />{t('No technicians found.')}</p>}
         <RecordPagination pagination={query.data} label="Technician pages" onPageChange={changePage} />
       </>}
     </section>

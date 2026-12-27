@@ -61,9 +61,9 @@ class CatalogOffers
             'category_key' => Service::query()->select('category_id')->whereColumn('services.id', 'vendor_services.service_id'),
         ]);
         $summary = VendorService::query()->fromSub($matches, 'matches')
-            ->selectRaw('category_key, COUNT(*) AS offer_count, MIN(price) AS min_price, MAX(price) AS max_price, MAX(rating) AS rating, MAX(id) AS latest_offer')
+            ->selectRaw('category_key, COUNT(*) AS offer_count, COUNT(DISTINCT service_id) AS service_count, MIN(price) AS min_price, MAX(price) AS max_price, MAX(rating) AS rating, MAX(id) AS latest_offer')
             ->groupBy('category_key');
-        $categories = Category::active()->select('categories.*', 'summary.offer_count');
+        $categories = Category::active()->select('categories.*', 'summary.offer_count', 'summary.service_count');
         $join = array_filter(array_diff_key($filters, ['sort' => true]), fn ($value) => $value !== null && $value !== '')
             ? 'joinSub' : 'leftJoinSub';
         $categories->$join($summary, 'summary', 'summary.category_key', '=', 'categories.id');

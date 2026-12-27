@@ -1,3 +1,4 @@
+import EmptyIllustration from '../../shared/EmptyIllustration'
 import { useAdminLocale } from '../adminLocale'
 import recordsStyles from './records.module.css'
 import bookingActionsStyles from '../../shared/booking-actions.module.css'
@@ -12,7 +13,7 @@ export default function AdminTable({ label, columns, rows, emptyMessage }) {
         </thead>
         <tbody>
           {rows.length === 0 ? (
-            <tr><td className={`${recordsStyles['admin-table-empty']} ${vendorServicesStyles['admin-table-empty']}`} colSpan={columns.length}>{emptyMessage ?? t('No records found.')}</td></tr>
+            <tr><td className={`${recordsStyles['admin-table-empty']} ${vendorServicesStyles['admin-table-empty']}`} colSpan={columns.length}><EmptyIllustration />{emptyMessage ?? t('No records found.')}</td></tr>
           ) : rows.map((row, index) => (
             <tr key={row.id} data-transaction={row.transaction_type} data-record-status={row.status ?? row.application_status ?? undefined}>
               {columns.map(([heading, cell, field]) => <td key={heading} data-field={field} data-label={heading}>{cell(row, index) ?? '-'}</td>)}

@@ -1,3 +1,4 @@
+import EmptyIllustration from '../shared/EmptyIllustration'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { removeQuickRepair } from '../api/bookings'
@@ -31,27 +32,33 @@ export default function QuickRepairHistory({ history, onPageChange, money, clock
   const page = history.latestData
   const refresh = history.retry
 
-  async function remove(item) {
+  async function remove(item, status) {
+    const expected = ['pending', 'booked'].includes(status) ? status : 'closed'
+    const explanation = {
+      pending: 'This will stop the search and remove the request from your history.',
+      booked: 'Only the request will be removed from your history. Your booking and payments will stay in My bookings.',
+      closed: 'This request will be removed from your quick repair history.',
+    }
     setRemoving(item.id)
     setFeedback(null)
 
     try {
       const { isConfirmed } = await bookingAlert({
-        titleText: t('Delete expired request?'),
-        text: t('This request will be removed from your quick repair history.'),
+        titleText: t('Delete request?') + ' #' + item.id,
+        text: t(explanation[expected]),
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonText: t('Delete request'),
+        confirmButtonText: t(expected === 'pending' ? 'Stop and delete' : 'Delete request'),
         cancelButtonText: t('Cancel'),
         confirmButtonColor: '#ab3737',
         focusCancel: true,
       })
       if (!isConfirmed) return
 
-      await removeQuickRepair(item.id)
+      await removeQuickRepair(item.id, expected)
       if (page.current_page > 1 && page.data.length === 1) onPageChange(page.current_page - 1)
       else refresh()
-      setFeedback({ message: 'Expired request deleted.', error: false })
+      setFeedback({ message: 'Request removed from history.', error: false })
     } catch (failure) {
       const response = failure.response
       if ([401, 419].includes(response?.status)) expireSession()
@@ -75,8 +82,8 @@ export default function QuickRepairHistory({ history, onPageChange, money, clock
     {(history.status !== 'loading' || !page) && <CustomerQueryState query={history} loading="Loading requests." error="Could not load your requests." />}
     {page && (page.data.length > 0 ? <ul className={quickRepairStyles['quick-history-list']}>
       {page.data.map(item => {
-        const status = item.booking_id ? 'booked' : item.declined_at ? 'declined' : item.expired ? 'expired' : 'pending'
-        return <li className={quickRepairStyles['quick-history-item']} key={item.id}>
+        const status = item.booking_id ? 'booked' : item.cancelled_at ? 'cancelled' : item.declined_at ? 'declined' : item.expired ? 'expired' : 'pending'
+        return <li data-accepted={status === 'booked'} className={quickRepairStyles['quick-history-item']} key={item.id}>
           <div className={quickRepairStyles['quick-history-item-head']}>
             <span className={quickRepairStyles['quick-history-icon']}><AdminIcon name="tool" size={20} /></span>
             <div>
@@ -84,8 +91,8 @@ export default function QuickRepairHistory({ history, onPageChange, money, clock
               <p><bdi>#{item.id}</bdi> · <bdi>{item.area}</bdi></p>
             </div>
             <span className={quickRepairStyles['quick-status']} data-status={status}>
-              <AdminIcon name={status === 'booked' ? 'check' : status === 'expired' ? 'close' : 'bookings'} size={14} />
-              {t(status === 'booked' ? 'Booking created' : status === 'declined' ? 'Technician declined' : status === 'expired' ? 'Expired' : 'Waiting for a technician')}
+              <AdminIcon name={status === 'booked' ? 'check' : status === 'expired' || status === 'cancelled' ? 'close' : 'bookings'} size={14} />
+              {t(status === 'booked' ? 'Booking created' : status === 'cancelled' ? 'Search stopped' : status === 'declined' ? 'Technician declined' : status === 'expired' ? 'Expired' : 'Waiting for a technician')}
             </span>
           </div>
           <div className={quickRepairStyles['quick-history-item-details']}>
@@ -100,14 +107,14 @@ export default function QuickRepairHistory({ history, onPageChange, money, clock
           </div>}
           {item.target_offer_id && (status === 'expired' || status === 'declined') &&
             <QuickRepairAlternatives offerId={item.target_offer_id} serviceId={item.service_id} visit={{ area: item.area }} />}
-          {(status === 'expired' || status === 'declined') && <div className={quickRepairStyles['quick-history-item-actions']}>
-            <button className={quickRepairStyles['quick-history-delete']} type="button" disabled={removing !== null || history.status === 'loading'} onClick={() => remove(item)}>
+          <div className={quickRepairStyles['quick-history-item-actions']}>
+            <button className={quickRepairStyles['quick-history-delete']} type="button" disabled={removing !== null || history.status === 'loading'} onClick={() => remove(item, status)}>
               <AdminIcon name="delete" size={17} />{t(removing === item.id ? 'Deleting request…' : 'Delete request')}
             </button>
-          </div>}
+          </div>
         </li>
       })}
-    </ul> : <p className={quickRepairStyles['quick-history-empty']}>{t('No quick requests yet.')}</p>)}
+    </ul> : <p className={quickRepairStyles['quick-history-empty']} ><EmptyIllustration />{t('No quick requests yet.')}</p>)}
     {page?.last_page > 1 && <RecordPagination pagination={page} label="Quick repair pages" onPageChange={onPageChange} />}
   </section>
 }

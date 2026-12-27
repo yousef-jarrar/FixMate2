@@ -48,7 +48,7 @@
 .quick-map-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; }
 .quick-search { margin-block-start: 1rem; }
 .quick-target-actions { grid-column: 2 / -1; display: grid; justify-items: start; gap: .5rem; min-width: 0; }
-.quick-repair .quick-send-note { margin: .3rem 0 0; font-size: .85rem; }
+.quick-repair .quick-send-note { display: flex; align-items: center; margin: .3rem 0 0; font-size: .85rem; }
 .quick-send-note a { text-decoration: underline; }
 .quick-search { width: 100%; justify-content: center; }
 .quick-map-actions { margin-block-start: .7rem; justify-content: space-between; }
@@ -58,7 +58,7 @@
 .quick-secondary:disabled, .quick-map-actions button:disabled { opacity: .55; cursor: default; }
 .quick-repair .quick-alert, .quick-card .quick-success { margin: 0; padding: .6rem .75rem; border-radius: .5rem; font-size: .9rem; }
 .quick-repair .quick-alert { color: #8c281f; background: #fff0ec; }
-.quick-card .quick-success { color: #176344; background: #e8f7ef; }
+.quick-card .quick-success { display: flex; align-items: center; color: #176344; background: #e8f7ef; }
 .quick-offers { display: grid; margin-block-start: .7rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 305px), 1fr)); gap: .6rem; }
 .quick-offers article { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: .55rem; padding: .75rem; border: 1px solid var(--site-line); border-radius: .65rem; }
 .quick-match-icon { width: 3rem; height: 3rem; object-fit: cover; }
@@ -197,3 +197,32 @@
 
 .quick-entry svg { flex-shrink: 0; }
 [data-site-shell] .quick-entry:hover { border-color: var(--tekram-link); }
+
+.quick-repair .quick-send-note, .quick-card .quick-success {
+  flex-wrap: wrap;
+  gap: .65rem;
+}
+.quick-send-note > span:not([aria-hidden]), .quick-success > span:not([aria-hidden]) {
+  flex: 1 1 9rem;
+}
+.quick-repair .stopSearch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 44px;
+  padding: .55rem .95rem;
+  border: 1px solid #bc3732;
+  border-radius: .7rem;
+  background: #fff5f3;
+  color: #9d211e;
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+.stopSearch span { width: .7rem; height: .7rem; border-radius: 2px; background: currentColor; }
+.quick-repair .stopSearch:hover { background: #a52b26; color: white; }
+.quick-repair .stopSearch:disabled { opacity: .72; cursor: wait; }
+@media (max-width: 540px) {
+  .quick-repair .stopSearch { width: 100%; }
+}

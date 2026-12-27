@@ -1,0 +1,66 @@
+.banner {
+  display: flex; align-items: center; justify-content: space-between; overflow: hidden;
+  border-radius: 1.35rem; background: radial-gradient(ellipse at bottom, #236368, #0b333a);
+  color: #fff; padding-inline: 4% 0;
+}
+.banner > div:first-child { width: 52%; padding-block: 1.25rem; }
+.faq .banner h1 { font-size: clamp(1.6rem, 3.2vw, 2.8rem); }
+.search { display: flex; align-items: center; gap: .5rem; padding: 0 1rem; background: white; color: #123a40; border-radius: .85rem; margin-top: 1rem; }
+.search:focus-within { box-shadow: 0 0 0 3px #ff985a; }
+.faq .search input { flex: 1; width: 100%; min-width: 0; padding: .9rem 0; color: #123a40; background: transparent; border: none; outline: none; color-scheme: light; }
+.bubbles, .headset { background-image: url('./faq-art.png'); background-repeat: no-repeat; }
+.bubbles {
+  width: 47%; aspect-ratio: 680/284; background-size: 225.88% auto; background-position: 7% 14.59%;
+  mask-image: linear-gradient(to right,transparent,black 16%,black 82%,transparent),linear-gradient(transparent,black 5%,black 95%,transparent);
+  mask-composite: intersect;
+}
+.topics { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1.1rem 0 1.5rem; }
+.faq button { cursor: pointer; color: inherit; background: none; border: 0; font-weight: 700; }
+.topics button, .faq .support a {
+  display: inline-flex; align-items: center; justify-content: center; gap: .55rem;
+  min-height: 46px; border-radius: .75rem; padding: .5rem .85rem;
+}
+.topics button { flex: 1 0 auto; border: 1px solid var(--site-line); }
+.topics button:hover { border-color: var(--tekram-primary); }
+.topics [aria-pressed=true] { background: var(--tekram-gradient); color: var(--tekram-on-primary); border-color: transparent; }
+.grid { display: grid; grid-template-columns: minmax(0,1fr) 27%; align-items: start; gap: 2.5%; }
+.faq .grid h2 { margin-bottom: .85rem; font-size: clamp(1.3rem, 2vw, 1.85rem); }
+.grid article {
+  overflow: hidden; border: 1px solid color-mix(in srgb, var(--site-line) 65%, transparent);
+  background: var(--site-panel); border-radius: .85rem; margin-bottom: .65rem; box-shadow: 0 3px 9px #34220e09;
+}
+.grid h3 { margin: 0; font-size: 1.04rem; }
+.grid h3 button { width: 100%; display: flex; gap: .75rem; align-items: center; justify-content: space-between; text-align: start; padding: .8rem 1rem; }
+.grid h3 button:focus-visible { outline-offset: -4px; }
+.grid h3 span { flex: none; display: grid; place-items: center; border-radius: 50%; width: 1.8rem; height: 1.8rem; color: var(--tekram-link); background: var(--tekram-accent-tint); font: 500 1.4rem/1 Arial; }
+.grid article:has([aria-expanded=true]) { border-inline-start: 4px solid var(--tekram-primary); }
+.grid article p { margin: 0; padding: .75rem 1rem; color: var(--site-muted); line-height: 1.8; background: color-mix(in srgb,var(--site-bg) 65%, transparent); }
+.faq .more { padding: .5rem 0; color: var(--tekram-link); text-decoration: underline; text-underline-offset: .3em; }
+.support {
+  display: grid; justify-items: center; text-align: center; gap: .85rem; padding: 1rem 1rem 1.5rem;
+  background: linear-gradient(140deg,#e5f5ef,#bce6dc); color: #0d3439; border-radius: 1.2rem;
+}
+.headset { width: 100%; max-width: 15rem; aspect-ratio: 330/256; background-size: 465.45% auto; background-position: 4.73% 71.35%; mask-image: radial-gradient(ellipse, black 57%, transparent 72%); }
+.support strong { font-size: clamp(1.12rem,1.65vw,1.5rem); font-weight: 800; }
+.faq .support a { background: var(--tekram-nav); color: white; font-weight: 700; padding-inline: 1.6rem; }
+.faq .support a:hover { background: var(--tekram-nav-hover); }
+@media (prefers-reduced-motion:no-preference) {
+  .grid article p { animation: reveal .2s ease-out; }
+  @keyframes reveal { from { opacity: 0; transform: translateY(-4px); } }
+}
+@media (max-width: 950px) {
+  .topics { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+@media (max-width: 720px) {
+  .grid { grid-template-columns: minmax(0,1fr); gap: 1rem; }
+  .support { grid-template-columns: 30% 1fr; padding: .8rem; gap: .35rem; }
+  .headset { grid-row: span 2; align-self: center; }
+  .banner { position: relative; padding-inline: 1rem; }
+  .banner > div:first-child { width: 100%; z-index: 1; }
+  .faq .banner h1 { width: 66%; font-size: 1.3rem; min-height: 3rem; display: flex; align-items: center; }
+  .bubbles { position: absolute; width: 40%; inset-inline-end: 0; top: .7rem; }
+  .topics { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .45rem; margin: .8rem 0 1.1rem; }
+  .topics button { font-size: .9rem; padding: .35rem; gap: .35rem; }
+  .grid h3 { font-size: .98rem; }
+  .grid h3 button { padding: .7rem; }
+}

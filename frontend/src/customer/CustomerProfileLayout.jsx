@@ -1,6 +1,4 @@
-import checkoutStyles from './checkout.module.css'
-import siteStyles from '../site/site.module.css'
-import { Suspense, useState } from 'react'
+import { Suspense, useRef, useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import AdminIcon from '../admin/shared/AdminIcon'
 import useAuth from '../useAuth'
@@ -8,35 +6,84 @@ import useSiteLanguage from '../shared/useSiteLanguage'
 import { profileUrls } from '../api/profiles'
 import useAdminQuery from '../admin/useAdminQuery'
 import RouteLoading from '../shared/RouteLoading'
+import CustomerQueryState from './CustomerQueryState'
+import ProfileForm, { PasswordForm } from './ProfileForm'
+import checkoutStyles from './checkout.module.css'
+import siteStyles from '../site/site.module.css'
+import styles from './profile.module.css'
 
 const tabs = [
-  ['Account details', '/profile', 'users'],
+  ['Overview', '/profile', 'overview'],
   ['My bookings', '/profile/bookings', 'bookings'],
-  ['Favorites', '/profile/favorites', 'reviews'],
-  ['Notifications', '/profile/notifications', 'bell'],
+  ['Favorites', '/profile/favorites', 'heart'],
   ['Messages', '/profile/messages', 'messages'],
+  ['Notifications', '/profile/notifications', 'bell'],
 ]
 
 export default function CustomerProfileLayout() {
-  const { user, expireSession } = useAuth()
-  const { t } = useSiteLanguage()
+  const { user, expireSession, handleSignOut, busy } = useAuth()
+  const { t, language } = useSiteLanguage()
   const profile = useAdminQuery(profileUrls.customer, expireSession)
-  const [savedProfile, setSavedProfile] = useState(null)
-  const photo = savedProfile?.photo_url ?? user.profile_photo_url ?? profile.latestData?.data.photo_url
-  return <section className={`${siteStyles['site-wrap']} ${siteStyles['site-section']}`}>
-    <header className={siteStyles['site-profile-banner']}>
-      {photo ? <img src={photo} alt="" /> : <span className={siteStyles['site-profile-initial']} aria-hidden="true">{user.first_name[0]}</span>}
-      <div><p>{t('My profile')}</p><h1 dir="auto">{user.first_name} {user.last_name}</h1></div>
-    </header>
-    <div className={siteStyles['site-profile-layout']}>
-      <nav className={siteStyles['site-profile-nav']} aria-label={t('My profile')}>
-        {tabs.map(([label, path, icon]) => <NavLink key={path} to={path} end>
-          <AdminIcon name={icon} size={18} />{t(label)}
-        </NavLink>)}
-      </nav>
-      <div className={`${checkoutStyles['site-workspace']} ${siteStyles['site-workspace']}`}>
-        <Suspense fallback={<RouteLoading />}><Outlet context={{ profile, savedProfile, setSavedProfile }} /></Suspense>
+  const [saved, setSaved] = useState(null)
+  const [panel, setPanel] = useState('')
+  const [feedback, setFeedback] = useState('')
+  const drawer = useRef(null)
+  const details = saved ?? profile.data?.data
+  const account = details ?? user
+  const photo = details?.photo_url ?? user.profile_photo_url
+  const joined = account.joined_at && new Date(account.joined_at).toLocaleDateString(language + '-JO', {
+    timeZone: 'Asia/Amman', month: 'long', year: 'numeric',
+  })
+
+  function open(title) {
+    setFeedback('')
+    setPanel(title)
+    drawer.current.showModal()
+  }
+
+  function done(updated) {
+    if (updated) setSaved(updated)
+    setFeedback(updated ? 'Profile updated.' : 'Password changed.')
+    drawer.current.close()
+  }
+
+  return <section className={siteStyles['site-wrap'] + ' ' + styles.page}>
+    <header className={styles.banner}>
+      <button className={styles.avatar} onClick={() => open('Edit profile')} aria-label={t('Profile photo')}>
+        {photo ? <img src={photo} alt="" /> : account.first_name[0]}
+        <span><AdminIcon name="image" size={16} /></span>
+      </button>
+      <div className={styles.identity}>
+        <h1><bdi>{account.first_name} {account.last_name}</bdi></h1>
+        <div><bdi dir="ltr">{account.email}</bdi>{account.phone && <bdi dir="ltr">{account.phone}</bdi>}</div>
+        {joined && <small>{t('Member since')} {joined}</small>}
       </div>
+      <button className={styles.edit} onClick={() => open('Edit profile')}><AdminIcon name="edit" size={17} />{t('Edit profile')}</button>
+    </header>
+    <nav className={styles.tabs} aria-label={t('My profile')}>
+      {tabs.map(([label, path, icon]) => <NavLink key={path} to={path} end={path === '/profile'}>
+        <AdminIcon name={icon} size={18} />{t(label)}
+      </NavLink>)}
+      <button onClick={() => open('Settings')}><AdminIcon name="settings" size={18} />{t('Settings')}</button>
+    </nav>
+    {feedback && <p role="status">{t(feedback)}</p>}
+    <div className={checkoutStyles['site-workspace'] + ' ' + siteStyles['site-workspace']}>
+      <Suspense fallback={<RouteLoading />}><Outlet /></Suspense>
     </div>
+    <dialog ref={drawer} className={styles.drawer} aria-labelledby="profile-title" onClose={event => { if (!event.currentTarget.open) setPanel('') }}>
+      <header><h2 id="profile-title">{t(panel)}</h2>
+        <button aria-label={t('Close')} onClick={() => drawer.current.close()}><AdminIcon name="close" /></button>
+      </header>
+      {panel === 'Settings' && <div className={styles.menu}>
+        <button onClick={() => open('Edit profile')}><AdminIcon name="edit" />{t('Edit profile')}</button>
+        <button onClick={() => open('Change password')}><AdminIcon name="settings" />{t('Change password')}</button>
+        <button onClick={handleSignOut} disabled={busy}><AdminIcon name="logout" />{t('Sign out')}</button>
+      </div>}
+      {panel === 'Edit profile' && <>
+        <CustomerQueryState query={profile} loading="Loading account details." error="Could not load account details." />
+        {details && <ProfileForm profile={details} onSaved={done} />}
+      </>}
+      {panel === 'Change password' && <PasswordForm onSaved={done} />}
+    </dialog>
   </section>
 }

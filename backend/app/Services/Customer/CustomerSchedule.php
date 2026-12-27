@@ -40,12 +40,50 @@ class CustomerSchedule
 
     public function nextSlot(?User $customer, VendorService $offer): ?array
     {
+        foreach ($this->dailySlots($customer, $offer) as $slot) {
+            return $slot;
+        }
+
+        return null;
+    }
+
+    public function availableDates(User $customer, VendorService $offer): array
+    {
+        return array_column(iterator_to_array($this->dailySlots($customer, $offer), false), 'date');
+    }
+
+    public function markToday(Collection $offers, ?User $customer = null): void
+    {
+        if ($offers->isEmpty()) {
+            return;
+        }
+
+        $now = CarbonImmutable::now(Booking::SCHEDULE_TIMEZONE);
+        $vendors = $offers->pluck('vendor_id')->unique();
+        $windows = RecurringAvailability::whereIn('vendor_id', $vendors)->where('is_active', true)
+            ->where('day_of_week', $now->dayOfWeek)->get()->groupBy('vendor_id');
+        $viewer = $customer?->role === 'customer' ? $customer->id : null;
+        $ids = $vendors->merge($viewer ? [$viewer] : [])->all();
+        $busy = Booking::blockingSlot()->forParticipants($ids)->where('booking_date', $now->toDateString())
+            ->with('vendorService:id,vendor_id')->get(['customer_id', 'vendor_service_id', 'start_time', 'end_time']);
+
+        foreach ($offers as $offer) {
+            $participants = [$offer->vendor_id, $viewer];
+            $conflicts = $busy->filter(fn ($booking) => in_array($booking->customer_id, $participants)
+                || in_array($booking->vendorService->vendor_id, $participants));
+            $offer->available_today = $this->available($now->startOfDay(), $now,
+                $windows->get($offer->vendor_id, []), $conflicts, $offer->durationMinutes())->valid();
+        }
+    }
+
+    private function dailySlots(?User $customer, VendorService $offer): Generator
+    {
         $now = CarbonImmutable::now(Booking::SCHEDULE_TIMEZONE);
         $end = $now->addDays(self::DAYS_AHEAD);
         $windows = RecurringAvailability::where('vendor_id', $offer->vendor_id)->where('is_active', true)
             ->orderBy('start_time')->get()->groupBy('day_of_week');
         if ($windows->isEmpty()) {
-            return null;
+            return;
         }
         $busy = $this->busy($customer, $offer)->whereBetween('booking_date', [$now->toDateString(), $end->toDateString()])
             ->get(['booking_date', 'start_time', 'end_time'])->groupBy(fn (Booking $booking) => $booking->booking_date->toDateString());
@@ -53,11 +91,10 @@ class CustomerSchedule
         for ($day = $now->startOfDay(); $day->lte($end); $day = $day->addDay()) {
             $date = $day->toDateString();
             foreach ($this->available($day, $now, $windows->get($day->dayOfWeek, []), $busy->get($date, collect()), $offer->durationMinutes()) as $slot) {
-                return $slot + ['date' => $date];
+                yield $slot + ['date' => $date];
+                break;
             }
         }
-
-        return null;
     }
 
     public function onDemandSlot(User $customer, VendorService $offer, CarbonImmutable $deadline): ?array

@@ -20,26 +20,33 @@ export default function DiagnosisResults({ result, headingId }) {
   const currency = new Intl.NumberFormat(locale, { style: 'currency', currency: 'JOD', minimumFractionDigits: 0, maximumFractionDigits: 3 })
   const hasEstimate = result.cost_min != null && result.cost_max != null
   const publishedRange = result.estimate_source === 'offers'
-  const steps = result.repair_steps ?? result.solutions
+  const steps = result.repair_steps ?? result.solutions ?? []
 
   return <section className={`${diagnosisStyles['diagnosis-card']} ${diagnosisStyles['diagnosis-analysis']}`} aria-labelledby={headingId}>
+    <ol className={diagnosisStyles.journey}>
+      {(language === 'ar' ? ['التشخيص', 'اختيار الفني', 'الحجز'] : ['Diagnosis', 'Choose a technician', 'Booking']).map((text, i) =>
+        <li key={text} aria-current={i === 0 ? 'step' : undefined}><span>{i ? (i+1).toLocaleString(locale) : '✓'}</span>{text}</li>)}
+    </ol>
     <div className={diagnosisStyles['diagnosis-problem']}>
       <div>
-        <p className={diagnosisStyles['diagnosis-kicker']}><AdminIcon name="sparkles" size={16} /> {t('Full problem description')}</p>
+        <p className={diagnosisStyles['diagnosis-kicker']}><AdminIcon name="sparkles" size={16} /> {t(result.analysis_source === 'catalog' ? 'Preliminary review' : 'Initial assessment')}</p>
         <h2 id={headingId} tabIndex={-1} dir="auto">{result.problem}</h2>
         <p className={diagnosisStyles['diagnosis-analysis-text']} dir="auto">{result.analysis}</p>
       </div>
       <section className={diagnosisStyles['diagnosis-estimate']}>
-        <h3><AdminIcon name="wallet" size={16} />{t(publishedRange && hasEstimate ? 'Price range of matching offers' : 'Initial estimated cost')}</h3>
+        <h3><AdminIcon name="wallet" size={20} />{t(publishedRange && hasEstimate ? 'Price range of matching offers' : 'Initial estimated cost')}</h3>
+        {hasEstimate && Number(result.cost_max) > Number(result.cost_min) && <div className={diagnosisStyles.range} aria-hidden="true">
+          <span style={{ marginInlineStart: Number(result.cost_min) / Number(result.cost_max) * 100 + '%' }} />
+        </div>}
         {hasEstimate
-          ? <strong><bdi>{currency.format(result.cost_min)}{result.cost_min !== result.cost_max && ` – ${currency.format(result.cost_max)}`}</bdi></strong>
+          ? <strong><bdi>{currency.format(result.cost_min)}{Number(result.cost_min) !== Number(result.cost_max) && ` – ${currency.format(result.cost_max)}`}</bdi></strong>
           : <p>{t('An estimated cost is unavailable.')}</p>}
       </section>
     </div>
     <section className={diagnosisStyles['diagnosis-plan']}>
       <h3><AdminIcon name="tool" size={16} />{t('Recommended repair steps')}</h3>
       {steps.length > 0
-        ? <ol>{steps.map((step, index) => <li key={index} dir="auto">{step}</li>)}</ol>
+        ? <ol>{steps.map((step, index) => <li key={index} style={{ animationDelay: Math.min(index, 5) * 70 + 'ms' }}><span aria-hidden="true">{(index + 1).toLocaleString(locale)}</span><bdi>{step}</bdi></li>)}</ol>
         : <p>{t('No repair steps are available for this diagnosis.')}</p>}
     </section>
     <details className={diagnosisStyles['diagnosis-reported']}>
@@ -62,9 +69,9 @@ export function DiagnosisOffers({ result, visit, preliminary, pending, children 
   const byDistance = result.offers.some(offer => offer.distance_km != null)
   const location = [result.neighborhood, result.visit_area].filter(Boolean).join(' · ')
 
-  return <section className={`${diagnosisStyles['diagnosis-card']} diagnosis-matches`} aria-labelledby={offersHeading}>
+  return <section className={`${diagnosisStyles['diagnosis-card']} ${diagnosisStyles.matches}`} aria-labelledby={offersHeading}>
       <div className={diagnosisStyles['diagnosis-matches-heading']}>
-        <div><h3 id={offersHeading}>{t(location || byDistance ? 'Nearest matching technicians' : 'Matching technicians')}</h3>
+        <div><h3 id={offersHeading}>{t(byDistance ? 'Nearest matching technicians' : 'Matching technicians')}</h3>
           {preliminary && result.offers.length > 0 && <p>{t('Preliminary matches based on your description.')}</p>}
           <p>{t(byDistance ? 'Distances are estimated from the pin you placed.' : location
             ? 'Technicians covering the selected neighborhood appear first. Pin the visit location to compare distances.'
@@ -75,24 +82,28 @@ export function DiagnosisOffers({ result, visit, preliminary, pending, children 
       {children}
       {result.offers.length > 0 ? <ul className={diagnosisStyles['diagnosis-offers']}>
         {result.offers.map(offer => <li key={offer.id} className={diagnosisStyles['diagnosis-offer']}>
-          <div className={diagnosisStyles['diagnosis-offer-person']}><span className={diagnosisStyles['diagnosis-icon']}><AdminIcon name="users" /></span>
+          <div className={diagnosisStyles['diagnosis-offer-person']}><span className={diagnosisStyles.avatar} aria-hidden="true">{offer.technician?.trim().charAt(0) || <AdminIcon name="users" />}</span>
             <div><Link to={offer.technician_url} dir="auto">{offer.technician}</Link><p dir="auto">{offer.name}</p></div>
           </div>
-          <div className={diagnosisStyles['diagnosis-offer-pricing']}><span>{t('Published offer price')}</span>
-            <strong><bdi>{currency.format(Number(offer.price))}</bdi></strong>
+          <div className={diagnosisStyles.meta}>
+            <div className={diagnosisStyles['diagnosis-offer-pricing']}><span>{t('Published offer price')}</span>
+              <strong><bdi>{currency.format(Number(offer.price))}</bdi></strong>
+            </div>
+            {priceLabels[offer.price_match] && <span className={diagnosisStyles['diagnosis-price-match']} data-price-match={offer.price_match}>{t(priceLabels[offer.price_match])}</span>}
           </div>
-          {priceLabels[offer.price_match] && <span className={diagnosisStyles['diagnosis-price-match']} data-price-match={offer.price_match}>{t(priceLabels[offer.price_match])}</span>}
-          {offer.coverage_match && <p className={diagnosisStyles['diagnosis-offer-distance']}><AdminIcon name="pin" size={16} />
-            {t(offer.coverage_match === 'neighborhood' ? 'Covers your neighborhood' : 'Covers your selected area')}
-          </p>}
-          {offer.distance_km != null && <p className={diagnosisStyles['diagnosis-offer-distance']}><AdminIcon name="pin" size={16} />
-            {offer.distance_km === 0 ? t('Less than 1 km') : <>{t('Approx.')} <bdi>{distance.format(offer.distance_km)}</bdi></>}
-          </p>}
+          <div className={diagnosisStyles.coverage}>
+            {offer.coverage_match && <p className={diagnosisStyles['diagnosis-offer-distance']}><AdminIcon name="pin" size={16} />
+              {t(offer.coverage_match === 'neighborhood' ? 'Covers your neighborhood' : 'Covers your selected area')}
+            </p>}
+            {offer.distance_km != null && <p className={diagnosisStyles['diagnosis-offer-distance']}><AdminIcon name="pin" size={16} />
+              {offer.distance_km === 0 ? t('Less than 1 km') : <>{t('Approx.')} <bdi>{distance.format(offer.distance_km)}</bdi></>}
+            </p>}
+          </div>
           <div className={diagnosisStyles['diagnosis-booking-actions']}>
-            <Link className={siteStyles['site-button']} data-site-button="" to={'/services/' + offer.id + '/book'} state={visit} onClick={event => selectVisit(event, offer.id, visit)}>{t('Book a visit')}</Link>
-            {!pending && <Link className={quickRepairStyles['quick-entry']} to={'/nearby?offer=' + offer.id} state={visit} onClick={event => selectVisit(event, offer.id, visit)}>
+            <Link className={siteStyles['site-button']} data-site-button="" to={'/services/' + offer.id + '/book'} state={visit} onClick={event => selectVisit(event, offer.id, visit)}><AdminIcon name="bookings" size={17} />{t('Book a visit')}</Link>
+            {!pending && <Link className={quickRepairStyles['quick-entry']} aria-label={t('Request quick repair with this technician') + ' ' + offer.technician} to={'/nearby?offer=' + offer.id} state={visit} onClick={event => selectVisit(event, offer.id, visit)}>
               <AdminIcon name="tool" size={18} />
-              {t('Request quick repair with this technician')}
+              {t('Quick repair')}
             </Link>}
           </div>
         </li>)}

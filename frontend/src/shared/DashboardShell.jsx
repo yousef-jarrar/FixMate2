@@ -19,8 +19,10 @@ export default function DashboardShell({ brandTo, sidebarId, menuLabel, sidebar 
   const { mobileWorkspace, siteLinks } = useOutletContext()
   const { key: routeKey } = useLocation()
   const [sidebarRoute, setSidebarRoute] = useState(null)
+  const [collapsed, setCollapsed] = useState(false)
   const menuToggle = useRef(null)
   const sidebarOpen = mobileWorkspace && sidebarRoute === routeKey
+  const expanded = mobileWorkspace ? sidebarOpen : !collapsed
   const [theme, toggleTheme] = useTheme('dashboardTheme')
   const dark = theme === 'dark'
 
@@ -55,18 +57,19 @@ export default function DashboardShell({ brandTo, sidebarId, menuLabel, sidebar 
   const brandLink = <Brand className={`${adminStyles['admin-brand']} ${dashboardThemeStyles['admin-brand']}`} to={brandTo} onClick={closeSidebar} />
 
   return (
-    <div className={dashboardThemeStyles['dashboard-theme']} data-dashboard-shell="" lang={language} dir={language === 'ar' ? 'rtl' : 'ltr'} data-theme={dark ? 'dark' : 'light'} onKeyDown={closeOnEscape}>
+    <div className={dashboardThemeStyles['dashboard-theme']} data-dashboard-shell="" data-collapsed={!mobileWorkspace && collapsed} lang={language} dir={language === 'ar' ? 'rtl' : 'ltr'} data-theme={dark ? 'dark' : 'light'} onKeyDown={closeOnEscape}>
       <a className={adminStyles['dashboard-skip']} href="#dashboard-content">{t('Skip to main content')}</a>
       <header className={`${adminStyles['admin-topbar']} ${dashboardThemeStyles['admin-topbar']}`}>
         <div className={adminStyles['admin-topbar-inner']}>
-          {mobileWorkspace ? (
-            <div className={`${adminStyles['dashboard-mobile-brand']} ${dashboardThemeStyles['dashboard-mobile-brand']}`}>
-              <span ref={menuToggle}><AdminIconAction icon={sidebarOpen ? 'close' : 'menu'} label={sidebarOpen ? 'Close menu' : menuLabel}
-                aria-controls={sidebarId} aria-expanded={sidebarOpen} onClick={() => setSidebarRoute(sidebarOpen ? null : routeKey)} /></span>
-              {brandLink}
-            </div>
-          ) : <Link className={adminStyles['dashboard-site-link']} to="/"><AdminIcon name="home" size={18} />{t('Main website')}</Link>}
-          <div className={adminStyles['admin-topbar-actions']}>
+          <div className={dashboardThemeStyles.leading}>
+            <span ref={menuToggle}>
+              <AdminIconAction icon={sidebarOpen ? 'close' : 'menu'} label={expanded ? 'Close menu' : menuLabel}
+                aria-controls={sidebarId} aria-expanded={expanded}
+                onClick={() => mobileWorkspace ? setSidebarRoute(sidebarOpen ? null : routeKey) : setCollapsed(value => !value)} />
+            </span>
+            {mobileWorkspace ? brandLink : <Link className={adminStyles['dashboard-site-link']} to="/"><AdminIcon name="home" size={18} />{t('Main website')}</Link>}
+          </div>
+          <div className={[adminStyles['admin-topbar-actions'], dashboardThemeStyles.tools].join(' ')}>
             {!mobileWorkspace && preferences}
             <div className={adminStyles['dashboard-account-links']}>
               <HomeAccountLinks destination={user.role === 'vendor' ? '/vendor/account' : brandTo} />

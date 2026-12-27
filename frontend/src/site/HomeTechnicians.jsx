@@ -2,8 +2,7 @@ import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import AdminIcon from '../admin/shared/AdminIcon'
 import useSiteLanguage from '../shared/useSiteLanguage'
-import useRatingScore from '../shared/useRatingScore'
-import TechnicianPhoto from './TechnicianPhoto'
+import TechnicianCard from './TechnicianCard'
 import quickRepairStyles from '../customer/quick-repair.module.css'
 import homeMaintenanceHouseStyles from './home-maintenance-house.module.css'
 import homeSectionsStyles from './home-sections.module.css'
@@ -16,23 +15,6 @@ function cycleWidth(track, count) {
 
 function positionInMiddleCycle(position, width) {
   return width + ((position % width + width) % width)
-}
-
-function TechnicianCard({ technician, duplicate = false }) {
-  const { t, direction } = useSiteLanguage()
-  const ratingScore = useRatingScore()
-  return <Link className={homeSectionsStyles['site-featured-tech']} dir={direction} to={'/technicians/' + technician.id} tabIndex={duplicate ? -1 : undefined} aria-hidden={duplicate || undefined}>
-    <span className={homeSectionsStyles['site-featured-tech-media']}><TechnicianPhoto technician={technician} className={homeSectionsStyles['site-featured-tech-photo']} /></span>
-    <span className={homeSectionsStyles['site-featured-tech-body']}>
-      <small dir="auto">{technician.trade}</small>
-      <strong dir="auto">{technician.name}</strong>
-      <span className={homeSectionsStyles['site-featured-tech-meta']}>
-        {technician.location && <span><AdminIcon name="pin" size={15} /><bdi>{technician.location}</bdi></span>}
-        <span className={homeSectionsStyles['site-featured-tech-rating']}>{technician.rating != null ? <><span aria-hidden="true">★</span><span className={`${homeSectionsStyles['site-sr-label']} ${siteStyles['site-sr-label']}`}>{t('Rating')}</span><bdi dir="ltr">{ratingScore(technician.rating)}</bdi></> : t('No reviews yet')}</span>
-      </span>
-      <span className={homeSectionsStyles['site-featured-tech-link']}>{t('View technician profile')} <AdminIcon name="next" size={17} /></span>
-    </span>
-  </Link>
 }
 
 export default function HomeTechnicians({ technicians }) {

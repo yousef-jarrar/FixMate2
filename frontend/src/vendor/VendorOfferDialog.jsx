@@ -22,7 +22,7 @@ export default function VendorOfferDialog({ selection, saving, error, revision, 
   }, [open])
 
   return (
-    <dialog ref={ref} className={`${recordsStyles['admin-record-dialog']} ${vendorServicesStyles['vendor-offer-dialog']}`}
+    <dialog data-drawer="true" ref={ref} className={`${recordsStyles['admin-record-dialog']} ${vendorServicesStyles['vendor-offer-dialog']}`}
       aria-labelledby="vendor-offer-dialog-title" aria-busy={saving}
       onCancel={event => {
         event.preventDefault()

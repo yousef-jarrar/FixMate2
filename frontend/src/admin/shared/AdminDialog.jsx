@@ -23,6 +23,7 @@ export default function AdminDialog({ label, title, icon = 'view', showLabel, da
       <AdminIconAction showLabel={showLabel} icon={icon} label={label} danger={danger} onClick={open} aria-haspopup="dialog" />
       <dialog
         className={recordsStyles['admin-record-dialog']}
+        data-drawer={icon === 'view' || icon === 'more'}
         ref={ref}
         aria-labelledby={id}
         aria-busy={pending}

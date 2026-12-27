@@ -20,6 +20,8 @@ class FavoriteController extends Controller
             ->with('offer.service.category:id,name', 'offer.vendor:id,first_name,last_name')
             ->latest('id')->paginate(9)->through(fn (Favorite $favorite) => $favorite->offer);
 
+        app(\App\Services\Customer\CustomerSchedule::class)->markToday($favorites->getCollection(), $request->user());
+
         return OfferResource::collection($favorites)->response()->header('Cache-Control', 'no-store, private');
     }
 

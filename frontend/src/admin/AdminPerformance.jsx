@@ -1,3 +1,4 @@
+import AnimatedValue from '../shared/AnimatedValue'
 import adminOverviewStyles from './admin-overview.module.css'
 import adminStyles from './admin.module.css'
 import recordsStyles from './shared/records.module.css'
@@ -36,7 +37,7 @@ export default function AdminPerformance({ onSessionExpired }) {
   const seconds = stats?.average_acceptance_seconds
   const acceptance = seconds == null ? '—' : number.format(seconds < 60 ? seconds : seconds / 60) + ' ' + t(seconds < 60 ? 'sec' : 'min')
   const tiles = [
-    ['Completed bookings', report ? number.format(stats?.completed_bookings ?? 0) : '—', 'bookings'],
+    ['Completed bookings', report ? <AnimatedValue value={stats?.completed_bookings ?? 0} format={number.format} /> : '—', 'bookings'],
     ['Platform commission', money(report ? seriesTotal(report.earnings_daily[region] ?? {}, report.current_start, days) : null), 'wallet'],
     ['Average quick repair acceptance time', acceptance, 'applications'],
     ['Quick repairs that expired without acceptance', stats?.expired_share == null ? '—' : percent.format(stats.expired_share), 'tool'],
@@ -84,7 +85,7 @@ export default function AdminPerformance({ onSessionExpired }) {
       <DashboardComparisonChart report={report} daily={daily} days={days} title={moneyLabel} area={governorate}
         footer={<footer className={adminOverviewStyles['admin-performance-periods']}>
           <dl>
-            <div><dt>{t('Current period')}</dt><dd><bdi>{money(current)}</bdi></dd><dd>{period(report.current_start)}</dd></div>
+            <div><dt>{t('Current period')}</dt><dd><bdi><AnimatedValue value={current} format={money} /></bdi></dd><dd>{period(report.current_start)}</dd></div>
             <div><dt>{t('Previous period')}</dt><dd><bdi>{money(previous)}</bdi></dd><dd>{period(report.previous_start)}</dd></div>
           </dl>
           <Link className={`${adminOverviewStyles['comparison-wallet-link']} ${comparisonDashboardStyles['comparison-wallet-link']} ${vendorOverviewStyles['comparison-wallet-link']}`} to="/admin/admin-wallet">{t('View wallet transactions')}</Link>

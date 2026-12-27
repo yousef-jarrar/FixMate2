@@ -37,3 +37,7 @@
   .booking-invoice .invoice-pay { display: none; }
   .invoice-head { print-color-adjust: exact; }
 }
+
+.payment-form { margin-top:.9rem; }
+.payment-panel .payment-submit { min-height:46px; border:0; border-radius:.75rem; background:var(--tekram-primary); color:var(--tekram-on-primary); font-weight:800; cursor:pointer; }
+.payment-panel .payment-submit:disabled { opacity:.6; cursor:wait; }

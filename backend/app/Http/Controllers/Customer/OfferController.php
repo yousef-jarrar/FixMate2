@@ -20,10 +20,11 @@ class OfferController extends Controller
         $today = now(Booking::SCHEDULE_TIMEZONE);
 
         $listing = $this->offers()->findOrFail($offer);
-        $next = $schedule->nextSlot($request->user(), $listing);
+        $dates = $schedule->availableDates($request->user(), $listing);
 
         return (new OfferResource($listing))->additional([
-            'next_available_date' => $next['date'] ?? null,
+            'available_dates' => $dates,
+            'next_available_date' => $dates[0] ?? null,
             'first_date' => $today->toDateString(),
             'last_date' => $today->copy()->addDays(CustomerSchedule::DAYS_AHEAD)->toDateString(),
             'saved' => Favorite::where('customer_id', $request->user()->id)->where('vendor_service_id', $offer)->exists(),

@@ -1,3 +1,5 @@
+import CardSkeleton from '../shared/CardSkeleton'
+import HomeStatistics from './HomeStatistics'
 import quickRepairStyles from '../customer/quick-repair.module.css'
 import homeMaintenanceHouseStyles from './home-maintenance-house.module.css'
 import siteStyles from './site.module.css'
@@ -12,7 +14,6 @@ import HomeTechnicians from './HomeTechnicians'
 import NearViewportImage from './NearViewportImage'
 import staticImage from '../shared/staticImage'
 import HomeTour from './HomeTour'
-import { homeQuestions } from './siteQuestions'
 import homeSectionsStyles from './home-sections.module.css'
 
 const steps = [
@@ -31,13 +32,14 @@ export default function HomePage() {
 
   return (
     <>
-      <HomeTour resume={state?.resume} />
+      <HomeTour categories={categories} resume={state?.resume} />
+      {home.data?.statistics && <HomeStatistics statistics={home.data.statistics} />}
       <section className={`${siteStyles['site-wrap']} ${siteStyles['site-section']} ${homeMaintenanceHouseStyles['site-home-categories']} ${homeSectionsStyles['site-home-categories']} ${siteStyles['site-home-categories']}`} aria-labelledby="site-categories">
         <div className={`${quickRepairStyles['site-section-heading']} ${homeMaintenanceHouseStyles['site-section-heading']} ${siteStyles['site-section-heading']}`}>
           <h2 id="site-categories">{t('Choose the type of maintenance')}</h2>
           <Link className={`${siteStyles['site-button']} ${homeMaintenanceHouseStyles['home-maintenance-all']}`} data-site-button="" to="/categories">{t('See all categories')} <AdminIcon name="next" size={17} /></Link>
         </div>
-        {home.status === 'loading' && <p role="status">{t('Loading categories.')}</p>}
+        {home.status === 'loading' && <CardSkeleton count={2} label={t('Loading categories.')} />}
         {home.status === 'error' && <p role="status">{t('Categories are temporarily unavailable.')}</p>}
         {home.status === 'ready' && categories.length === 0 && <p>{t('No categories are available yet.')} <Link className={`${siteStyles['site-text-link']} ${techniciansStyles['site-text-link']}`} to="/contact">{t('Contact support')}</Link></p>}
         {categories.length > 0 && <HomeMaintenanceHouse categories={categories} />}
@@ -68,14 +70,7 @@ export default function HomePage() {
           </li>)}</ol>
         </div>
       </section>
-      <section className={`${siteStyles['site-wrap']} ${siteStyles['site-section']} ${homeSectionsStyles['site-home-faq']}`}>
-        <h2>{t('Frequently asked questions')}</h2>
-        <div className={`${homeSectionsStyles['site-faq']} ${siteStyles['site-faq']}`}>{homeQuestions.map(([question, answer]) => <details key={question} name="home-booking-faq">
-          <summary>{t(question)} <AdminIcon name="plus" size={18} /></summary><p>{t(answer)}</p>
-        </details>)}
-          {!checking && (!user || user.role === 'customer') && <div className={homeSectionsStyles['site-home-join']}><strong>{t('Do you work in maintenance?')}</strong><Link className={`${siteStyles['site-text-link']} ${techniciansStyles['site-text-link']}`} to="/become-vendor">{t('Apply to join')} <AdminIcon name="next" size={17} /></Link></div>}
-        </div>
-      </section>
+      {!checking && (!user || user.role === 'customer') && <div className={[siteStyles['site-wrap'], homeSectionsStyles['site-home-join']].join(' ')}><strong>{t('Do you work in maintenance?')}</strong><Link className={`${siteStyles['site-text-link']} ${techniciansStyles['site-text-link']}`} to="/become-vendor">{t('Apply to join')} <AdminIcon name="next" size={17} /></Link></div>}
     </>
   )
 }

@@ -46,6 +46,13 @@ export default function LocationMap({ position, offers, onPick, areaCenter, pinL
     return () => { active = false; map?.remove() }
   }, [])
 
+  useEffect(() => {
+    if (!view) return
+    const observer = new ResizeObserver(() => view.map.invalidateSize({ animate: false }))
+    observer.observe(element.current)
+    return () => observer.disconnect()
+  }, [view])
+
   const selectedLabel = pinLabel || t('Visit location pinned')
   useEffect(() => {
     if (!view) return
@@ -58,13 +65,19 @@ export default function LocationMap({ position, offers, onPick, areaCenter, pinL
       caption.textContent = selectedLabel
       L.circleMarker(position, { color: '#154c36', radius: 10 }).addTo(markers).bindTooltip(caption)
     }
+    let delay = 0
     for (const offer of offers ?? []) {
       if (offer.latitude == null || offer.longitude == null) continue
       const point = [offer.latitude, offer.longitude]
       locations.push(point)
       const caption = document.createElement('span')
       caption.textContent = offer.technician
-      L.circleMarker(point, { color: '#166692', radius: 8 }).addTo(markers).bindTooltip(caption)
+      const marker = L.circleMarker(point, { color: '#10444b', fillColor: '#ff853c', fillOpacity: .9, radius: 8 })
+        .addTo(markers).bindTooltip(caption)
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        marker.getElement()?.animate([{ opacity: 0 }, { opacity: 1 }], { delay, duration: 340, fill: 'backwards' })
+        delay = Math.min(950, delay + 110)
+      }
     }
     if (locations.length > 1) map.fitBounds(locations, { padding: [22, 22], maxZoom: 14 })
     else if (position) map.setView(position, Math.max(map.getZoom(), 16))

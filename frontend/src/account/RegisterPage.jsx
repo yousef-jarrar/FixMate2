@@ -4,6 +4,8 @@ import { useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import useAdminQuery from '../admin/useAdminQuery'
 import { registerAccount } from '../api/auth'
+import PasswordField from './PasswordField'
+import AdminIcon from '../admin/shared/AdminIcon'
 import AccountEntryArtwork from './AccountEntryArtwork'
 import { TechnicianApplicationFields } from './TechnicianApplicationForm'
 import authStyles from '../App.module.css'
@@ -103,19 +105,30 @@ export default function RegisterPage() {
 
   return (
     <div className={`${siteStyles['site-wrap']} ${accountEntryStyles['account-entry']}`} dir={direction} lang={language}>
-      <AccountEntryArtwork />
+      <AccountEntryArtwork register />
       <section className={`${authStyles['auth-card']} ${accountEntryStyles['auth-card']} ${siteStyles['auth-card']}`} aria-busy={saving}>
         <h1>{t('Create an account')}</h1>
         {error && <p className={`${authStyles['auth-error']} ${accountEntryStyles['auth-error']}`} role="alert">{t(error)}</p>}
         <form onSubmit={submit} className={accountEntryStyles['account-entry-grid']}>
+          <fieldset className={accountEntryStyles.roles}>
+            <legend>{t('Account type')}</legend>
+            {['customer', technician].map(type => (
+              <label key={type}>
+                <input type="radio" name="account_type" value={type} checked={accountType === type} onChange={chooseAccountType} {...errorProps('account_type')} />
+                <AdminIcon name={type === technician ? 'tool' : 'home'} size={19} />
+                {type === technician ? (language === 'ar' ? 'فني' : 'Technician') : t('Customer')}
+              </label>
+            ))}
+            {fieldError('account_type')}
+          </fieldset>
           {fields.map(({ label, name, ...attributes }) => (
             <label key={name}>
               {t(label)}
-              <input name={name} {...attributes} {...errorProps(name)} required />
+              <input name={name} dir={attributes.type ? 'ltr' : undefined} {...attributes} {...errorProps(name)} required />
               {fieldError(name)}
             </label>
           ))}
-          <label>
+          <label className={accountEntryStyles.compact}>
             {t('City')}
             <select name="location" autoComplete="address-level2" required disabled={cities.status !== 'ready'} {...errorProps('location')}>
               <option value="">{t(cities.status === 'loading' ? 'Loading cities…' : 'Select a city')}</option>
@@ -124,12 +137,12 @@ export default function RegisterPage() {
             {fieldError('location')}
             {['error', 'forbidden'].includes(cities.status) && <button type="button" onClick={cities.retry}>{t('Reload cities')}</button>}
           </label>
-          <label>
+          <label className={accountEntryStyles.compact}>
             {t('Area')}
             <input name="area" autoComplete="address-level3" maxLength={100} {...errorProps('area')} />
             {fieldError('area')}
           </label>
-          <label>
+          <label className={accountEntryStyles.compact}>
             {t('Gender')}
             <select name="gender" required {...errorProps('gender')}>
               <option value="">{t('Select')}</option>
@@ -138,32 +151,20 @@ export default function RegisterPage() {
             </select>
             {fieldError('gender')}
           </label>
-          <label>
-            {t('Account type')}
-            <select name="account_type" required value={accountType} onChange={chooseAccountType} {...errorProps('account_type')}>
-              <option value="customer">{t('Regular user')}</option>
-              <option value={technician}>{t('Technician')}</option>
-            </select>
-            {fieldError('account_type')}
-          </label>
           {accountType === technician && <div className={`${accountEntryStyles['account-entry-wide']} ${accountEntryStyles['account-entry-status']}`}>
             <span>{t(application ? 'Technician details added.' : 'Technician details required.')}</span>
             <button type="button" className={accountEntryStyles['account-entry-secondary']} onClick={() => dialog.current.showModal()}>{t('Edit technician details')}</button>
           </div>}
-          <label>
-            {t('Password')}
-            <input name="password" type="password" autoComplete="new-password" minLength={8} maxLength={72} required {...errorProps('password')} aria-describedby={errors.password ? 'register-password-error register-password-hint' : 'register-password-hint'} />
+          <PasswordField label={t('Password')} name="password" autoComplete="new-password" minLength={8} maxLength={72} required {...errorProps('password')} aria-describedby={errors.password ? 'register-password-error register-password-hint' : 'register-password-hint'}>
             <small id="register-password-hint">{t('Use at least 8 characters.')}</small>
             {fieldError('password')}
-          </label>
-          <label>
-            {t('Confirm password')}
-            <input name="password_confirmation" type="password" autoComplete="new-password" minLength={8} maxLength={72} required {...errorProps('password_confirmation')} />
+          </PasswordField>
+          <PasswordField label={t('Confirm password')} name="password_confirmation" autoComplete="new-password" minLength={8} maxLength={72} required {...errorProps('password_confirmation')}>
             {fieldError('password_confirmation')}
-          </label>
+          </PasswordField>
           <button className={`${siteStyles['site-button']} ${accountEntryStyles['account-entry-wide']}`} data-site-button="" type="submit" disabled={saving || cities.status !== 'ready'}>{t(saving ? 'Creating account…' : 'Create account')}</button>
         </form>
-        <Link className={`${authStyles['auth-link']} ${accountEntryStyles['auth-link']}`} to="/login" state={state}>{t('Back to sign in')}</Link>
+        <p className={accountEntryStyles.switcher}>{t('Already have an account?')} <Link className={`${authStyles['auth-link']} ${accountEntryStyles['auth-link']}`} to="/login" state={state}>{t('Sign in')}</Link></p>
       </section>
       <dialog ref={dialog} className={`${authStyles['auth-card']} ${accountEntryStyles['auth-card']} ${siteStyles['auth-card']} ${accountEntryStyles['account-entry-dialog']}`} aria-labelledby="technician-signup-title"
         onCancel={event => { event.preventDefault(); cancelApplication() }}>

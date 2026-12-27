@@ -1,8 +1,10 @@
+import RequestClock from './RequestClock'
+import { Radar } from './RepairSignal'
 import siteStyles from '../site/site.module.css'
 import techniciansStyles from '../site/technicians.module.css'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { bookingUrls, requestQuickRepair } from '../api/bookings'
+import { bookingUrls, requestQuickRepair, stopQuickRepair } from '../api/bookings'
 import AdminIcon from '../admin/shared/AdminIcon'
 import useAdminQuery from '../admin/useAdminQuery'
 import useAuth from '../useAuth'
@@ -46,16 +48,21 @@ function QuickRepair() {
   const [offers, setOffers] = useState(null)
   const [quotedFee, setQuotedFee] = useState(null)
   const [busy, setBusy] = useState(false)
+  const stopPending = useRef(false)
+  const [stopping, setStopping] = useState(false)
+  const [stoppedId, setStoppedId] = useState(null)
+  const [stopError, setStopError] = useState('')
   const [receipt, setReceipt] = useState(null)
   const [error, setError] = useState('')
   const locale = language === 'ar' ? 'ar-JO' : 'en-JO'
   const money = new Intl.NumberFormat(locale, { style: 'currency', currency: 'JOD', minimumFractionDigits: 2, maximumFractionDigits: 2 })
   const clock = new Intl.DateTimeFormat(locale, { timeZone: 'Asia/Amman', dateStyle: 'medium', timeStyle: 'short' })
   const distance = new Intl.NumberFormat(locale, { maximumFractionDigits: 1, style: 'unit', unit: 'kilometer' })
-  const activeRequest = receipt && receipt.snapshot === history.latestData ? receipt : history.latestData?.active_request
+  const currentRequest = receipt && receipt.snapshot === history.latestData ? receipt : history.latestData?.active_request
+  const activeRequest = currentRequest?.id === stoppedId ? null : currentRequest
   const activeRequestId = activeRequest?.id
   const hasUnpaid = history.latestData?.data.some(item => item.booking?.awaiting_deposit)
-  const canSend = !busy && !activeRequest
+  const canSend = !busy && !stopping && !activeRequest
   const responseMinutes = options.data?.response_minutes
 
   useEffect(() => {
@@ -90,6 +97,29 @@ function QuickRepair() {
     setAddressLabel(label)
   }, [])
 
+  async function stopSearch(id) {
+    setStopping(true)
+    setStopError('')
+    if (!id) {
+      // Wait for the POST to return its ID so the server also closes the request.
+      stopPending.current = true
+      return
+    }
+    try {
+      await stopQuickRepair(id)
+      setStoppedId(id)
+      setReceipt(null)
+      setOffers(null)
+    } catch (failure) {
+      const status = failure.response?.status
+      if ([401, 419].includes(status)) expireSession()
+      else setStopError(status === 409 ? 'This request has already closed. Check its status below.' : 'Could not confirm the stop. Check the request status.')
+    } finally {
+      setStopping(false)
+      refreshHistory()
+    }
+  }
+
   async function sendRequest(event) {
     event.preventDefault()
     if (!canSend || !form.current?.reportValidity() || !options.data) return
@@ -103,6 +133,7 @@ function QuickRepair() {
     setError('')
     setOffers(null)
     setReceipt(null)
+    setStopError('')
     setBusy(true)
     try {
       const data = await requestQuickRepair({
@@ -112,6 +143,10 @@ function QuickRepair() {
       })
       clearVisit()
       setReceipt({ id: data.id, expires_at: data.expires_at, snapshot: history.latestData })
+      if (stopPending.current) {
+        await stopSearch(data.id)
+        return
+      }
       setQuotedFee(data.rapid_fee)
       setOffers(data.data)
       if (params.has('page')) setParams(previous => { previous.delete('page'); return previous })
@@ -135,14 +170,26 @@ function QuickRepair() {
         setError(Object.values(response?.data?.errors ?? {}).flat()[0] || response?.data?.message || 'Could not complete the request.')
       }
     } finally {
+      stopPending.current = false
+      setStopping(false)
       setBusy(false)
     }
   }
 
-  const requestBlock = activeRequest && <p className={quickRepairStyles['quick-send-note']} role="status">
-    {t('You already have an active quick repair request.')} <bdi>#{activeRequest.id}</bdi>
-    {' '}<a className={siteStyles['site-text-link']} href="#quick-history">{t('View request status')}</a>
-  </p>
+  const waitingInResults = !busy && receipt && activeRequestId === receipt.id
+  const stopButton = <button type="button" className={quickRepairStyles.stopSearch} disabled={stopping}
+    onClick={() => stopSearch(busy ? null : activeRequestId)}>
+    <span aria-hidden="true" />{t(stopping ? 'Stopping…' : 'Stop search')}
+  </button>
+  const requestBlock = (busy || activeRequest) && <div className={quickRepairStyles['quick-send-note']} role="status">
+    {!waitingInResults && <Radar />}
+    {!busy && activeRequest && <RequestClock key={activeRequest.id} deadline={activeRequest.expires_at} minutes={responseMinutes} refresh={refreshHistory} />}
+    <span>{busy ? t(targetId ? 'Checking availability…' : 'Searching and sending request…') : <>
+      {t('Waiting for a technician')} <bdi>#{activeRequest.id}</bdi>
+      {' '}<a className={siteStyles['site-text-link']} href="#quick-history">{t('View request status')}</a>
+    </>}</span>
+    {!waitingInResults && stopButton}
+  </div>
   const locationError = error === 'Pin the visit location before sending your request.'
   const requestError = error && !locationError && <p className={quickRepairStyles['quick-alert']} role="alert">{t(error)}</p>
 
@@ -215,7 +262,7 @@ function QuickRepair() {
         <QuickRepairAddressSearch key={area} area={area} busy={busy} onPick={pick} />
         {area && !position && areaView && !areaView.center && <p role="status">{t('Could not find the area on the map. Search for a street or place the pin manually.')}</p>}
         {area && !position && areaView && areaView.center?.approximate && <p role="status">{t('Showing the surrounding area. Search for your street or place the pin on the map.')}</p>}
-        <LocationMap position={position} offers={offers} onPick={busy ? undefined : pick} areaCenter={areaView?.center} pinLabel={addressLabel} />
+        <LocationMap position={position} offers={activeRequestId && activeRequestId === receipt?.id ? offers : null} onPick={busy ? undefined : pick} areaCenter={areaView?.center} pinLabel={addressLabel} />
         <div className={quickRepairStyles['quick-map-actions']}>
           <LocationButton onLocate={pick} disabled={Boolean(busy)} />
           <span data-pinned={Boolean(position)}><AdminIcon name={position ? 'check' : 'pin'} size={17} />{t(position ? 'Visit location pinned' : 'Pin a location to start searching')}</span>
@@ -231,9 +278,11 @@ function QuickRepair() {
     </section>}
     <section className={`${quickRepairStyles['quick-card']} quick-results`} aria-live="polite">
       <h2 className={quickRepairStyles['quick-step']} ref={results} tabIndex={-1}><span aria-hidden="true">3</span>{t('Track your quick repair request')}</h2>
-      {receipt && <p className={quickRepairStyles['quick-success']} role="status">{t('Request sent. Follow its status under Quick repair requests.')} <bdi>#{receipt.id}</bdi></p>}
-      {!targetId && !offers && !activeRequest && <p>{t('Technicians who receive the request will appear here, closest first.')}</p>}
-      {offers && <div className={quickRepairStyles['quick-offers']}>{offers.map(offer => <article key={offer.id}>
+      {stoppedId && !activeRequest && !busy && !error && <p role="status">{t('Search stopped')} <bdi>#{stoppedId}</bdi></p>}
+      {stopError && <p role="alert" className={quickRepairStyles['quick-alert']}>{t(stopError)}</p>}
+      {waitingInResults && <div className={quickRepairStyles['quick-success']} role="status"><Radar /><span>{t('Request sent. Follow its status under Quick repair requests.')} <bdi>#{receipt.id}</bdi></span>{stopButton}</div>}
+      {!targetId && !busy && !offers && !activeRequest && <p>{t('Technicians who receive the request will appear here, closest first.')}</p>}
+      {offers && activeRequestId === receipt?.id && <div className={quickRepairStyles['quick-offers']}>{offers.map(offer => <article key={offer.id}>
           {offer.image_url ? <img className={quickRepairStyles['quick-match-icon']} src={offer.image_url} alt="" />
             : <span className={quickRepairStyles['quick-match-icon']}><AdminIcon name="tool" /></span>}
           <div><Link className={`${siteStyles['site-text-link']} ${techniciansStyles['site-text-link']}`} to={offer.technician_url}><bdi>{offer.technician}</bdi></Link>

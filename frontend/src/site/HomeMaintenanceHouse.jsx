@@ -1,10 +1,7 @@
-import siteStyles from './site.module.css'
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
 import AdminIcon from '../admin/shared/AdminIcon'
 import useSiteLanguage from '../shared/useSiteLanguage'
-import NearViewportImage from './NearViewportImage'
-import serviceImage from './serviceImages'
+import { SiteCategoryCard } from './SiteCategoryGrid'
 import house from './maintenance-house.svg'
 import homeMaintenanceHouseStyles from './home-maintenance-house.module.css'
 
@@ -49,18 +46,7 @@ export default function HomeMaintenanceHouse({ categories }) {
     </div>
 
     <div className={homeMaintenanceHouseStyles['home-maintenance-preview']} aria-live="polite">
-      <article key={selected.id} className={homeMaintenanceHouseStyles['home-maintenance-card']}>
-        <NearViewportImage src={selected.image_url || serviceImage(selected.name)} width={640} height={346} />
-        <div className={homeMaintenanceHouseStyles['home-maintenance-copy']}>
-          <div>
-            <h3><bdi>{selected.name}</bdi></h3>
-            {selected.description && <p><bdi>{selected.description}</bdi></p>}
-          </div>
-          <Link className={siteStyles['site-button']} data-site-button="" to={'/services?category=' + selected.id}>
-            {t('View services')} <AdminIcon name="next" size={18} />
-          </Link>
-        </div>
-      </article>
+      <SiteCategoryCard key={selected.id} item={selected} featured />
     </div>
   </div>
 }

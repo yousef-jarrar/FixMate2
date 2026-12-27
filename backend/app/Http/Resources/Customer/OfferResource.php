@@ -23,6 +23,7 @@ class OfferResource extends JsonResource
             'areas' => $this->vendor->relationLoaded('vendorProfile') ? JordanAreas::labels($this->vendor->vendorProfile?->service_areas ?? []) : [],
             'price' => $this->price,
             'rating' => $this->rating === null ? null : round((float) $this->rating, 1),
+            'available_today' => $this->when(isset($this->available_today), (bool) $this->available_today),
             'duration_minutes' => $this->resource->durationMinutes(),
         ];
     }

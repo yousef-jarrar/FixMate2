@@ -171,3 +171,8 @@
   .comparison-map-canvas svg { block-size: clamp(10rem, 47vw, 13rem); }
   .comparison-plot { --track-min: 9.375rem; }
 }
+
+@media (prefers-reduced-motion:no-preference) {
+  .comparison-bar-track > span { transform-origin:center bottom; animation:grow .55s ease-out; transition:height .36s ease; }
+}
+@keyframes grow { from { transform:scaleY(0); } }

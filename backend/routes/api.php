@@ -123,6 +123,8 @@ Route::prefix('site')->name('api.site.')->group(function () {
 
 Route::prefix('customer')->name('api.customer.')->middleware(['auth:sanctum', ActiveCustomer::class])->group(function () {
     Route::get('profile', [ProfileController::class, 'show'])->name('profile.show');
+    Route::get('profile/overview', [ProfileController::class, 'overview'])->name('profile.overview');
+    Route::put('profile/password', [ProfileController::class, 'password'])->middleware('throttle:5,1,customer-password:')->name('profile.password');
     Route::post('profile', [ProfileController::class, 'update'])->middleware('throttle:10,1,profile-update:')->name('profile.update');
     Route::get('profile/photo', [ProfileController::class, 'photo'])->name('profile.photo');
     Route::get('offers', [PublicOfferController::class, 'index'])->name('offers.index');
@@ -151,6 +153,7 @@ Route::prefix('customer')->name('api.customer.')->middleware(['auth:sanctum', Ac
     Route::post('dispatch/nearby', [CustomerDispatchController::class, 'nearby'])->middleware('throttle:30,1,dispatch-search:')->name('dispatch.nearby');
     Route::get('dispatch', [CustomerDispatchController::class, 'index'])->name('dispatch.index');
     Route::post('dispatch', [CustomerDispatchController::class, 'store'])->middleware('throttle:5,1,dispatch-create:')->name('dispatch.store');
+    Route::post('dispatch/{rapid}/cancel', [CustomerDispatchController::class, 'cancel'])->whereNumber('rapid')->name('dispatch.cancel');
     Route::delete('dispatch/{rapid}', [CustomerDispatchController::class, 'destroy'])->whereNumber('rapid')->name('dispatch.destroy');
     Route::put('favorites/{offer}', [FavoriteController::class, 'update'])->whereNumber('offer')->name('favorites.update');
 });

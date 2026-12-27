@@ -161,7 +161,7 @@ export default function SiteLayout() {
   </Suspense>
 
   return (
-    <div data-site-shell="" data-site-home={isHome ? '' : undefined} data-home-theme={theme} lang={language} dir={direction}>
+    <div data-site-shell="" data-customer-site="" data-site-home={isHome ? '' : undefined} data-home-theme={theme} lang={language} dir={direction}>
       <a className={siteStyles['site-skip']} href="#site-main">{t('Skip to main content')}</a>
       <div className={siteStyles['site-home-utility']}><div className={siteStyles['site-wrap']}>
         <span><span aria-hidden="true">◈</span> {t('Home maintenance in Jordan')}</span>

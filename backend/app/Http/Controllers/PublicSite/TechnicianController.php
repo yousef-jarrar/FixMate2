@@ -55,8 +55,15 @@ class TechnicianController extends Controller
                 }
             })
             ->orderBy('first_name')->orderBy('last_name')->orderBy('id')
-            ->paginate(9, ['id', 'first_name', 'last_name', 'location', 'profile_image']);
-        $technicians->through(fn (User $vendor) => $this->summary($vendor, $images));
+            ->select(['id', 'first_name', 'last_name', 'location', 'profile_image'])
+            ->addSelect(['rating' => Review::publishedTechnicianReviews()
+                ->whereColumn('reviews.reviewed_user_id', 'users.id')->selectRaw('AVG(rating)')])
+            ->paginate(9);
+        $highlights = app(\App\Services\TechnicianHighlights::class)->forVendors($technicians->getCollection()->pluck('id'));
+        $technicians->through(fn (User $vendor) => $this->summary($vendor, $images) + $highlights[$vendor->id] + [
+            'approved' => $vendor->vendorProfile?->application_status === 'approved',
+            'rating' => $vendor->rating === null ? null : round((float) $vendor->rating, 1),
+        ]);
 
         return response()->json($technicians->toArray() + ['trades' => TechnicianTrades::options()]);
     }
@@ -75,9 +82,12 @@ class TechnicianController extends Controller
         $projects = PortfolioProject::where('vendor_id', $vendor->id)->where('is_active', true)
             ->with(['images' => fn ($query) => $query->where('is_active', true)->orderBy('id')])->latest('id')->limit(8)->get();
 
+        $listings = $offers->with('service.category:id,name', 'vendor:id,first_name,last_name')->limit(9)->get();
+        app(\App\Services\Customer\CustomerSchedule::class)->markToday($listings, request()->user('web'));
+
         return response()->json($this->summary($vendor, $images) + [
             'areas' => JordanAreas::labels($vendor->vendorProfile?->service_areas ?? []),
-            'offers' => OfferResource::collection($offers->with('service.category:id,name', 'vendor:id,first_name,last_name')->limit(9)->get()),
+            'offers' => OfferResource::collection($listings),
             'rating' => $reviews->avg('rating'),
             'reviews' => $reviews->latest('id')->paginate(8, ['id', 'rating', 'comment', 'created_at']),
             'projects' => $projects->map(fn (PortfolioProject $project) => $project->only(['id', 'name', 'description']) + [

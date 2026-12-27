@@ -1,3 +1,4 @@
+import AnimatedValue from './AnimatedValue'
 import adminOverviewStyles from '../admin/admin-overview.module.css'
 import adminStyles from '../admin/admin.module.css'
 import recordsStyles from '../admin/shared/records.module.css'
@@ -70,14 +71,14 @@ export default function ComparisonDashboard({ endpoint, collectionsLabel, earnin
         <dl className={`${comparisonDashboardStyles['comparison-metrics']} ${vendorOverviewStyles['comparison-metrics']}`}>
           <div>
             <dt>{moneyLabel}</dt>
-            <dd aria-live={compact ? 'polite' : undefined}>{report ? <bdi>{dashboardMoney(currentTotal, language)} {t('JOD')}</bdi> : '–'}</dd>
+            <dd aria-live={compact ? 'polite' : undefined}>{report ? <bdi><AnimatedValue value={currentTotal} format={amount => dashboardMoney(amount, language)} /> {t('JOD')}</bdi> : '–'}</dd>
             <dd>{period(report?.current_start)}</dd>
             {compact && report && <dd className={vendorOverviewStyles['comparison-previous-value']}>
               {t('Previous period')} · <bdi>{dashboardMoney(previousTotal, language)} {t('JOD')}</bdi>
             </dd>}
           </div>
           {!compact && <div><dt>{t('Previous period')}</dt><dd>{report ? <bdi>{dashboardMoney(previousTotal, language)} {t('JOD')}</bdi> : '–'}</dd><dd>{period(report?.previous_start)}</dd></div>}
-          {metrics.map(([name, value]) => <div key={name}><dt>{t(name)}</dt><dd><bdi>{value == null ? '–' : number.format(value)}</bdi></dd></div>)}
+          {metrics.map(([name, value]) => <div key={name}><dt>{t(name)}</dt><dd><bdi>{value == null ? '–' : <AnimatedValue value={value} format={number.format} />}</bdi></dd></div>)}
         </dl>
         {!compact && walletLink}
       </section>
@@ -101,7 +102,7 @@ export default function ComparisonDashboard({ endpoint, collectionsLabel, earnin
         <section className={`${adminStyles['dashboard-panel']} ${comparisonDashboardStyles['comparison-operations']}`} data-dashboard-panel="" aria-labelledby="comparison-operations-title">
           <header className={adminStyles['dashboard-panel-heading']} data-dashboard-panel-heading=""><h2 id="comparison-operations-title">{t('Needs attention')}</h2></header>
           <ul>
-            {operations.map(([name, value, url]) => <li key={name}><Link to={url}><span>{t(name)}</span><strong>{value == null ? '–' : number.format(value)}</strong></Link></li>)}
+            {operations.map(([name, value, url]) => <li key={name}><Link to={url}><span>{t(name)}</span><strong>{value == null ? '–' : <AnimatedValue value={value} format={number.format} />}</strong></Link></li>)}
           </ul>
         </section>
       </>}

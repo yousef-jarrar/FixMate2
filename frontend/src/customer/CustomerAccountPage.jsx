@@ -1,94 +1,110 @@
-import { useState } from 'react'
-import { Link, useOutletContext } from 'react-router-dom'
-import { saveCustomerProfile } from '../api/profiles'
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import AdminIcon from '../admin/shared/AdminIcon'
+import useAdminQuery from '../admin/useAdminQuery'
+import { profileUrls } from '../api/profiles'
 import useAuth from '../useAuth'
 import useSiteLanguage from '../shared/useSiteLanguage'
+import { useFavoriteList, useNotificationList } from '../shared/useAccountQuery'
+import ConversationLink from '../shared/ConversationLink'
+import BookingTimeline from '../shared/BookingTimeline'
+import BookingCallLink from '../shared/BookingCallLink'
+import { formatBookingAppointment } from '../shared/bookingAppointment'
 import CustomerQueryState from './CustomerQueryState'
-import adminStyles from '../admin/admin.module.css'
-import recordsStyles from '../admin/shared/records.module.css'
-import siteStyles from '../site/site.module.css'
-import techniciansStyles from '../site/technicians.module.css'
-import vendorAvailabilityStyles from '../vendor/vendor-availability.module.css'
+import CardSkeleton from '../shared/CardSkeleton'
+import styles from './profile.module.css'
 
-const fields = [
-  ['first_name', 'First name', 'text', 'given-name'],
-  ['last_name', 'Last name', 'text', 'family-name'],
-  ['email', 'Email', 'email', 'email'],
-  ['phone', 'Phone number', 'tel', 'tel'],
-  ['location', 'City', 'text', 'address-level2'],
-  ['area', 'Area', 'text', 'address-level3'],
-]
-
-function ProfileForm({ profile, onSaved }) {
-  const { t } = useSiteLanguage()
-  const { expireSession, updateUser } = useAuth()
-  const [details, setDetails] = useState(profile)
-  const [email, setEmail] = useState(profile.email)
-  const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState('')
-  const [errors, setErrors] = useState({})
-  const emailChanged = email.trim().toLowerCase() !== details.email.toLowerCase()
-
-  async function submit(event) {
-    event.preventDefault()
-    const form = event.currentTarget
-    setBusy(true)
-    setMessage('')
-    setErrors({})
-    try {
-      const fields = new FormData(form)
-      if (!fields.get('photo')?.size) fields.delete('photo')
-      const updated = await saveCustomerProfile(fields)
-      if (!updated?.email) throw new Error('Unexpected profile response.')
-      setDetails(updated)
-      setEmail(updated.email)
-      onSaved(updated)
-      updateUser({ first_name: updated.first_name, last_name: updated.last_name, email: updated.email, profile_photo_url: updated.photo_url })
-      form.elements.photo.value = ''
-      setMessage('Profile updated.')
-    } catch (failure) {
-      const response = failure.response
-      if ([401, 419].includes(response?.status)) expireSession()
-      else setErrors(response?.data?.errors ?? { form: ['Could not save your profile.'] })
-    } finally {
-      setBusy(false)
+function Metrics({ summary }) {
+  const { language, t } = useSiteLanguage()
+  const favorites = useFavoriteList()
+  const [progress, setProgress] = useState(1)
+  useEffect(() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let frame
+    const start = performance.now()
+    function step(now) {
+      const fraction = Math.min(1, Math.max(0, (now - start) / 650))
+      setProgress(1 - (1 - fraction) ** 3)
+      if (fraction < 1) frame = requestAnimationFrame(step)
     }
-  }
+    frame = requestAnimationFrame(step)
+    const timer = setTimeout(() => { cancelAnimationFrame(frame); setProgress(1) }, 850)
+    return () => { clearTimeout(timer); cancelAnimationFrame(frame) }
+  }, [])
+  const cards = [
+    ['Total bookings', summary.bookings, 'bookings', '/profile/bookings'],
+    ['Completed visits', summary.completed, 'check'],
+    ['Favorites', favorites.data?.meta?.total, 'heart', '/profile/favorites'],
+    ['Quick repair requests', summary.rapid, 'tool', '/nearby#quick-history'],
+  ]
+  return <div className={styles.stats}>{cards.map(([label, value, icon, path]) => {
+    const content = <><span><AdminIcon name={icon} size={21} /></span><div>{t(label)}
+      <strong>{value == null ? '—' : Math.round(value * progress).toLocaleString(language + '-JO')}</strong></div></>
+    return path ? <Link key={label} to={path}>{content}</Link> : <div key={label}>{content}</div>
+  })}</div>
+}
 
-  return <form className={`${adminStyles['dashboard-panel']} ${recordsStyles['admin-record-form']} ${vendorAvailabilityStyles['admin-record-form']} site-account-form`} data-dashboard-panel="" onSubmit={submit} aria-busy={busy}>
-    <div className={siteStyles['site-profile-photo']}>
-      {details.photo_url ? <img src={details.photo_url} alt="" /> : <span aria-hidden="true">{details.first_name[0]}</span>}
-      <label className={recordsStyles['admin-record-field']} data-admin-record-field="">{t('Profile photo')}
-        <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" disabled={busy} />
-        {errors.photo && <small role="alert">{errors.photo[0]}</small>}
-      </label>
-    </div>
-    <div className={siteStyles['site-profile-fields']}>
-      {fields.map(([name, label, type, autoComplete]) => <label className={recordsStyles['admin-record-field']} data-admin-record-field="" key={name}>{t(label)}
-        <input name={name} type={type} autoComplete={autoComplete} maxLength={name === 'email' ? 255 : 100} disabled={busy} required
-          {...(name === 'email' ? { value: email, onChange: event => setEmail(event.target.value) } : { defaultValue: details[name] ?? '' })} />
-        {errors[name] && <small role="alert">{errors[name][0]}</small>}
-      </label>)}
-      {emailChanged && <label className={recordsStyles['admin-record-field']} data-admin-record-field="">{t('Current password to change email')}
-        <input type="password" name="current_password" autoComplete="current-password" required disabled={busy} />
-        {errors.current_password && <small role="alert">{errors.current_password[0]}</small>}
-      </label>}
-    </div>
-    {errors.form && <p role="alert">{t(errors.form[0])}</p>}
-    {message && <p role="status">{t(message)}</p>}
-    <div className={siteStyles['site-actions']}>
-      <button className={siteStyles['site-button']} data-site-button="" disabled={busy}>{t(busy ? 'Saving…' : 'Save changes')}</button>
-      <Link className={`${siteStyles['site-text-link']} ${techniciansStyles['site-text-link']}`} to="/technician-application">{t('Technician application')}</Link>
-    </div>
-  </form>
+function NextVisit({ visit }) {
+  const { language, t } = useSiteLanguage()
+  const appointment = visit && formatBookingAppointment(visit, language)
+  return <section className={styles.card}>
+    <header><h2>{t('Next visit')}</h2>{visit && <Link to={'/profile/bookings?booking=' + visit.id}>{t('View booking')} <bdi>#{visit.id}</bdi></Link>}</header>
+    {visit ? <>
+      <div className={styles.visit}>
+        <div>
+          <h3 dir="auto">{visit.service_name}</h3>
+          <p><AdminIcon name="bookings" size={16} />{appointment.date} <bdi>{appointment.time}</bdi></p>
+          {visit.visit_area && <p><AdminIcon name="pin" size={16} /><bdi>{visit.visit_area}</bdi></p>}
+        </div>
+        <div className={styles.tech}>
+          {visit.photo ? <img src={visit.photo} alt="" /> : <AdminIcon name="users" />}
+          <div><bdi>{visit.technician}</bdi>{visit.rating != null && <small>★ {Number(visit.rating).toLocaleString(language + '-JO', { maximumFractionDigits: 1 })}</small>}</div>
+        </div>
+      </div>
+      <BookingTimeline booking={visit} />
+      <div className={styles.actions}>
+        {visit.can_pay && <Link to={'/profile/bookings/' + visit.id + '/pay'}>{t('Pay deposit')}</Link>}
+        {visit.can_message && <Link to={'/profile/messages/booking-' + visit.id}><AdminIcon name="messages" size={17} />{t('Message technician')}</Link>}
+        <BookingCallLink phone={visit.contact_phone} label={t('Call technician')} />
+      </div>
+    </> : <div className={styles.empty}>
+      <AdminIcon name="bookings" size={32} /><p>{t('No upcoming visits.')}</p>
+      <Link to="/services">{t('Browse services')}</Link>
+    </div>}
+  </section>
+}
+
+function RecentActivity() {
+  const { t, language } = useSiteLanguage()
+  const notices = useNotificationList()
+  return <section className={styles.card}>
+    <header><h2>{t('Recent activity')}</h2><Link to="/profile/notifications">{t('View all notifications')}</Link></header>
+    <CustomerQueryState query={notices} loading="Loading notifications." error="Could not load notifications." />
+    {notices.data?.data.length === 0 && <p>{t('No notifications yet.')}</p>}
+    {notices.data?.data.slice(0, 3).map(notice => {
+      const content = <div className={styles.notice} data-unread={!notice.is_read}>
+        <strong dir="auto">{notice.title}</strong>
+        {notice.created_at && <time dateTime={notice.created_at}>{new Date(notice.created_at).toLocaleString(language + '-JO', {
+          timeZone: 'Asia/Amman', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit',
+        })}</time>}
+        <p dir="auto">{notice.message}</p>
+      </div>
+      return notice.conversation_path
+        ? <ConversationLink key={notice.id} notice={notice}>{content}</ConversationLink>
+        : <Link key={notice.id} to={'/profile/notifications?notification=' + notice.id + '#notification-' + notice.id}>{content}</Link>
+    })}
+  </section>
 }
 
 export default function CustomerAccountPage() {
   const { t } = useSiteLanguage()
-  const { profile: query, savedProfile, setSavedProfile } = useOutletContext()
+  const { expireSession } = useAuth()
+  const query = useAdminQuery(profileUrls.overview, expireSession)
+  const summary = query.data?.data
+  if (query.status === 'loading') return <CardSkeleton label={t('Loading account details.')} count={4} />
+  if (!summary) return <CustomerQueryState query={query} error="Could not load account details." />
   return <>
-    <header className={adminStyles['dashboard-heading']} data-dashboard-heading=""><h2>{t('Account details')}</h2></header>
-    <CustomerQueryState query={query} loading="Loading account details." error="Could not load account details." />
-    {query.data && <ProfileForm profile={savedProfile ?? query.data.data} onSaved={setSavedProfile} />}
+    <Metrics summary={summary} />
+    <div className={styles.panels}><NextVisit visit={summary.next} /><RecentActivity /></div>
   </>
 }

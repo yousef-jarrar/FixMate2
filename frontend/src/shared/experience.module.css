@@ -1,0 +1,36 @@
+.top, .toast { position:fixed; z-index:398; box-shadow:0 8px 28px #03282d35; }
+.top {
+  right:1rem; bottom:4.6rem; width:44px; height:44px; padding:3px;
+  border:0; border-radius:50%; cursor:pointer;
+  background:conic-gradient(#ff853c var(--progress),#b0cec9 0);
+}
+body:has([data-dashboard-shell][dir=rtl]) .top { right:auto; left:1rem; }
+.top span { display:grid; place-items:center; height:100%; border-radius:50%; background:#113b40; color:white; font-size:1.25rem; }
+.toast { left:50%; translate:-50% 0; bottom:5rem; width:max-content; max-width:85vw; background:#082f34; color:white; border-radius:.9rem; padding:.75rem 1.3rem; border-bottom:3px solid #ff853c; pointer-events:none; }
+.toast:empty { display:none; }
+.empty { display:block; margin:.65rem auto; width:85px; color:var(--tekram-link); }
+.success { display:inline-grid; place-items:center; background:#08725c; color:white; border-radius:50%; width:1.8rem; height:1.8rem; margin-inline-end:.6rem; }
+[data-offer-image] { view-transition-name:offer-photo; }
+@media (prefers-reduced-motion:no-preference) {
+  .toast:not(:empty), .success, .empty, [data-accepted=true] { animation: pop .38s ease-out; }
+  [data-site-shell] :is(button,a):hover > svg { animation: icon .36s ease-out; }
+  [data-dashboard-shell] :is(select,input):focus { box-shadow:0 0 0 3px color-mix(in srgb,var(--tekram-primary) 23%,transparent); transition:box-shadow .2s; }
+  [data-dashboard-shell] tbody { animation: appear .25s ease-out; }
+  [data-magnet],main [data-site-button] { transition:translate .16s ease-out,box-shadow .2s; }
+  @supports (animation-timeline:view()) {
+    :is([data-tilt], [data-reveal], [data-site-home] main > section:not(:first-child)) {
+      animation:appear linear both;
+      animation-timeline:view();
+      animation-range:entry 0% entry 16%;
+    }
+  }
+}
+@keyframes pop { from { opacity:0; scale:.87; } }
+@keyframes appear { from { opacity:.2; translate:0 12px; } to { opacity:1; translate:0 0; } }
+@keyframes icon { 50% { scale:1.16; } }
+@media print { .toast,.top { display:none; } }
+
+:root[data-theme-change] [data-offer-image] { view-transition-name:none; }
+:root[data-theme-change]::view-transition-old(root) { animation:none; }
+:root[data-theme-change]::view-transition-new(root) { animation:circle .46s ease-out; mix-blend-mode:normal; }
+@keyframes circle { from { clip-path: circle(0 at var(--origin)); } to { clip-path:circle(145vmax at var(--origin)); } }

@@ -1,3 +1,4 @@
+import EmptyIllustration from '../shared/EmptyIllustration'
 import useSiteLanguage from '../shared/useSiteLanguage'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useFavoriteList } from '../shared/useAccountQuery'
@@ -26,6 +27,7 @@ export default function CustomerFavoritesPage() {
         {query.data.data.length ? <div className={`${catalogStyles['site-offer-grid']} ${siteStyles['site-offer-grid']}`}>
           {query.data.data.map(offer => <SiteOfferCard key={offer.id} offer={offer} saved />)}
         </div> : <div className={siteStyles['site-empty-favorites']}>
+          <EmptyIllustration />
           <h3>{t("You haven't saved any offers yet.")}</h3>
           <p>{t('Use the heart on any service to save it.')}</p>
           <Link className={`${siteStyles['site-text-link']} ${techniciansStyles['site-text-link']}`} to="/services">{t('Browse services')}</Link>

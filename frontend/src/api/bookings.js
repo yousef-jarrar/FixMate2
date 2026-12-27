@@ -48,6 +48,10 @@ export async function requestQuickRepair(details) {
   return data
 }
 
-export async function removeQuickRepair(id) {
-  await sendRequest({ method: 'delete', url: quickRepair + '/' + encodeURIComponent(id) })
+export async function stopQuickRepair(id) {
+  await sendRequest({ method: 'post', url: quickRepair + '/' + encodeURIComponent(id) + '/cancel' })
+}
+
+export async function removeQuickRepair(id, expected) {
+  await sendRequest({ method: 'delete', url: quickRepair + '/' + encodeURIComponent(id), params: { expected } })
 }

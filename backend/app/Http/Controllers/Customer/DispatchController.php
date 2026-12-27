@@ -70,10 +70,10 @@ class DispatchController extends Controller
         $records = $requests->with(['service:id,name',
             'booking' => fn ($query) => $query->where('customer_id', $request->user()->id)->with('payment'),
         ])
-            ->latest('id')->paginate(10, ['id', 'service_id', 'booking_id', 'expires_at', 'area', 'rapid_fee', 'target_offer_id', 'declined_at'])
-            ->through(fn (RapidRequest $rapid) => $rapid->only(['id', 'service_id', 'booking_id', 'expires_at', 'area', 'rapid_fee', 'target_offer_id', 'declined_at']) + [
+            ->latest('id')->paginate(10, ['id', 'service_id', 'booking_id', 'expires_at', 'area', 'rapid_fee', 'target_offer_id', 'declined_at', 'cancelled_at'])
+            ->through(fn (RapidRequest $rapid) => $rapid->only(['id', 'service_id', 'booking_id', 'expires_at', 'area', 'rapid_fee', 'target_offer_id', 'declined_at', 'cancelled_at']) + [
                 'service' => $rapid->service ? ['id' => $rapid->service->id, 'name' => __($rapid->service->name)] : null,
-                'expired' => $rapid->expires_at->isPast(),
+                'expired' => ! $rapid->expires_at->isFuture(),
                 'booking' => $rapid->booking ? ['id' => $rapid->booking->id] + BookingResource::actions($rapid->booking) : null,
             ]);
 
@@ -99,10 +99,18 @@ class DispatchController extends Controller
         ], 201);
     }
 
+    public function cancel(Request $request, string $rapid, RapidDispatch $dispatch): Response
+    {
+        $dispatch->cancel($request->user(), $rapid);
+
+        return response()->noContent();
+    }
+
     public function destroy(Request $request, string $rapid, RapidDispatch $dispatch): JsonResponse|Response
     {
-        if (! $dispatch->removeExpired($request->user(), $rapid)) {
-            return response()->json(['message' => __('Only expired requests without a booking can be deleted.')], 409);
+        $data = $request->validate(['expected' => ['sometimes', 'in:pending,booked,closed']]);
+        if (! $dispatch->removeFromHistory($request->user(), $rapid, $data['expected'] ?? 'closed')) {
+            return response()->json(['message' => __('The request status changed. Review it before deleting.')], 409);
         }
 
         return response()->noContent();

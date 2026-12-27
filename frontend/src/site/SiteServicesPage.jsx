@@ -1,3 +1,5 @@
+import EmptyIllustration from '../shared/EmptyIllustration'
+import CardSkeleton from '../shared/CardSkeleton'
 import siteStyles from './site.module.css'
 import techniciansStyles from './technicians.module.css'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -50,7 +52,7 @@ export default function SiteServicesPage({ categoriesView = false }) {
       <SiteCatalogFilters filters={filters} categories={categories} optionsReady={Boolean(options)}
         locations={options?.locations ?? {}} basePath={basePath} onApply={setFilters} />
       <section className={catalogStyles['catalog-results']} aria-label={t(categoriesView ? 'Service categories' : 'Service results')} aria-busy={catalog.status === 'loading'}>
-        {catalog.status === 'loading' && !data && <p className={siteStyles['site-feedback']} role="status">{t(categoriesView ? 'Loading categories.' : 'Loading services.')}</p>}
+        {catalog.status === 'loading' && !data && <CardSkeleton count={categoriesView ? 4 : 3} label={t(categoriesView ? 'Loading categories.' : 'Loading services.')} />}
         {catalog.status === 'error' && <div className={siteStyles['site-feedback']}>
           <p role="alert">{t(catalog.httpStatus === 422 ? 'Check your filters and try again.' : categoriesView ? 'Could not load categories.' : 'Could not load services.')}</p>
           {catalog.httpStatus === 422 ? <Link className={`${siteStyles['site-text-link']} ${techniciansStyles['site-text-link']}`} to={basePath}>{t('Clear filters')}</Link>
@@ -62,7 +64,7 @@ export default function SiteServicesPage({ categoriesView = false }) {
             <p role="status">{catalog.status === 'loading' ? t('Updating results…')
               : <>{total} {t(categoriesView ? (total === 1 ? 'Category' : 'Categories') : (total === 1 ? 'offer' : 'offers'))}</>}</p>
           </div>
-          {results.length === 0 && catalog.status === 'ready' && <p className={siteStyles['site-feedback']}>{t('No results match these filters.')}</p>}
+          {results.length === 0 && catalog.status === 'ready' && <p className={siteStyles['site-feedback']}><EmptyIllustration />{t('No results match these filters.')}</p>}
           {categoriesView ? <SiteCategoryGrid categories={results} filters={filters} /> : <div className={`${catalogStyles['site-offer-grid']} ${siteStyles['site-offer-grid']}`}>
             {results.map(offer => <SiteOfferCard key={offer.id} offer={offer} servicePath={servicePath}
               saved={data.saved_ids?.includes(offer.id) ?? false} />)}

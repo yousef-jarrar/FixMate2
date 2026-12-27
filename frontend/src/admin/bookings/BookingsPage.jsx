@@ -115,7 +115,7 @@ export default function BookingsPage({ onSessionExpired }) {
           </div>
           <BookingList bookings={data.data} label="Booking list" empty="No bookings match the current view."
             details={booking => <div><dt>{t('Technician')}</dt><dd><bdi>{booking.technician_name || '–'}</bdi></dd></div>}
-            actions={booking => <AdminIconAction icon="view" label="View booking" showLabel
+            actions={booking => <AdminIconAction icon="next" label="Full booking record" showLabel
               to={{ pathname: `/admin/bookings/${booking.id}`, search: query.toString() }} />} />
           <Pagination pagination={data.pagination} pageLink={pageLink} />
         </section>

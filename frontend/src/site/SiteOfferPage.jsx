@@ -36,7 +36,7 @@ export default function SiteOfferPage() {
       {offer && (
         <article className={siteStyles['site-offer-detail']}>
           <div className={siteStyles['site-offer-photo']}>
-            <img src={offer.image_url || serviceImage(offer.category)} alt="" />
+            <img data-offer-image={offer.id} src={offer.image_url || serviceImage(offer.category)} alt="" />
           </div>
           <div className={siteStyles['site-offer-overview']}>
             <span className={`${catalogStyles['site-tag']} ${siteStyles['site-tag']}`} dir="auto">{offer.category}</span>

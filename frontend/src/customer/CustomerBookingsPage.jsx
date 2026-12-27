@@ -1,3 +1,7 @@
+import EmptyIllustration from '../shared/EmptyIllustration'
+import experience from '../shared/experience.module.css'
+import CardSkeleton from '../shared/CardSkeleton'
+import BookingTimeline from '../shared/BookingTimeline'
 import adminStyles from '../admin/admin.module.css'
 import recordsStyles from '../admin/shared/records.module.css'
 import customerStyles from './customer.module.css'
@@ -53,6 +57,7 @@ function CustomerBookingCard({ booking, onChanged }) {
         </span>
       </summary>
       <div className={customerBookingsStyles['customer-booking-details-body']}>
+        <BookingTimeline booking={booking} />
         <dl>
           <BookingAppointment booking={booking} language={language} t={t} />
           <div><dt>{t('Technician')}</dt><dd><bdi>{booking.technician || '—'}</bdi></dd></div>
@@ -84,12 +89,13 @@ function CustomerBookingResults({ queryString, hasSearch, onPageChange }) {
   }, [retry])
 
   return <>
-    {(!data || bookings.status !== 'loading') &&
+    {!data && bookings.status === 'loading' && <CardSkeleton label={t('Loading bookings.')} />}
+    {bookings.status !== 'loading' &&
       <CustomerQueryState query={bookings} loading="Loading bookings." error="Could not load your bookings." />}
     {data && <>
       {data.data.length > 0 ? <ul className={customerBookingsStyles['customer-booking-cards']} aria-label={t('My bookings')}>
         {data.data.map(booking => <CustomerBookingCard key={booking.id} booking={booking} onChanged={retry} />)}
-      </ul> : <p className={customerBookingsStyles['customer-booking-empty']}>{t(hasSearch ? 'No bookings match this search.' : 'You have no bookings yet.')}</p>}
+      </ul> : <p className={customerBookingsStyles['customer-booking-empty']}><EmptyIllustration />{t(hasSearch ? 'No bookings match this search.' : 'You have no bookings yet.')}</p>}
       <RecordPagination pagination={data.meta} label="Booking pages" onPageChange={onPageChange} />
     </>}
   </>
@@ -117,7 +123,7 @@ export default function CustomerBookingsPage() {
         <h1>{t('My bookings')}</h1>
         <Link className={customerStyles['customer-action']} data-customer-action="" to="/services">{t('Browse services')}</Link>
       </header>
-      {state?.booked && <p className={adminStyles['dashboard-message']} data-dashboard-message="" role="status">{t("Request sent. You can track the technician’s response here.")}</p>}
+      {state?.booked && <p className={adminStyles['dashboard-message']} data-dashboard-message="" role="status"><span className={experience.success} aria-hidden="true">✓</span>{t("Request sent. You can track the technician’s response here.")}</p>}
       <section className={`${adminStyles['dashboard-panel']} ${recordsStyles['admin-record-results']} ${bookingActionsStyles['booking-actions-table']} ${bookingNoticeStyles['booking-actions-table']}`} data-dashboard-panel="" aria-label={t('My bookings')}>
         <BookingNotice title={t('Deposit and cancellation')}><p>{t('A paid demo deposit is refundable during the first 30 minutes after technician approval. After that, the deposit is retained if you cancel. If the technician cancels, you receive the full demo deposit.')}</p></BookingNotice>
         {filters.has('booking') && <Link className={`${siteStyles['site-text-link']} ${techniciansStyles['site-text-link']}`} to="/profile/bookings">{t('View all bookings')}</Link>}

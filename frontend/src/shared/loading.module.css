@@ -1,0 +1,22 @@
+.grid { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 1rem; width: 100%; }
+.label { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+.placeholder {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  align-content: end;
+  gap: .65rem;
+  min-height: clamp(10rem, 20vw, 17rem);
+  padding: 1rem;
+  background: color-mix(in srgb, var(--site-ink, currentColor) 9%, transparent);
+  border-radius: 1rem;
+}
+.placeholder span { height: .75rem; border-radius: 1rem; background: currentColor; opacity: .12; }
+.placeholder span:first-child { width: 45%; height: 1.1rem; }
+.placeholder span:last-child { width: 70%; }
+@media (max-width: 850px) { .placeholder:nth-of-type(n+3) { display: none; } }
+@media (max-width: 480px) { .placeholder:nth-of-type(n+2) { display: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .placeholder::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 25%, #ffffff30, transparent 75%); animation: shine 1.45s ease-in-out infinite; }
+  @keyframes shine { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+}

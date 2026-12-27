@@ -60,14 +60,14 @@ export default function VendorDispatchPage() {
                 <h2 dir="auto">{item.service?.name}</h2>
               </div>
               <span className={recordsStyles['admin-status']} data-admin-status="" data-status={item.status}>
-                {t({ open: 'Open to accept', accepted: 'Accepted', declined: 'Declined request', expired: 'Expired' }[item.status] ?? item.status)}
+                {t({ open: 'Open to accept', accepted: 'Accepted', cancelled: 'Cancelled', declined: 'Declined request', expired: 'Expired' }[item.status] ?? item.status)}
               </span>
             </header>
             <dl>
               <div><dt>{t('Budget')}</dt><dd><bdi>{money.format(item.max_price)}</bdi></dd>
                 {Number(item.rapid_fee) > 0 && <small>{t('Includes quick repair fee')} <bdi>{money.format(item.rapid_fee)}</bdi></small>}
               </div>
-              <div><dt>{t('Respond by')}</dt><dd><time dateTime={item.expires_at}>{moment.format(new Date(item.expires_at))}</time></dd></div>
+              <div><dt>{t(item.status === 'cancelled' ? 'Cancelled at' : 'Respond by')}</dt><dd><time dateTime={item.expires_at}>{moment.format(new Date(item.expires_at))}</time></dd></div>
             </dl>
             {item.status === 'open' && <AdminIconAction className={vendorServicesStyles['vendor-primary-action']} icon="check" label="Accept request" showLabel
               disabled={records.saving} onClick={() => records.change('post', item.id)} />}

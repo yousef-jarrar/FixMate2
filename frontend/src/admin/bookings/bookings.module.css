@@ -392,3 +392,8 @@
   background: var(--fm-accent);
   color: var(--fm-accent-ink);
 }
+
+.drawer-facts { display:grid; gap:.65rem; }
+.drawer-facts > div { padding:.7rem .85rem; border:1px solid var(--line); border-radius:.7rem; }
+.booking-card-actions dialog h3 { margin-block:1rem; }
+.booking-card-actions dialog { text-align:start; }

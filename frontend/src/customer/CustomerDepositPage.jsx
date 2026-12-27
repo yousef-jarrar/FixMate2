@@ -1,3 +1,4 @@
+import TestCard from './TestCard'
 import adminStyles from '../admin/admin.module.css'
 import recordsStyles from '../admin/shared/records.module.css'
 import customerStyles from './customer.module.css'
@@ -108,12 +109,7 @@ export default function CustomerDepositPage() {
         </div>
         {canPay ? <form onSubmit={pay} autoComplete="off" className={`${recordsStyles['admin-record-form']} ${vendorAvailabilityStyles['admin-record-form']} ${checkoutStyles['payment-form']}`}>
           <BookingNotice><p>{t('The test card is already filled in. No real money is charged.')}</p></BookingNotice>
-          <label className={recordsStyles['admin-record-field']} data-admin-record-field="">{t('Name on the test card')}
-            <input name="card_name" defaultValue={t('Tekram test card')} required maxLength={100} disabled={busy} />
-          </label>
-          <label className={recordsStyles['admin-record-field']} data-admin-record-field="">{t('Test card number')}
-            <input name="card_number" defaultValue="4242 4242 4242 4242" dir="ltr" inputMode="numeric" readOnly />
-          </label>
+          <TestCard busy={busy} />
           <button type="submit" className={`${customerStyles['customer-action']} ${checkoutStyles['payment-submit']}`} data-customer-action="" disabled={busy}>
             {t(busy ? 'Processing payment…' : 'Pay')} <bdi>{money.format(payableAmount)}</bdi>
           </button>

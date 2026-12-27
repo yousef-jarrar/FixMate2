@@ -1,17 +1,19 @@
 import useSiteLanguage from '../shared/useSiteLanguage'
 import staticImage from '../shared/staticImage'
-import { BrandLockup } from '../shared/Brand'
-import accountEntryStyles from './account-entry.module.css'
-import brandStyles from '../shared/brand.module.css'
+import styles from './account-entry.module.css'
 
-export default function AccountEntryArtwork() {
+export default function AccountEntryArtwork({ admin, register }) {
   const { t } = useSiteLanguage()
+  const description = admin
+    ? 'Manage bookings, technicians and customer requests.'
+    : register ? 'Request maintenance or offer your services as a technician.' : 'Book a visit and track your repair in one place.'
+
   return (
-    <aside className={`${accountEntryStyles['account-entry-art']} ${brandStyles['account-entry-art']}`}>
+    <aside className={styles['account-entry-art']}>
       <img src={staticImage('/fixmate/hero-amman.webp')} alt="" />
       <div>
-        <strong><BrandLockup size={58} /></strong>
-        <p>{t('Home maintenance in Jordan')}</p>
+        <strong>{t(admin ? 'Operations dashboard' : register ? 'Join Tekram' : 'Home repairs start here.')}</strong>
+        <p>{t(description)}</p>
       </div>
     </aside>
   )

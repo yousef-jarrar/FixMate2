@@ -1,3 +1,4 @@
+import AnimatedValue from '../shared/AnimatedValue'
 import adminStyles from './admin.module.css'
 import recordsStyles from './shared/records.module.css'
 import { Link, useLocation } from 'react-router-dom'
@@ -69,7 +70,7 @@ export default function DashboardPage({ onSessionExpired }) {
           <Link to={url} data-pending={count > 0}>
             <span className={adminOverviewStyles['admin-overview-icon']}><AdminIcon name={icon} size={18} /></span>
             <span>{t(title)}</span>
-            <strong><bdi>{count == null ? '—' : number.format(count)}</bdi></strong>
+            <strong><bdi>{count == null ? '—' : <AnimatedValue value={count} format={number.format} />}</bdi></strong>
             <AdminIcon name="next" size={15} />
           </Link>
         </li>)}

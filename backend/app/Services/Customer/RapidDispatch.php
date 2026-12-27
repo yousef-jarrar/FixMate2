@@ -66,18 +66,41 @@ class RapidDispatch
         }, 3);
     }
 
-    public function removeExpired(User $customer, string $id): bool
+    public function cancel(User $customer, string $id): void
     {
-        return DB::transaction(function () use ($customer, $id) {
+        DB::transaction(function () use ($customer, $id) {
             $request = RapidRequest::where('customer_id', $customer->id)->lockForUpdate()->findOrFail($id);
+            if ($request->cancelled_at) {
+                return;
+            }
 
-            if ($request->booking_id !== null || $request->expires_at->isFuture()) {
+            abort_if($request->booking_id || $request->declined_at || ! $request->expires_at->isFuture(),
+                409, 'This request is no longer available.');
+
+            $now = now();
+            $request->forceFill(['cancelled_at' => $now, 'expires_at' => $now])->save();
+        });
+    }
+
+    public function removeFromHistory(User $customer, string $id, string $expected): bool
+    {
+        return DB::transaction(function () use ($customer, $id, $expected) {
+            $request = RapidRequest::where('customer_id', $customer->id)->lockForUpdate()->findOrFail($id);
+            if ($request->customer_deleted_at !== null) {
+                return true;
+            }
+
+            $now = now();
+            $state = $request->booking_id ? 'booked' : ($request->expires_at->gt($now) ? 'pending' : 'closed');
+            if ($state !== $expected) {
                 return false;
             }
 
-            if ($request->customer_deleted_at === null) {
-                $request->forceFill(['customer_deleted_at' => now()])->save();
+            $changes = ['customer_deleted_at' => $now];
+            if ($state === 'pending') {
+                $changes += ['cancelled_at' => $now, 'expires_at' => $now];
             }
+            $request->forceFill($changes)->save();
 
             return true;
         }, 3);

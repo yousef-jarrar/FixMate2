@@ -26,10 +26,16 @@ class DispatchController extends Controller
                 ->orWhereHas('booking', fn (Builder $booking) => $booking->forVendor($vendor));
         }) : (clone $open))->with(['service:id,name', 'customer:id,email'])
             ->orderByRaw('CASE WHEN booking_id IS NULL AND expires_at > ? THEN 0 ELSE 1 END', [now()])
-            ->latest('id')->paginate(12, ['id', 'service_id', 'customer_id', 'booking_id', 'area', 'max_price', 'expires_at', 'rapid_fee', 'target_offer_id', 'declined_at'])
+            ->latest('id')->paginate(12, ['id', 'service_id', 'customer_id', 'booking_id', 'area', 'max_price', 'expires_at', 'rapid_fee', 'target_offer_id', 'declined_at', 'cancelled_at'])
             ->through(fn (RapidRequest $entry) => $entry->only(['id', 'service', 'booking_id', 'area', 'max_price', 'expires_at', 'rapid_fee']) + [
                 'targeted' => $entry->target_offer_id !== null,
-                'status' => $entry->booking_id ? 'accepted' : ($entry->declined_at ? 'declined' : ($entry->expires_at->isFuture() ? 'open' : 'expired')),
+                'status' => match (true) {
+                    $entry->booking_id !== null => 'accepted',
+                    $entry->cancelled_at !== null => 'cancelled',
+                    $entry->declined_at !== null => 'declined',
+                    $entry->expires_at->isFuture() => 'open',
+                    default => 'expired',
+                },
                 'example' => app()->environment('local', 'testing')
                     && Str::endsWith($entry->customer?->email ?? '', ['@dispatch-demo.fixmate.example', '@market-demo.fixmate.example']),
             ]);

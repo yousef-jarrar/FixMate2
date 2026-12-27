@@ -28,6 +28,7 @@ class OfferController extends Controller
             ->paginate(9);
 
         $customer = $request->user('web');
+        app(CustomerSchedule::class)->markToday($offers->getCollection(), $customer);
         $savedIds = $customer?->role === 'customer' ? Favorite::where('customer_id', $customer->id)
             ->whereIn('vendor_service_id', $offers->getCollection()->pluck('id'))
             ->pluck('vendor_service_id') : collect();
@@ -48,6 +49,7 @@ class OfferController extends Controller
                 'description' => __($category->description ?? ''),
                 'image_url' => $images->categoryUrl($category),
                 'offer_count' => (int) $category->offer_count,
+                'service_count' => (int) $category->service_count,
             ]);
 
         return response()->json($categories->toArray() + $this->filterOptions());

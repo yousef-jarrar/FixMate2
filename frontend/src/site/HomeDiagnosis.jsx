@@ -1,4 +1,4 @@
-import homeSectionsStyles from './home-sections.module.css'
+import DiagnosisPanel from './DiagnosisPanel'
 import siteStyles from './site.module.css'
 import techniciansStyles from './technicians.module.css'
 import { lazy, Suspense } from 'react'
@@ -16,27 +16,33 @@ const facts = [
   ['pin', 'Nearby technicians', 'Find technicians who cover your area.'],
 ]
 
-const steps = [
-  ['image', 'Describe the issue or attach a photo.'],
-  ['wallet', 'Review the diagnosis and estimated cost.'],
-  ['pin', 'See technicians who cover your area.'],
-]
-
 export default function HomeDiagnosis({ standalone = false }) {
-  const { t, language } = useSiteLanguage()
+  const { t } = useSiteLanguage()
   const { user, checking } = useAuth()
-  const stepNumber = new Intl.NumberFormat(language === 'ar' ? 'ar-JO' : 'en-JO')
-  const Heading = standalone ? 'h1' : 'h2'
-  return <section className={standalone ? diagnosisStyles['diagnosis-section'] : `${diagnosisStyles['diagnosis-section']} ${homeSectionsStyles['diagnosis-home']}`} id="fixmate-diagnosis" aria-labelledby="diagnosis-title">
-    <div className={`${siteStyles['site-wrap']} ${siteStyles['site-section']} ${diagnosisStyles['diagnosis-layout']} ${homeSectionsStyles['diagnosis-layout']}`}>
-      <header className={`${diagnosisStyles['diagnosis-intro']} ${homeSectionsStyles['diagnosis-intro']}`}>
+  if (!standalone) {
+    const loading = <p role="status">{t('Loading.')}</p>
+    return <section id="fixmate-diagnosis" className={[siteStyles['site-wrap'], diagnosisStyles['home-section']].join(' ')} aria-label={t('Smart diagnosis')}>
+      {!checking && user?.role === 'customer' ? <Suspense fallback={loading}><DiagnosisPage home /></Suspense> :
+        <DiagnosisPanel>
+          {checking ? loading : user ? <p>{t('This tool is available to customers.')}</p> :
+            <div className={siteStyles['site-home-actions']}>
+              <Link className={siteStyles['site-button']} data-site-button="" to="/login" state={{ returnTo: '/diagnosis' }}>{t('Sign in to diagnose')}</Link>
+              <Link to="/register">{t('Create account')}</Link>
+            </div>}
+        </DiagnosisPanel>}
+    </section>
+  }
+
+  return <section className={diagnosisStyles['diagnosis-section']} id="fixmate-diagnosis" aria-labelledby="diagnosis-title">
+    <div className={[siteStyles['site-wrap'], siteStyles['site-section'], diagnosisStyles['diagnosis-layout']].join(' ')}>
+      <header className={diagnosisStyles['diagnosis-intro']}>
         <p className={diagnosisStyles['diagnosis-kicker']}><AdminIcon name="sparkles" size={17} /> {t('Tekram diagnosis')}</p>
-        <Heading id="diagnosis-title">{t('Not sure which technician you need?')}</Heading>
+        <h1 id="diagnosis-title">{t('Not sure which technician you need?')}</h1>
         <p>{t('Describe the issue or upload a photo. Estimates are approximate.')}</p>
-        {standalone ? <ul className={diagnosisStyles['diagnosis-benefits']}>{facts.map(([icon, label, description]) => <li key={label}>
+        <ul className={diagnosisStyles['diagnosis-benefits']}>{facts.map(([icon, label, description]) => <li key={label}>
           <span className={diagnosisStyles['diagnosis-icon']}><AdminIcon name={icon} /></span>
           <div><strong>{t(label)}</strong><p>{t(description)}</p></div>
-        </li>)}</ul> : null}
+        </li>)}</ul>
       </header>
       {checking ? <p className={diagnosisStyles['diagnosis-card']} role="status">{t('Checking your session.')}</p> : user?.role === 'customer' ? (
         <Suspense fallback={<p className={diagnosisStyles['diagnosis-card']} role="status">{t('Loading.')}</p>}><DiagnosisPage /></Suspense>
@@ -49,11 +55,6 @@ export default function HomeDiagnosis({ standalone = false }) {
             <Link className={`${siteStyles['site-text-link']} ${techniciansStyles['site-text-link']}`} to="/register" state={{ returnTo: '/diagnosis' }}>{t('Create account')}</Link>
           </div>}
       </div>}
-      {!standalone && <ol className={homeSectionsStyles['diagnosis-home-steps']} role="list">{steps.map(([icon, label], index) => <li key={label}>
-        <span className={diagnosisStyles['diagnosis-icon']}><AdminIcon name={icon} size={20} /></span>
-        <bdi className={homeSectionsStyles['diagnosis-step-number']} aria-hidden="true">{stepNumber.format(index + 1)}</bdi>
-        <span>{t(label)}</span>
-      </li>)}</ol>}
     </div>
   </section>
 }
