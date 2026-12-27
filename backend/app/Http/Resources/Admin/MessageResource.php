@@ -18,6 +18,8 @@ class MessageResource extends AdminResource
         $contact = $this->recipient_id ? $this->recipient : $this->sender;
 
         return $this->resource->only(['id', 'status']) + [
+            'assistant_active' => (bool) $this->assistant_active,
+            'assistant_answer' => $this->whenLoaded('replies', fn () => $this->assistant_answer),
             'subject' => $booking ? __($booking->service_name) : $this->subject,
             'booking_id' => $this->booking_id,
             'peer' => $this->name($peer),
@@ -34,6 +36,7 @@ class MessageResource extends AdminResource
                 'staff' => ! $this->booking_id && $reply->sender_id !== ($this->recipient_id ?? $this->sender_id),
                 'mine' => $reply->sender_id === $request->user()->id,
                 'message' => $reply->message,
+                'assistant_answer' => $reply->assistant_answer,
                 'created_at' => $reply->created_at?->format('Y-m-d H:i'),
             ])),
             'created_at' => $this->created_at?->format('Y-m-d H:i'),

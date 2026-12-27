@@ -72,7 +72,7 @@ export default function DashboardShell({ brandTo, sidebarId, menuLabel, sidebar 
   const brandLink = <Brand className={`${adminStyles['admin-brand']} ${dashboardThemeStyles['admin-brand']}`} to={brandTo} onClick={closeSidebar} />
 
   return (
-    <div className={dashboardThemeStyles['dashboard-theme']} data-dashboard-shell="" data-vendor={vendor || undefined} data-collapsed={!mobileWorkspace && collapsed} lang={language} dir={language === 'ar' ? 'rtl' : 'ltr'} data-theme={dark ? 'dark' : 'light'} onKeyDown={closeOnEscape}>
+    <div className={dashboardThemeStyles['dashboard-theme']} data-dashboard-shell="" data-admin-workspace={user.role === 'admin' || undefined} data-vendor={vendor || undefined} data-collapsed={!mobileWorkspace && collapsed} lang={language} dir={language === 'ar' ? 'rtl' : 'ltr'} data-theme={dark ? 'dark' : 'light'} onKeyDown={closeOnEscape}>
       <a className={adminStyles['dashboard-skip']} href="#dashboard-content">{t('Skip to main content')}</a>
       <header className={`${adminStyles['admin-topbar']} ${dashboardThemeStyles['admin-topbar']}`}>
         <div className={adminStyles['admin-topbar-inner']}>

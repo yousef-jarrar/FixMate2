@@ -70,7 +70,7 @@ class MessageController extends Controller
 
     public function show(Request $request, ContactMessage $message): JsonResponse
     {
-        abort_if($message->parent_id !== null || $message->booking_id !== null, 404);
+        abort_if($message->parent_id !== null || $message->booking_id !== null || $message->assistant_active, 404);
         $message->load('sender', 'recipient', 'replies');
         $contact = $message->recipient ?? $message->sender;
 
@@ -84,7 +84,7 @@ class MessageController extends Controller
 
     public function update(ContactMessage $message): JsonResponse
     {
-        abort_if($message->parent_id !== null || $message->booking_id !== null, 404);
+        abort_if($message->parent_id !== null || $message->booking_id !== null || $message->assistant_active, 404);
         if (! $message->markReviewed()) {
             return AdminPageResponse::json(['message' => __('هذه الرسالة تمت مراجعتها مسبقاً.')], 422);
         }

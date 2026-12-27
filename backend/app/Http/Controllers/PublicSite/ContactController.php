@@ -88,6 +88,7 @@ class ContactController extends Controller
                 ->when(! $admin, fn ($query) => $query->supportFor($user->id))
                 ->lockForUpdate()->findOrFail($message);
 
+            abort_if($thread->assistant_active, 409);
             $reply = ContactMessage::forceCreate($data + [
                 'parent_id' => $thread->id,
                 'sender_id' => $user->id,

@@ -19,6 +19,7 @@ export default function AdminIconAction({ icon, label, to, danger, directional, 
     className: [`${adminStyles['admin-icon-button']} ${bookingsStyles['admin-icon-button']} ${dashboardStyles['admin-icon-button']} ${recordsStyles['admin-icon-button']} ${bookingActionsStyles['admin-icon-button']} ${siteStyles['admin-icon-button']} ${vendorAvailabilityStyles['admin-icon-button']} ${vendorOverviewStyles['admin-icon-button']} ${vendorServicesStyles['admin-icon-button']}`, className].filter(Boolean).join(' '),
     'aria-label': name,
     title: name,
+    'data-action-icon': icon,
     'data-danger': danger || undefined,
     'data-directional': directional || undefined,
   }

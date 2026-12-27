@@ -238,3 +238,96 @@ html:has([data-dashboard-shell]) { font-size: 16px; }
   [data-dashboard-shell] .admin-brand { gap: .35rem; font-size: 1.05rem; }
   .admin-brand img { inline-size: 1.8rem; block-size: 1.8rem; }
 }
+
+/* Administration palette. Keep customer and technician views independent. */
+[data-admin-workspace] {
+  --ink-2: var(--tekram-ink);
+  --line: color-mix(in srgb, var(--tekram-border) 68%, var(--panel));
+  --line-strong: var(--tekram-border);
+  --admin-field: color-mix(in srgb, var(--tekram-soft) 56%, var(--panel));
+  --admin-hover: var(--tekram-soft);
+  --admin-banner: linear-gradient(108deg, color-mix(in srgb, var(--tekram-nav) 84%, transparent), color-mix(in srgb, var(--tekram-nav-surface) 95%, transparent)),
+    url('../site/teal-wave.svg') center 48% / max(44rem, 100%) 170% no-repeat, var(--tekram-nav);
+  --admin-positive: var(--tekram-teal);
+  --admin-negative: var(--tekram-danger);
+  --admin-pending: var(--tekram-link);
+  --admin-refund: #126376;
+  accent-color: var(--tekram-primary);
+}
+[data-admin-workspace][data-theme=dark] {
+  --ink-2: var(--tekram-ink);
+  --admin-field: var(--tekram-soft);
+  --admin-refund: #80dce8;
+}
+[data-admin-workspace] [data-dashboard-heading] {
+  background:var(--admin-banner);
+  padding:clamp(.95rem, 2vw, 1.45rem);
+  border-radius:1rem;
+  border-inline-start:4px solid var(--tekram-primary);
+  color:var(--tekram-nav-ink);
+}
+[data-admin-workspace] [data-dashboard-heading] h1 {
+  color:var(--tekram-nav-ink);
+  font-size:clamp(1.35rem, 2.4vw, 2rem);
+}
+[data-admin-workspace] main [data-dashboard-panel] {
+  box-shadow:0 5px 18px color-mix(in srgb, var(--tekram-nav) 6%, transparent);
+}
+[data-admin-workspace] main :is(input,select,textarea):not([type=range]):focus-visible {
+  border-color:var(--tekram-primary);
+  outline:2px solid var(--tekram-accent-tint);
+  outline-offset:1px;
+}
+[data-admin-workspace] main :is(input,textarea)::placeholder {
+  color:var(--tekram-muted);
+  opacity:.9;
+}
+[data-admin-workspace] main table thead th[scope=col] {
+  background:var(--tekram-nav-surface);
+  color:var(--tekram-nav-ink);
+}
+[data-admin-workspace] main dialog {
+  color:var(--ink);
+  background:var(--panel);
+  border-block-start:4px solid var(--tekram-primary);
+}
+[data-admin-workspace] main dialog::backdrop { background:rgb(3 32 36 / 58%); }
+[data-admin-workspace] main [data-action-icon]:not([data-danger]) {
+  border-radius:.65rem;
+  color:var(--tekram-link);
+}
+[data-admin-workspace] main [data-action-icon]:not([data-danger]):hover {
+  background:var(--tekram-accent-tint);
+  color:var(--tekram-link);
+}
+[data-admin-workspace] main [data-dashboard-heading] > [data-action-icon]:not([data-danger]),
+[data-admin-workspace] main button[type=submit][data-action-icon]:not([data-danger]),
+[data-admin-workspace] main [data-action-icon=add]:not([data-danger]) {
+  background:var(--tekram-gradient);
+  border-color:transparent;
+  color:var(--tekram-on-primary);
+}
+[data-admin-workspace] main [data-dashboard-heading] > [data-action-icon]:not([data-danger]):hover,
+[data-admin-workspace] main button[type=submit][data-action-icon]:not([data-danger]):hover,
+[data-admin-workspace] main [data-action-icon=add]:not([data-danger]):hover {
+  background:var(--tekram-primary-hover);
+  color:var(--tekram-on-primary);
+}
+[data-admin-workspace] main [data-labeled] > button[data-action-icon=check]:not([data-danger]) {
+  color:var(--tekram-nav-ink);
+  background:var(--tekram-nav);
+  border-color:var(--tekram-nav-border);
+}
+[data-admin-workspace] main [data-labeled] > button[data-action-icon=check]:not([data-danger]):hover {
+  background:var(--tekram-nav-hover);
+}
+[data-admin-workspace] main [data-admin-status] {
+  --badge:var(--tekram-muted);
+  color:var(--badge);
+  background:color-mix(in srgb, var(--badge) 11%, var(--panel));
+  border:1px solid color-mix(in srgb, var(--badge) 24%, var(--panel));
+}
+[data-admin-workspace] [data-admin-status]:is([data-status=approved],[data-status=active],[data-status=paid],[data-status=accepted],[data-status=completed],[data-status=confirmed],[data-status=in_progress]) { --badge:var(--admin-positive); }
+[data-admin-workspace] [data-admin-status]:is([data-status=failed],[data-status=cancelled],[data-status=rejected],[data-status=suspended]) { --badge:var(--admin-negative); }
+[data-admin-workspace] [data-admin-status]:is([data-status=pending],[data-status=awaiting_payment],[data-status=awaiting_balance],[data-status=objection_pending]) { --badge:var(--admin-pending); }
+[data-admin-workspace] [data-admin-status][data-status=refunded] { --badge:var(--admin-refund); }

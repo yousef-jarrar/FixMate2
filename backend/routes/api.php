@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\SupportAssistantController;
 use App\Http\Controllers\Account\NotificationController;
 use App\Http\Controllers\Account\ProfileController;
 use App\Http\Controllers\Account\TechnicianApplicationController as AccountTechnicianApplicationController;
@@ -198,6 +199,8 @@ Route::middleware(['auth:sanctum', ActiveUser::class])->group(function () {
     Route::get('notifications', [NotificationController::class, 'index']);
     Route::patch('notifications', [NotificationController::class, 'markRead']);
     Route::middleware(ActiveUser::class.':customer,vendor')->group(function () {
+        Route::post('messages/assistant/{message?}', [SupportAssistantController::class, 'ask'])->where('message', '[1-9][0-9]*')->middleware('throttle:12,1');
+        Route::post('messages/{message}/handoff', [SupportAssistantController::class, 'handoff'])->whereNumber('message')->middleware('throttle:12,1');
         Route::get('messages/booking/{booking}', [BookingConversationController::class, 'show'])->whereNumber('booking');
         Route::post('messages/booking/{booking}/replies', [BookingConversationController::class, 'store'])->whereNumber('booking')->middleware('throttle:30,1');
         Route::get('messages', [ContactController::class, 'index']);

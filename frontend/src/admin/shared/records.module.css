@@ -42,7 +42,7 @@
 }
 
 .admin-record-error {
-  color: #922e2e;
+  color: var(--tekram-danger);
 }
 
 .admin-record-pagination,
@@ -252,3 +252,12 @@
   .admin-record-dialog[data-drawer=true][open] { animation:slide .26s ease-out; }
 }
 @keyframes slide { from { transform:translateX(var(--slide)); } }
+
+[data-admin-workspace] .admin-record-summary > [data-dashboard-panel] { border-block-start:3px solid var(--tekram-teal); }
+[data-admin-workspace] .admin-record-summary > [data-dashboard-panel]:first-child { border-block-start-color:var(--tekram-primary); }
+[data-admin-workspace] .admin-record-summary strong { color:var(--tekram-teal); }
+[data-admin-workspace] .admin-record-summary > :first-child strong { color:var(--tekram-link); }
+[data-admin-workspace] .admin-record-table tr[data-record-status] td { background:color-mix(in srgb,var(--record-tone,transparent) 5%,var(--panel)); }
+[data-admin-workspace] .admin-record-table tr[data-record-status]:hover td { background:var(--admin-hover); }
+[data-admin-workspace] .admin-record-table :is([data-record-status=approved],[data-record-status=confirmed],[data-record-status=reviewed]) { --record-tone:var(--tekram-teal); }
+[data-admin-workspace] .admin-record-table :is([data-record-status=pending],[data-record-status=awaiting_payment]) { --record-tone:var(--tekram-primary); }

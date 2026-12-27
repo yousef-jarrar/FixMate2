@@ -39,3 +39,6 @@
   .panel { padding: .7rem; }
   .log article { max-width: 96%; }
 }
+
+.transfer { background: var(--tekram-soft); color: var(--tekram-ink); border: 1px solid var(--tekram-border); border-radius: .65rem; padding: .55rem .8rem; margin-bottom: .6rem; font: inherit; font-weight: 700; cursor: pointer; }
+.transfer:hover { border-color: var(--tekram-primary); }

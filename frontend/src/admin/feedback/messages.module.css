@@ -5,7 +5,7 @@
   gap: .55rem;
 }
 .counts, .letter header, .letter footer { flex-wrap: wrap; }
-.counts { font-size: .85rem; color: var(--muted); }
+.counts { font-size: .85rem; color: var(--tekram-nav-ink); }
 .counts strong { font-variant-numeric: tabular-nums; }
 .badge {
   width: fit-content;
@@ -103,7 +103,8 @@
 }
 
 .compose { margin-block-end: .8rem; }
-.compose button { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; background: #ff843a; color: #102729; padding: .6rem 1rem; font-weight: 700; border: 0; border-radius: .6rem; cursor: pointer; }
+[data-admin-workspace] .compose button { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; background: var(--tekram-gradient); color: var(--tekram-on-primary); padding: .6rem 1rem; font-weight: 700; border: 0; border-radius: .6rem; cursor: pointer; }
+[data-admin-workspace] .compose button:hover { background:var(--tekram-primary-hover); }
 .compose button:disabled { opacity: .6; cursor: default; }
 .compose form { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .8rem; margin-top: .75rem; padding: 1rem; background: var(--panel); border: 1px solid var(--line); border-radius: 1rem; }
 .compose label { display: grid; gap: .3rem; min-width: 0; font-weight: 600; }

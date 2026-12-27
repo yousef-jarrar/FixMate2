@@ -14,7 +14,15 @@ export function getMessages({ admin, recordId, page, channel }, signal) {
   return requestData(messagesPath(admin, recordId), { signal, params: { page, channel } })
 }
 
-export async function sendReply({ admin, recordId, message }) {
+export async function requestSupport({ recordId, message, locale, handoff }) {
+  const url = handoff ? messagesPath(false, recordId) + '/handoff'
+    : '/api/messages/assistant' + (recordId ? '/' + encodeURIComponent(recordId) : '')
+  const { data } = await sendRequest({ method: 'post', url, data: handoff ? {} : { message, locale } })
+  return data
+}
+
+export async function sendReply({ admin, recordId, message, assistant, locale }) {
+  if (assistant) return requestSupport({ recordId, message, locale })
   await sendRequest({ method: 'post', url: messagesPath(admin, recordId) + '/replies', data: { message } })
   return true
 }

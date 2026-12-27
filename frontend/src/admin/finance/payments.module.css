@@ -8,6 +8,8 @@
   font-size: .88rem;
 }
 .payments :is(th, td) { padding: .8rem; text-align: start; }
+.payments th:first-child { border-start-start-radius:.72rem; }
+.payments th:last-child { border-start-end-radius:.72rem; }
 .payments th { color: var(--muted); font-size: .82rem; }
 .payments td { border-block-start: 1px solid var(--line); }
 .row { position: relative; }
@@ -56,7 +58,7 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: .5rem;
-  background: linear-gradient(115deg, #10343a, #17545a);
+  background: var(--admin-banner);
   color: #fff;
   border-inline-start: .35rem solid var(--fm-accent);
 }

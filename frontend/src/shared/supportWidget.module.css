@@ -1,0 +1,55 @@
+.widget {
+  position: fixed;
+  z-index: 397;
+  left: 1rem;
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  color: var(--tekram-ink);
+  --line: var(--tekram-border);
+  --panel: var(--tekram-panel);
+  --ink: var(--tekram-ink);
+  --muted: var(--tekram-muted);
+  font-size: .92rem;
+  line-height: 1.55;
+}
+body:has(dialog[open]) .widget, .widget [hidden] { display: none; }
+.widget button { cursor: pointer; font: inherit; }
+.widget button:disabled { cursor: default; opacity: .6; }
+.launcher, .window { box-shadow: 0 10px 35px #07262c33, 0 2px 6px #07262c22; }
+.widget .launcher:not([hidden]) {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  padding: 0;
+  border-radius: 50%;
+  background: #123a40;
+  border: 2px solid #ff964e;
+  color: white;
+}
+.widget .launcher:hover { background: #24585b; }
+.window {
+  width: min(24rem, 100vw - 2rem);
+  max-height: calc(100dvh - 2rem - env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--tekram-panel);
+  border-radius: 1.15rem;
+}
+.window > div > section { border: 0; }
+.bar, .start div, .window footer { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.bar { position: sticky; top: 0; background: #123a40; color: white; padding: .55rem .9rem; z-index: 1; }
+.bar strong { margin-inline-end: auto; }
+.bar button { color: #ffbf92; background: transparent; border: none; }
+.bar button:last-child { color: white; font-size: 1.5rem; width: 40px; line-height: 1.5; }
+.start { padding: 1rem; }
+.start strong { color: var(--tekram-link); }
+.start p { margin: .35rem 0 1rem; }
+.start div + div { margin-top: 1rem; }
+.start button, .start input { padding: .55rem .7rem; border: 1px solid var(--tekram-border); background: var(--tekram-soft); border-radius: .8rem; color: inherit; }
+.start input { flex: 1; min-width: 0; background: transparent; font-size: 1rem; }
+.start button[type=submit] { background: #ff843a; color: #102729; font-weight: bold; border-color: transparent; }
+.window footer { justify-content: space-between; padding: .7rem 1rem; border-top: 1px solid var(--tekram-border); }
+.window footer a { color: var(--tekram-link); font-weight: bold; font-size: .85rem; }
+@media (max-width: 48rem) {
+  .widget:has(.launcher:not([hidden])) { bottom: calc(5rem + env(safe-area-inset-bottom)); }
+}

@@ -1,4 +1,4 @@
-import { getMessages, sendReply } from '../api/contact'
+import { getMessages, requestSupport, sendReply } from '../api/contact'
 import { createApi, fakeBaseQuery } from '@reduxjs/toolkit/query/react'
 import { createSlice } from '@reduxjs/toolkit'
 import { getFavorites, setFavorite } from '../api/favorites'
@@ -25,6 +25,10 @@ export const accountApi = createApi({
       queryFn: (args, { signal }) => runRequest(() => getMessages(args, signal)),
       providesTags: (_, __, args) => [accountTag('Messages', args.account)],
       keepUnusedDataFor: 0,
+    }),
+    support: build.mutation({
+      queryFn: args => runRequest(() => requestSupport(args)),
+      invalidatesTags: (result, _, args) => result ? [accountTag('Messages', args.account)] : [],
     }),
     reply: build.mutation({
       queryFn: args => runRequest(() => sendReply(args)),

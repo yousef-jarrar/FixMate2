@@ -10,14 +10,14 @@
 }
 .page > header {
   padding:1.25rem;
-  background:linear-gradient(115deg,#103a40f0,#0c3438dc),url('../../site/teal-wave.svg') center / cover;
+  background:var(--admin-banner);
   color:white;
   border-radius:1rem;
   margin-bottom:var(--gap);
 }
 .page header svg,.page h2 svg { color:var(--tekram-primary); flex:none; }
 .page header h1 { color:white; margin:0; font-size:clamp(1.45rem,3vw,2rem); }
-.page header p { color:#d9efea; margin:.2rem 0 0; font-size:.9rem; }
+.page header p { color:var(--tekram-nav-muted); margin:.2rem 0 0; font-size:.9rem; }
 .layout,.page form { display:grid; gap:var(--gap); align-items:start; min-width:0; }
 .layout { grid-template-columns:repeat(2,minmax(0,1fr)); }
 .page section {
@@ -38,12 +38,12 @@
 .page button:disabled { opacity:.6; cursor:default; }
 .switcher { display:flex; background:var(--tekram-soft); border-radius:.75rem; padding:.22rem; margin-bottom:1rem; }
 .switcher button { flex:1; }
-.switcher button[aria-pressed=true] { color:white; background:#124348; }
+.switcher button[aria-pressed=true] { color:white; background:var(--tekram-nav); }
 .chart { gap:1.2rem; border-block:var(--line); padding:1.1rem 0; margin:1rem 0; justify-content:center; flex-wrap:wrap; }
 .chart strong { display:block; font-size:1.4rem; }
 .chart p { margin:.2rem 0; font-size:.9rem; }
 .ring {
-  background:conic-gradient(#f37a32 var(--cut),#168578 0);
+  background:conic-gradient(var(--tekram-primary) var(--cut),var(--tekram-teal) 0);
   width:clamp(6rem,11vw,9rem);
   aspect-ratio:1;
   padding:.85rem;
@@ -53,8 +53,8 @@
 .ring bdi { background:var(--tekram-panel); border-radius:50%; display:grid; place-items:center; font-weight:750; font-size:clamp(.76rem,1.2vw,1.1rem); }
 .page table { width:100%; border-collapse:collapse; font-size:.9rem; }
 .page :is(th,td) { text-align:start; padding:.6rem .3rem; }
-.page thead th:not(:first-child)::before { content:''; display:inline-block; margin-inline-end:.35rem; width:.6rem; height:.6rem; border-radius:50%; background:#168578; }
-.page thead th:last-child::before { background:#f37a32; }
+.page thead th:not(:first-child)::before { content:''; display:inline-block; margin-inline-end:.35rem; width:.6rem; height:.6rem; border-radius:50%; background:var(--tekram-teal); }
+.page thead th:last-child::before { background:var(--tekram-primary); }
 .page tbody tr:last-child { background:var(--tekram-soft); font-weight:800; }
 @media(max-width:1020px) {
   .layout { grid-template-columns:minmax(0,1fr); }

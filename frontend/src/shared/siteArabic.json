@@ -986,5 +986,19 @@
   "Request sent. Follow its status under Quick repair requests.": "تم إرسال الطلب. تابع حالته في قسم طلبات الإصلاح السريع.",
   "View request status": "تابع حالة الطلب",
   "You already have an active quick repair request.": "عندك طلب إصلاح سريع قيد الانتظار.",
-  "No matching technician is available in this area for the selected budget.": "حالياً ما في فني متاح ضمن المنطقة والميزانية المحددتين. ابحث مرة ثانية لتحديث المواعيد."
+  "No matching technician is available in this area for the selected budget.": "حالياً ما في فني متاح ضمن المنطقة والميزانية المحددتين. ابحث مرة ثانية لتحديث المواعيد.",
+  "Tekram AI": "مساعد تِكرَم الذكي",
+  "Contact administration": "تواصل مع الإدارة",
+  "Could not transfer. Try again.": "تعذّر تحويل المحادثة. حاول مرة ثانية.",
+  "This chat is now with the support team.": "المحادثة الآن مع فريق الدعم.",
+  "Tekram support": "دعم تِكرَم",
+  "Ask about a booking, payment or quick repair.": "اسألني عن الحجز أو الدفع أو الإصلاح السريع.",
+  "Enter # and your booking number to check its status.": "لمعرفة حالة حجزك، اكتب رقمه مع علامة #.",
+  "How do I book?": "كيف أحجز زيارة؟",
+  "When do I pay?": "متى أدفع العربون؟",
+  "Ask a question": "اكتب سؤالك",
+  "New chat": "محادثة جديدة",
+  "Minimize chat": "تصغير المحادثة",
+  "Send": "إرسال",
+  "Checking your question…": "عم براجع سؤالك…"
 }

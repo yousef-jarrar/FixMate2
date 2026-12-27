@@ -10,7 +10,7 @@ class MessagePages
     {
         $search = trim($filters['q'] ?? '');
 
-        $query = ContactMessage::threads()->whereNull('booking_id');
+        $query = ContactMessage::threads()->where('assistant_active', false)->whereNull('booking_id');
 
         if ($search !== '') {
             $query->where(function ($messages) use ($search) {
@@ -35,9 +35,9 @@ class MessagePages
 
         return [
             'messages' => $messages,
-            'totalCount' => ContactMessage::support()->count(),
-            'pendingCount' => ContactMessage::support()->where('status', 'pending')->count(),
-            'reviewedCount' => ContactMessage::support()->where('status', 'reviewed')->count(),
+            'totalCount' => ContactMessage::support()->where('assistant_active', false)->count(),
+            'pendingCount' => ContactMessage::support()->where('assistant_active', false)->where('status', 'pending')->count(),
+            'reviewedCount' => ContactMessage::support()->where('assistant_active', false)->where('status', 'reviewed')->count(),
         ];
     }
 }
