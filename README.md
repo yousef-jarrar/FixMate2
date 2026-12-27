@@ -12,7 +12,7 @@ Book a local technician, request an urgent repair or get help identifying a prob
   <a href="#testing">Tests</a>
 </p>
 
-[![Tekram home page in Arabic on desktop and mobile](./docs/tekram-preview.png)](#design-archive)
+[![Tekram home page in Arabic on desktop and mobile](./docs/tekram-preview.png)](https://raw.githubusercontent.com/yousef-jarrar/FixMate2/main/docs/tekram-preview.png)
 
 Tekram supports Arabic and English. Customers, technicians and administrators use the same React application, each with a separate workspace. Laravel handles scheduling, access control and payment records.
 
@@ -36,16 +36,14 @@ After the visit, the customer and technician confirm that the work is complete. 
 
 ## Design archive
 
-[Download the mockups and wireframes](https://github.com/yousef-jarrar/FixMate2/raw/refs/heads/main/Tekram-Design.zip) (63 MiB)
+Both collections cover the same **62 pages** on desktop and mobile. Match the page numbers to compare a wireframe with the finished screen.
 
-The archive covers **62 pages** at desktop and mobile widths. Extract it and open either HTML gallery offline. Search by page name or match the same page number across both galleries to compare the layout with the finished screen.
+| ZIP download | Size | Offline gallery | PDF overview |
+| --- | ---: | --- | --- |
+| [Download Mockups](https://github.com/yousef-jarrar/FixMate2/raw/refs/heads/main/docs/Tekram-Mockups.zip) | 48.9 MiB | `Tekram-Mockups.html` | `Tekram-Mockups.pdf` |
+| [Download Wireframes](https://github.com/yousef-jarrar/FixMate2/raw/refs/heads/main/docs/Tekram-Wireframes.zip) | 14.1 MiB | `Tekram-Wireframes.html` | `Tekram-Wireframes.pdf` |
 
-| Folder | Interactive gallery | PDF overview |
-| --- | --- | --- |
-| `Mockups/` | `Tekram-Mockups.html` | `Tekram-Mockups.pdf` |
-| `Wireframes/` | `Tekram-Wireframes.html` | `Tekram-Wireframes.pdf` |
-
-Each folder also includes full-page images grouped by role under `Desktop/` (1366 px) and `Mobile/` (390 px).
+Extract the ZIP and open the HTML file in your browser to search by page name. Each collection includes full-page images grouped by role under `Desktop/` (1366 px) and `Mobile/` (390 px).
 
 ## Local setup
 
