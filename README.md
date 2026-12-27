@@ -1,73 +1,159 @@
-# FixMate
+<h1 align="center">Tekram · تِكرَم</h1>
 
-FixMate is a home maintenance booking application with a Laravel 12 backend and an admin workspace built with React and JavaScript.
+<p align="center"><strong>Home maintenance in Jordan</strong><br>
+Book a local technician, request an urgent repair or get help identifying a problem from a photo.</p>
+
+<p align="center">
+  <a href="#how-booking-works">Booking</a> ·
+  <a href="#design-archive">Designs</a> ·
+  <a href="#local-setup">Run locally</a> ·
+  <a href="#integrations">Integrations</a> ·
+  <a href="#code-map">Code map</a> ·
+  <a href="#testing">Tests</a>
+</p>
+
+[![Tekram home page in Arabic on desktop and mobile](./docs/tekram-preview.png)](#design-archive)
+
+Tekram supports Arabic and English. Customers, technicians and administrators use the same React application, each with a separate workspace. Laravel handles scheduling, access control and payment records.
+
+## How booking works
+
+| | Scheduled visit | Quick repair |
+| --- | --- | --- |
+| Timing | Choose a day. The first available slot must be at least three hours away. | Request a visit within an hour. |
+| Technician | Choose an offer and wait for the technician to accept. | Request one technician or search by service, location and budget. |
+| Confirmation | The customer pays a deposit after approval. | The first acceptance secures the booking. Unanswered requests expire after 15 minutes. |
+
+After the visit, the customer and technician confirm that the work is complete. The customer pays any outstanding balance and can download the updated invoice or leave a review.
+
+### Workspaces
+
+| Role | Sign in | What you can do |
+| --- | --- | --- |
+| Customer | `/login` | Compare offers, track visits, message a technician and view invoices |
+| Technician | `/login` | Set working hours and coverage, publish offers, manage visits and track earnings |
+| Administrator | `/admin/login` | Review applications and refunds, manage fees and monitor bookings and payouts |
+
+## Design archive
+
+[Download the mockups and wireframes](https://github.com/yousef-jarrar/FixMate2/raw/refs/heads/main/Tekram-Design.zip) (63 MiB)
+
+The archive covers **62 pages** at desktop and mobile widths. Extract it and open either HTML gallery offline. Search by page name or match the same page number across both galleries to compare the layout with the finished screen.
+
+| Folder | Interactive gallery | PDF overview |
+| --- | --- | --- |
+| `Mockups/` | `Tekram-Mockups.html` | `Tekram-Mockups.pdf` |
+| `Wireframes/` | `Tekram-Wireframes.html` | `Tekram-Wireframes.pdf` |
+
+Each folder also includes full-page images grouped by role under `Desktop/` (1366 px) and `Mobile/` (390 px).
 
 ## Local setup
 
-- Use PHP 8.2 or later with `pdo_mysql`, Composer, and Node.js with npm or pnpm.
-- Configure `.env` from `.env.example` if needed. Generate an application key once for the new environment with `php artisan key:generate`.
-- Use the `fixmat2_dev` schema on XAMPP MariaDB at `127.0.0.1:3306`. Laravel connects with the `mysql` driver. Set the dedicated development account credentials in `.env`.
-- Use a separate `fixmat2_test` schema. Set its credentials locally in `.env.testing` or through the environment before running database tests. PHPUnit pins the test database name and clears `DB_URL`.
-- Use demo records only. The original project's database, uploaded files, credentials, and application key are outside the rebuild.
+Use PHP 8.2 or later with `pdo_mysql`, Composer, MySQL or MariaDB, and Node.js 22.12+ with npm. The commands below use PowerShell and start in the repository root.
 
-Install PHP dependencies with `composer install`. The setup scripts leave database migration explicit so the connection can be checked before any schema writes.
+### 1. Prepare Laravel
 
-## Open the React app
-
-Run Laravel from `backend` with `php artisan serve --host=127.0.0.1 --port=8000`. From `frontend`, install dependencies with `npm install` and run `npm run dev -- --host 127.0.0.1 --port 5173 --strictPort`. Open `http://127.0.0.1:5173`.
-
-An active administrator lands at `/admin/dashboard` in React. The sidebar opens the dashboard, bookings, users, technician applications, categories, services, service requests, payments, wallet, cancellations, refunds, reviews, and messages. The admin endpoints return JSON for data and serve protected images and attachments through the authenticated API. The Laravel addresses `/admin/dashboard` and `/AdminDashboard` redirect to the React dashboard.
-
-For a different frontend origin, update `FRONTEND_URL` and include its host and port in `SANCTUM_STATEFUL_DOMAINS` alongside the Laravel host and port. Set `VITE_BACKEND_URL` in the frontend environment if Laravel uses a different URL. Use the same host name for both local servers so the browser can share cookies across the two ports.
-
-## Booking, dispatch and diagnosis
-
-- Run `php artisan migrate` against the local development schema to add the dispatch tables. Run `php artisan schedule:work` from `backend` to expire unanswered bookings and notify the customer. Run one scheduler per local instance.
-- Configure the deposit percentage in the admin booking settings. After technician approval, the customer can pay the deposit with Stripe Elements in test mode. When both parties confirm the visit is complete, the customer can pay any remaining balance using the same form. The invoice updates after each payment, and settlement uses the booking commission rate.
-- Technicians with approved profiles can set service coverage and an approximate business location from Service coverage. Customers grant location access or select a point on the map to find matching technicians. Quick repair also checks the requested service, the budget and available slots.
-- Run Ollama locally and download the default vision model with `ollama pull gemma3:4b`. Laravel connects to `http://127.0.0.1:11434` by default. Set `FIXMATE_OLLAMA_URL` and `FIXMATE_OLLAMA_MODEL` in `backend/.env` if your Ollama server or model differs.
-
-## Open the admin dashboard
-
-If the development database has no administrator, run `php artisan fixmate:make-admin admin.seed@servicehub.example` from `backend`. The command prompts for a password. Start both servers and sign in on the React address. The dashboard uses `fixmat2_dev`.
-
-## Seed the Admin walkthrough
-
-From `backend`, run the walkthrough seeder.
+Create a development database named `fixmat2_dev` and a local database user with access to it.
 
 ```powershell
-php artisan db:seed --class=AdminWalkthroughSeeder --no-interaction
+cd backend
+composer install
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-This optional seeder requires the local `fixmat2_dev` schema and its dedicated account on XAMPP MariaDB at `127.0.0.1:3306`. It adds fictional users, catalog records, and connected service and financial histories. It preserves matching records on rerun, so admin decisions made during a walkthrough remain recorded. The demo users have random passwords. Sign in with the local administrator you created separately.
+Set `DB_USERNAME` and `DB_PASSWORD` in `backend/.env`. Check that `DB_DATABASE=fixmat2_dev` and that the host and port match your database. Generate the application key **only for a new environment**.
 
-Walk through pending technician applications, service suggestions, and refunds, or use the existing completed and cancelled bookings to inspect payment and wallet history. The demo catalog labels are available in Arabic and English. Authored bios, notes, and messages render as stored.
+```powershell
+if (!(Select-String -Path .env -Pattern "^APP_KEY=.+")) { php artisan key:generate }
+php artisan migrate
+php artisan fixmate:make-admin admin@example.com
+```
 
-## Seed dashboard demo data
+The admin command prompts for a password of at least 12 characters with upper- and lowercase letters, a number and a symbol. Use an email address that is not already registered.
 
-After running migrations and creating a local administrator, run these commands from `backend`.
+### 2. Load sample data (optional)
+
+Run these commands from `backend/` on a local development database. The first creates technicians, services, offers and working hours. The second uses those offers to populate bookings, quick repairs, payments, refunds, wallet entries and notifications.
 
 ```powershell
 php artisan db:seed --class=MarketplaceDemoSeeder --no-interaction
 php artisan db:seed --class=DashboardVolumeSeeder --no-interaction
 ```
 
-`MarketplaceDemoSeeder` prepares demo technicians, offers and working hours. `DashboardVolumeSeeder` uses those offers to add synthetic bookings, quick repair requests, payments, wallet entries, refund requests and notifications for the dashboards. Run it again to verify the demo data without duplicating existing records. Open quick repair requests expire after 15 minutes and can then be found in the request history. In the admin dashboard, open **View all notifications** from the bell to browse and filter the full inbox.
+For an admin review walkthrough on a local XAMPP installation using `fixmat2_dev`, run `php artisan db:seed --class=AdminWalkthroughSeeder --no-interaction`. This adds cases such as pending technician applications and refund requests.
 
-## Image storage
+### 3. Start the app
 
-Set `FIXMATE_IMAGE_DRIVER=cloudinary` and `CLOUDINARY_URL` in the FixMate2 backend environment to store newly uploaded catalog, portfolio and profile images in Cloudinary. Keep credentials in the backend environment.
+Run each row in a separate terminal. Keep one scheduler running to expire unanswered bookings and notify customers.
 
-Profile photos use authenticated Cloudinary delivery. FixMate2 checks access before generating a short-lived link. Earlier local images continue to work. Work permits and other private documents use their existing storage, and diagnosis attachments are processed for the current request.
+| Directory | Command |
+| --- | --- |
+| `backend/` | `php artisan serve --host=127.0.0.1 --port=8000` |
+| `backend/` | `php artisan schedule:work` |
+| `frontend/` | Run `npm ci` once, then `npm run dev -- --host 127.0.0.1 --port 5173 --strictPort` |
 
-Run `php artisan images:migrate-cloudinary` from the backend to inventory legacy image records. Add `--apply` to upload each local image and check its delivery before updating the database. The command keeps the local originals.
+Open [Tekram](http://127.0.0.1:5173) or [admin sign-in](http://127.0.0.1:5173/admin/login). To check the sample data, browse the service catalog and open the admin dashboard.
 
-### Stripe test payments
+Use the same hostname for both servers so Laravel Sanctum can share session cookies. If you change ports, update `FRONTEND_URL` and `SANCTUM_STATEFUL_DOMAINS` in `backend/.env` and `VITE_BACKEND_URL` in `frontend/.env.local`. The default API origin is `http://127.0.0.1:8000`. Restart Vite after editing its environment.
 
-Run php artisan migrate after installing Composer and frontend dependencies. Set STRIPE_SECRET and STRIPE_WEBHOOK_SECRET in backend/.env and VITE_STRIPE_KEY in frontend/.env. Use test keys from the same account. Restart Vite after changing its environment.
+## Integrations
 
-With the Stripe CLI authenticated to that test account, run the following alongside Laravel after each restart. Use the signing secret from this listener locally. Never commit keys.
+Expand a section to configure that feature. Card payments run in Stripe test mode.
 
-    stripe listen --events payment_intent.amount_capturable_updated,payment_intent.succeeded --forward-to http://127.0.0.1:8000/api/stripe/webhook
+<details>
+<summary><strong>Stripe payments</strong></summary>
 
-Use 4242 4242 4242 4242 with a future expiry and any three-digit CVC. This account processes test charges in USD at a fixed test rate of 0.709 JOD per USD, rounded per payment. Invoices and settlement remain in JOD. Booking refunds are local accounting entries only. Live payments are disabled.
+Checkout uses Stripe Elements for the deposit and balance. Use keys from the same Stripe test account. Keep secrets in `backend/.env` and never commit environment files.
+
+1. Set `STRIPE_SECRET` in `backend/.env` and the publishable `VITE_STRIPE_KEY` in `frontend/.env.local`.
+2. Sign in to the Stripe CLI and start the webhook listener below. Keep it running during checkout.
+3. Copy the listener's signing secret to `STRIPE_WEBHOOK_SECRET` in `backend/.env`. Restart Laravel and Vite.
+
+```powershell
+stripe listen --events payment_intent.amount_capturable_updated,payment_intent.succeeded --forward-to http://127.0.0.1:8000/api/stripe/webhook
+```
+
+Use card `4242 4242 4242 4242` with a future expiry and any three-digit CVC. Invoices and settlement use JOD. Stripe processes each test payment in USD at a fixed rate of 0.709 JOD per USD, with rounding per payment. Refund decisions update the local ledger only. Live charges are disabled.
+
+</details>
+
+<details>
+<summary><strong>Photo and text diagnosis</strong></summary>
+
+Install Ollama, run `ollama pull gemma3:4b` and start the Ollama service. Open `/diagnosis` to try a description or photo. Laravel defaults to `http://127.0.0.1:11434` and `gemma3:4b`. Override these with `FIXMATE_OLLAMA_URL` and `FIXMATE_OLLAMA_MODEL` in `backend/.env`.
+
+</details>
+
+<details>
+<summary><strong>Images and private documents</strong></summary>
+
+The example environment uses local storage. To enable Cloudinary, set `FIXMATE_IMAGE_DRIVER=cloudinary` and `CLOUDINARY_URL` in `backend/.env`. Catalog and portfolio images use public delivery. Profile photos use short-lived authenticated links. Work permits remain private, and diagnosis attachments are processed for the current request.
+
+From `backend/`, run `php artisan images:migrate-cloudinary` to inventory existing images. Add `--apply` to upload and verify them before updating their database records. Local originals are retained.
+
+</details>
+
+## Code map
+
+The frontend uses React 19, Redux Toolkit, Axios and Vite. The API uses Laravel 12, Sanctum and MySQL or MariaDB. The repository name and some configuration keys retain the original FixMate name.
+
+| Start here | What it controls |
+| --- | --- |
+| [AppRoutes.jsx](./frontend/src/AppRoutes.jsx) | Page routes, sign-in redirects and role checks |
+| [API clients](./frontend/src/api) | Axios requests grouped by feature |
+| [Redux store](./frontend/src/store) | Shared frontend state |
+| [Laravel routes](./backend/routes/api.php) | API endpoints and middleware |
+| [Database migrations](./backend/database/migrations) | Tables, relationships and constraints |
+| [Scheduled tasks](./backend/routes/console.php) | Booking expiry checks |
+
+## Testing
+
+Create a separate `fixmat2_test` database before running Laravel tests. Set its credentials in `backend/.env.testing` or the shell environment. [PHPUnit](./backend/phpunit.xml) forces the test database name and clears `DB_URL`. Tests may rebuild tables.
+
+```powershell
+cd backend
+php artisan test
+cd ../frontend
+npm run lint
+npm run build
+```
