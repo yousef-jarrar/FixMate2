@@ -4,7 +4,7 @@ namespace App\Services\Admin;
 
 use App\Models\Booking;
 use App\Models\WalletTransaction;
-use App\Services\Customer\BookingLifecycle;
+use App\Models\BookingSetting;
 
 class WalletHistory
 {
@@ -20,7 +20,7 @@ class WalletHistory
                 'gross' => $gross,
                 'vendor' => $vendor,
                 'platform' => round($gross - $vendor, 2),
-                'commission_percent' => BookingLifecycle::COMMISSION_PERCENT,
+                'commission_percent' => BookingSetting::rates()['service_commission'],
             ],
         ];
     }

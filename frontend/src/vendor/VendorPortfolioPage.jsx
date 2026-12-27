@@ -111,7 +111,7 @@ export default function VendorPortfolioPage() {
   }
 
   return <div className={vendorPortfolioStyles['vendor-portfolio']}>
-    <header className={vendorPortfolioStyles['portfolio-banner']}>
+    <header data-vendor-banner="" className={vendorPortfolioStyles['portfolio-banner']}>
       <div className={vendorPortfolioStyles['portfolio-intro']}>
         <span className={vendorPortfolioStyles['portfolio-banner-icon']}><AdminIcon name="image" size={26} /></span>
         <div>

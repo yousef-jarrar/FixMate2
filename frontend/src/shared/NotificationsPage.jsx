@@ -1,3 +1,4 @@
+import AdminIcon from '../admin/shared/AdminIcon'
 import ConversationLink from './ConversationLink'
 import adminStyles from '../admin/admin.module.css'
 import recordsStyles from '../admin/shared/records.module.css'
@@ -94,7 +95,7 @@ export default function NotificationsPage({ dashboard = false }) {
     error={error} marking={marking} onMarkRead={markRead} onPageChange={changePage} unread={unread} filters={activeFilters} onSearch={updateSearch} />
 
   return <>
-    <header className={adminStyles['dashboard-heading']} data-dashboard-heading=""><h1>{t('Notifications')}</h1></header>
+    <header className={adminStyles['dashboard-heading']} data-dashboard-heading="" data-vendor-banner={user?.role === 'vendor' ? '' : undefined}><h1>{user?.role === 'vendor' && <AdminIcon name="bell" size={22} />}{t('Notifications')}</h1></header>
     <section className={`${adminStyles['dashboard-panel']} ${bookingActionsStyles['booking-actions-table']} ${bookingNoticeStyles['booking-actions-table']}`} data-dashboard-panel="">
       {backToInbox}
       {!inbox && query.status === 'loading' && <p role="status">{t('Loading notifications.')}</p>}

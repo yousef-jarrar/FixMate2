@@ -140,7 +140,8 @@
     border: 0;
     white-space: normal;
   }
-  .vendor-workspace .vendor-responsive-records tbody td:is(:first-child, :last-child, .admin-table-empty) { grid-column: 1 / -1; }
+  .vendor-workspace .vendor-responsive-records tbody td:is(:first-child, .admin-table-empty) { grid-column: 1 / -1; }
+  .vendor-workspace .vendor-responsive-records tbody td:last-child:nth-child(even) { grid-column: 1 / -1; }
   .vendor-workspace .vendor-responsive-records tbody td[data-label]::before {
     display: block;
     content: attr(data-label);
@@ -153,4 +154,97 @@
 
 @container (max-width: 28rem) {
   .vendor-dispatch-controls > label { flex-basis: 100%; }
+}
+
+/* Shared visual hierarchy for technician pages */
+.vendor-workspace {
+  --vendor-banner:
+    linear-gradient(110deg, color-mix(in srgb, var(--tekram-nav-hover) 72%, transparent), color-mix(in srgb, var(--tekram-nav) 93%, transparent)),
+    var(--vendor-wave, none) center 32% / max(42rem, 100%) 155% no-repeat,
+    var(--tekram-nav);
+  --vendor-edge: color-mix(in srgb, var(--tekram-border) 65%, var(--tekram-panel));
+  --vendor-depth: 0 5px 18px rgb(4 40 41 / 5%);
+}
+[data-dashboard-shell] .vendor-workspace [data-vendor-banner] {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  gap:.8rem 1rem;
+  padding:clamp(.9rem,2cqi,1.3rem);
+  background:var(--vendor-banner);
+  color:var(--tekram-nav-ink);
+  border:1px solid var(--tekram-nav-border);
+  border-inline-start:4px solid var(--tekram-primary);
+  border-radius:1rem;
+  box-shadow:var(--vendor-depth);
+}
+[data-dashboard-shell] .vendor-workspace [data-vendor-banner] h1,
+[data-dashboard-shell] .vendor-workspace [data-dashboard-heading] h1 {
+  display:flex;
+  align-items:center;
+  gap:.7rem;
+  margin:0;
+  font-family:inherit;
+  font-size:clamp(1.35rem,3.4cqi,1.85rem);
+  line-height:1.4;
+  font-weight:750;
+  overflow-wrap:anywhere;
+}
+[data-dashboard-shell] .vendor-workspace [data-vendor-banner] h1 { color:var(--tekram-nav-ink); }
+[data-dashboard-shell] .vendor-workspace [data-vendor-banner] p {
+  color:var(--tekram-nav-muted);
+  margin:.25rem 0 0;
+  line-height:1.65;
+  font-size:.9rem;
+}
+.vendor-workspace [data-vendor-banner] h1 > svg {
+  box-sizing:content-box;
+  padding:.56rem;
+  border:1px solid var(--tekram-nav-border);
+  border-radius:.72rem;
+  background:var(--tekram-nav-surface);
+  color:var(--tekram-nav-accent);
+  flex:none;
+}
+.vendor-workspace [data-vendor-banner] > div:has(h1) { flex:1 1 16rem; min-inline-size:0; }
+[data-dashboard-shell] .vendor-workspace [data-vendor-banner] .admin-icon-button {
+  display:inline-flex; flex-direction:row; align-items:center; justify-content:center; gap:.45rem;
+  background:var(--tekram-nav-surface);
+  color:var(--tekram-nav-ink);
+  border:1px solid var(--tekram-nav-border);
+  border-radius:.7rem;
+  padding:.55rem .8rem;
+  min-height:44px;
+}
+[data-dashboard-shell] .vendor-workspace [data-vendor-banner] .admin-icon-button:hover { background:var(--tekram-nav-hover); }
+[data-dashboard-shell] .vendor-workspace [data-vendor-banner] button.vendor-primary-action {
+  color:var(--tekram-on-primary);
+  background:var(--tekram-primary);
+  border-color:transparent;
+}
+[data-dashboard-shell] .vendor-workspace [data-vendor-banner] button.vendor-primary-action:hover { background:var(--tekram-primary-hover); }
+[data-dashboard-shell] .vendor-workspace [data-dashboard-panel],
+.vendor-workspace .vendor-request-card {
+  border-color:var(--vendor-edge);
+  border-radius:1rem;
+  box-shadow:var(--vendor-depth);
+}
+.vendor-workspace .vendor-request-card[data-status=open] { border-inline-start-color:var(--tekram-primary); }
+.vendor-workspace .vendor-request-card dl {
+  background:var(--tekram-soft);
+  padding:.75rem;
+  border-radius:.7rem;
+  box-sizing:border-box;
+}
+.vendor-workspace [data-dashboard-panel-heading] h2 {
+  border-inline-start:3px solid var(--tekram-primary);
+  padding-inline-start:.6rem;
+  line-height:1.4;
+}
+.vendor-workspace :is(input,select,textarea):focus-visible { outline:2px solid var(--tekram-primary); outline-offset:2px; }
+@container (max-width: 36rem) {
+  .vendor-workspace [data-vendor-banner] [data-admin-record-actions] { width:100%; display:flex; flex-wrap:wrap; gap:.5rem; }
+  .vendor-workspace [data-vendor-banner] [data-admin-record-actions] button { flex:1 1 auto; white-space:normal; }
+  .vendor-workspace [data-vendor-banner] > a { width:100%; justify-content:center; box-sizing:border-box; }
 }

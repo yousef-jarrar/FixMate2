@@ -23,16 +23,20 @@ function WalletEntry({ entry }) {
     </div>
     <dl className={vendorActivityStyles['vendor-wallet-breakdown']}>
       {entry.service_total != null && <div>
-        <dt>{t('Service price')}</dt>
+        <dt>{t(entry.rapid_fee > 0 ? 'Total including quick repair fee' : 'Service price')}</dt>
         <dd><bdi>{amount(entry.service_total)}</bdi></dd>
       </div>}
       {entry.platform_commission != null && <div>
         <dt>{t('Platform commission')}</dt>
-        <dd><bdi>{amount(entry.platform_commission)}</bdi></dd>
+        <dd><bdi>{amount(entry.platform_commission)}</bdi>
+          {entry.rapid_fee > 0 && <small style={{ display: 'block' }}>{t('Commission on rush fee')} · {amount(entry.fee_commission)}</small>}
+        </dd>
       </div>}
       <div className={vendorActivityStyles['vendor-wallet-credit']}>
         <dt>{t(entry.is_service_payout ? 'Net earnings' : 'Wallet amount')}</dt>
-        <dd><bdi>{amount(entry.amount)}</bdi></dd>
+        <dd><bdi>{amount(entry.amount)}</bdi>
+          {entry.rapid_fee > 0 && <small style={{ display: 'block' }}>{t('Net rush fee')} · {amount(entry.rapid_fee - entry.fee_commission)}</small>}
+        </dd>
       </div>
     </dl>
 
@@ -52,7 +56,7 @@ export default function VendorWalletPage() {
   const total = records.listing.netServiceEarnings
 
   return <div className={vendorActivityStyles['vendor-activity']}>
-    <header className={vendorActivityStyles['vendor-activity-header']}>
+    <header data-vendor-banner="" className={vendorActivityStyles['vendor-activity-header']}>
       <div className={vendorActivityStyles['vendor-activity-title']}>
         <span className={vendorActivityStyles['vendor-activity-icon']}><AdminIcon name="wallet" size={25} /></span>
         <h1>{t('Earnings')}</h1>

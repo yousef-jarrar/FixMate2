@@ -7,13 +7,13 @@ export default function Experience() {
   const { pathname } = useLocation()
   const { language } = useSiteLanguage()
   const top = useRef(null)
-  const [message, setMessage] = useState('')
+  const [notice, setNotice] = useState(null)
   useEffect(() => {
     let timer
     function show(event) {
-      setMessage(event.detail)
+      setNotice({ text: event.detail, id: event.timeStamp })
       clearTimeout(timer)
-      timer = setTimeout(() => setMessage(''), 3200)
+      timer = setTimeout(() => setNotice(null), 4000)
     }
     function scroll() {
       const button = top.current
@@ -34,7 +34,7 @@ export default function Experience() {
   useEffect(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const page = document.querySelector('main')
-    page?.animate([{ opacity: .6 }, { opacity: 1 }], { duration: 200 })
+    page?.animate([{ opacity: .55, translate: '0 6px' }, { opacity: 1, translate: '0 0' }], { duration: 230, easing: 'ease-out' })
     if (!matchMedia('(hover:hover) and (pointer:fine)').matches) return
     let active
     function reset() {
@@ -68,6 +68,11 @@ export default function Experience() {
       onClick={() => scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })}>
       <span>↑</span>
     </button>
-    <div role="status" className={styles.toast}>{message}</div>
+    <div role="status" dir={language === 'ar' ? 'rtl' : 'ltr'}>
+      {notice && <div key={notice.id} className={styles.toast}>
+        <span aria-hidden="true" className={styles.success}>✓</span>{notice.text}
+        <button type="button" aria-label={language === 'ar' ? 'إغلاق' : 'Close'} onClick={() => setNotice(null)}>×</button>
+      </div>}
+    </div>
   </>
 }

@@ -12,8 +12,6 @@ use Illuminate\Support\Facades\DB;
 
 class BookingLifecycle
 {
-    public const COMMISSION_PERCENT = 10;
-
     public const COMPLETION_PAYOUT = 'Completed service after FixMate commission';
 
     public function __construct(private AdminRequestNotifications $adminNotifications) {}
@@ -184,7 +182,7 @@ class BookingLifecycle
     private function settle(Booking $booking, Payment $payment, float $amount): void
     {
         $total = $this->cents($booking->original_price);
-        $commission = (int) round($total * self::COMMISSION_PERCENT / 100);
+        $commission = array_sum($booking->commissionParts());
         $payment->update([
             'balance_paid_amount' => round((float) $payment->balance_paid_amount + $amount, 2),
             'balance_paid_at' => $amount > 0 ? now() : $payment->balance_paid_at,

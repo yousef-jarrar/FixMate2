@@ -1,3 +1,4 @@
+import useAuth from '../useAuth'
 import AnimatedValue from '../shared/AnimatedValue'
 import adminStyles from './admin.module.css'
 import recordsStyles from './shared/records.module.css'
@@ -49,6 +50,9 @@ function RecentActivity({ events }) {
 
 export default function DashboardPage({ onSessionExpired }) {
   const { t, language } = useAdminLocale()
+  const { user } = useAuth()
+  const ar = language === 'ar'
+  const date = new Intl.DateTimeFormat(language + '-JO', { timeZone: 'Asia/Amman', dateStyle: 'full' }).format(new Date())
   const { hash } = useLocation()
   const { status, data, retry } = useAdminQuery('/api/admin/dashboard/overview', onSessionExpired)
   const number = new Intl.NumberFormat(language + '-JO')
@@ -60,11 +64,22 @@ export default function DashboardPage({ onSessionExpired }) {
 
   return <div className={`${dashboardStyles['admin-overview']} ${adminOverviewStyles['admin-command-overview']}`}>
     <header className={adminOverviewStyles['admin-overview-header']}>
-      <h1>{t('Overview')}</h1>
+      <div className={adminOverviewStyles.welcome}>
+        <span aria-hidden="true">{user.photo_url ? <img src={user.photo_url} alt="" /> : <AdminIcon name="overview" size={25} />}</span>
+        <div>
+          <h1>{ar ? 'أهلًا، ' : 'Welcome, '}<bdi>{user.first_name || t('Admin')}</bdi></h1>
+          <p>{date} · {t('Jordan time')}</p>
+          {data && <nav aria-label={ar ? 'إجماليات المنصة' : 'Platform totals'}>
+            <Link to="/admin/Users">{t('Total users')} <b>{number.format(data.stats.users)}</b></Link>
+            <Link to="/admin/Users?role=vendor">{ar ? 'الفنيون' : 'Technicians'} <b>{number.format(data.stats.vendors)}</b></Link>
+            <Link to="/admin/bookings">{t('Bookings')} <b>{number.format(data.stats.bookings)}</b></Link>
+          </nav>}
+        </div>
+      </div>
       <AdminIconAction icon="bookings" label="View bookings" to="/admin/bookings" showLabel />
     </header>
     <section className={`${adminStyles['dashboard-panel']} ${adminOverviewStyles['admin-action-queue']}`} data-dashboard-panel="" aria-labelledby="admin-queue-title" aria-busy={status === 'loading'}>
-      <h2 id="admin-queue-title">{t('Awaiting action')}</h2>
+      <h2 id="admin-queue-title">{t('Awaiting action')} {data && <bdi>{number.format(queue.reduce((sum, item) => sum + item[2], 0))}</bdi>}</h2>
       <ul>
         {queue.map(([title, icon, count, url]) => <li key={title}>
           <Link to={url} data-pending={count > 0}>
@@ -80,9 +95,8 @@ export default function DashboardPage({ onSessionExpired }) {
         <AdminIconAction icon="retry" label="Try again" onClick={retry} />
       </div>}
     </section>
-    <AdminPerformance onSessionExpired={onSessionExpired} />
+    <AdminPerformance onSessionExpired={onSessionExpired} activity={data && <RecentActivity events={data.recentActivity ?? []} />} />
     {data && <>
-      <RecentActivity events={data.recentActivity ?? []} />
       <details open={hash === '#overview-activity'} className={adminOverviewStyles['admin-overview-details']}>
         <summary>{t('More dashboard activity')}</summary>
         <DashboardActivity data={data} onSessionExpired={onSessionExpired} />

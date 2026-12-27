@@ -1,3 +1,4 @@
+import AdminIcon from '../admin/shared/AdminIcon'
 import { useState } from 'react'
 import { archiveVendorOffer, saveVendorOffer, vendorServicesUrl } from '../api/catalog'
 import AdminIconAction from '../admin/shared/AdminIconAction'
@@ -89,8 +90,8 @@ export default function VendorServicesPage() {
 
   return (
     <div aria-busy={saving}>
-      <header className={adminStyles['dashboard-heading']} data-dashboard-heading="">
-        <h1>{t('My services')}</h1>
+      <header data-vendor-banner="" className={adminStyles['dashboard-heading']} data-dashboard-heading="">
+        <h1><AdminIcon name="tool" size={22} />{t('My services')}</h1>
         <div className={recordsStyles['admin-record-actions']} data-admin-record-actions="">
           <AdminIconAction className={vendorServicesStyles['vendor-primary-action']} icon="plus" label="Add service" aria-haspopup="dialog" showLabel disabled={saving} onClick={() => select({})} />
           <AdminIconAction icon="requests" label="Suggest a new service" aria-haspopup="dialog" showLabel disabled={saving} onClick={() => select({ suggestion: true })} />

@@ -145,3 +145,13 @@ label:focus-within .choose { outline: 2px solid var(--tekram-link); }
   .notice time { grid-row: 3; }
   .actions > *, .actions details summary { width: 100%; justify-content: center; }
 }
+
+.page .avatar::before {
+  content: '';
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+  background: conic-gradient(#ff984e var(--completion, 0%), #ffffff38 0);
+  mask: radial-gradient(closest-side, transparent calc(100% - 4px), black calc(100% - 3px));
+}
+.page .avatar { border-color: transparent; }

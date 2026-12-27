@@ -10,7 +10,7 @@ export function VendorAvatar({ profile, src = profile.photo_url ?? profile.profi
 
 export default function VendorProfileHeader({ profile, title, children }) {
   const { t } = useSiteLanguage()
-  return <header className={vendorProfileStyles['technician-account-hero']}>
+  return <header data-vendor-banner="" className={vendorProfileStyles['technician-account-hero']}>
     <div className={vendorProfileStyles['technician-account-identity']}>
       <VendorAvatar profile={profile} />
       <div className={vendorProfileStyles['technician-account-names']}>

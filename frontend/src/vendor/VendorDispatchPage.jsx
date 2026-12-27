@@ -1,3 +1,5 @@
+import { notify } from '../shared/interactions'
+import AdminIcon from '../admin/shared/AdminIcon'
 import { useEffect, useState } from 'react'
 import AdminIconAction from '../admin/shared/AdminIconAction'
 import useSiteLanguage from '../shared/useSiteLanguage'
@@ -31,7 +33,7 @@ export default function VendorDispatchPage() {
   })
 
   return <>
-    <header className={adminStyles['dashboard-heading']} data-dashboard-heading=""><div><h1>{t('Quick repair requests')}</h1>
+    <header data-vendor-banner="" className={adminStyles['dashboard-heading']} data-dashboard-heading=""><div><h1><AdminIcon name="tool" size={22} />{t('Quick repair requests')}</h1>
       <p>{t('Requests appear when your service, coverage, price and available hours match. The first technician to accept gets the booking.')}</p></div>
       <AdminIconAction icon="categories" label="Service coverage" showLabel to="/vendor/coverage" /></header>
     {records.error && <p role="alert">{t(records.error)}</p>}
@@ -70,7 +72,9 @@ export default function VendorDispatchPage() {
               <div><dt>{t(item.status === 'cancelled' ? 'Cancelled at' : 'Respond by')}</dt><dd><time dateTime={item.expires_at}>{moment.format(new Date(item.expires_at))}</time></dd></div>
             </dl>
             {item.status === 'open' && <AdminIconAction className={vendorServicesStyles['vendor-primary-action']} icon="check" label="Accept request" showLabel
-              disabled={records.saving} onClick={() => records.change('post', item.id)} />}
+              disabled={records.saving} onClick={async () => {
+          if (await records.change('post', item.id)) notify(language === 'ar' ? 'تم قبول الطلب' : 'Request accepted')
+        }} />}
             {item.status === 'open' && item.targeted && <AdminIconAction icon="close" label="Decline request" showLabel danger
               disabled={records.saving} onClick={() => records.change('post', item.id + '/decline')} />}
             {item.status === 'accepted' && <AdminIconAction icon="bookings" label="View bookings" showLabel to="/vendor/bookings" />}

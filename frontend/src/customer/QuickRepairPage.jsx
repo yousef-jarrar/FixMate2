@@ -1,3 +1,5 @@
+import { RepairSteps, RepairTypes } from './QuickRepairSteps'
+import { notify } from '../shared/interactions'
 import RequestClock from './RequestClock'
 import { Radar } from './RepairSignal'
 import siteStyles from '../site/site.module.css'
@@ -45,6 +47,14 @@ function QuickRepair() {
   const [area, setArea] = useState(visit?.area ?? '')
   const [addressLabel, setAddressLabel] = useState('')
   const areaView = useRepairArea(area)
+  const ar = language === 'ar'
+  const [serviceId, setServiceId] = useState(params.get('service') ?? '')
+  const [filter, setFilter] = useState(null)
+  const services = options.data?.services ?? []
+  const category = filter ?? services.find(s => String(s.id) === serviceId)?.category ?? ''
+  const [budget, setBudget] = useState(state?.maxPrice ?? '')
+  const fee = Number(options.data?.rapid_fee ?? 0)
+  const total = target ? Number(target.price) + fee : Number(budget)
   const [offers, setOffers] = useState(null)
   const [quotedFee, setQuotedFee] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -62,7 +72,18 @@ function QuickRepair() {
   const activeRequest = currentRequest?.id === stoppedId ? null : currentRequest
   const activeRequestId = activeRequest?.id
   const hasUnpaid = history.latestData?.data.some(item => item.booking?.awaiting_deposit)
+  const lastActive = useRef(null)
+  const items = history.latestData?.data
+  useEffect(() => {
+    if (activeRequestId) lastActive.current = activeRequestId
+    else if (lastActive.current && items) {
+      const item = items.find(row => row.id === lastActive.current)
+      if (item?.booking_id) notify(ar ? 'قبل الفني طلبك. تابع الحجز من سجل الطلبات.' : 'Technician accepted. Check your booking in request history.')
+      if (item) lastActive.current = null
+    }
+  }, [activeRequestId, items, ar])
   const canSend = !busy && !stopping && !activeRequest
+  const accepted = !busy && !activeRequest && receipt && items?.find(row => row.id === receipt.id && row.booking_id)
   const responseMinutes = options.data?.response_minutes
 
   useEffect(() => {
@@ -72,7 +93,9 @@ function QuickRepair() {
   }, [activeRequestId, hasUnpaid, refreshHistory])
 
   useEffect(() => {
-    if (offers) results.current?.focus()
+    if (!offers) return
+    results.current?.focus({ preventScroll: true })
+    results.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
   }, [offers])
 
   function changeArea(event) {
@@ -134,6 +157,7 @@ function QuickRepair() {
     setOffers(null)
     setReceipt(null)
     setStopError('')
+    setStoppedId(null)
     setBusy(true)
     try {
       const data = await requestQuickRepair({
@@ -142,7 +166,7 @@ function QuickRepair() {
         ...(targetId ? { target_offer_id: targetId } : excludedId ? { excluded_offer_id: excludedId } : {}),
       })
       clearVisit()
-      setReceipt({ id: data.id, expires_at: data.expires_at, snapshot: history.latestData })
+      setReceipt({ id: data.id, technician_count: data.technician_count, expires_at: data.expires_at, snapshot: history.latestData })
       if (stopPending.current) {
         await stopSearch(data.id)
         return
@@ -176,28 +200,31 @@ function QuickRepair() {
     }
   }
 
-  const waitingInResults = !busy && receipt && activeRequestId === receipt.id
   const stopButton = <button type="button" className={quickRepairStyles.stopSearch} disabled={stopping}
     onClick={() => stopSearch(busy ? null : activeRequestId)}>
     <span aria-hidden="true" />{t(stopping ? 'Stopping…' : 'Stop search')}
   </button>
   const requestBlock = (busy || activeRequest) && <div className={quickRepairStyles['quick-send-note']} role="status">
-    {!waitingInResults && <Radar />}
+    <Radar />
     {!busy && activeRequest && <RequestClock key={activeRequest.id} deadline={activeRequest.expires_at} minutes={responseMinutes} refresh={refreshHistory} />}
     <span>{busy ? t(targetId ? 'Checking availability…' : 'Searching and sending request…') : <>
       {t('Waiting for a technician')} <bdi>#{activeRequest.id}</bdi>
       {' '}<a className={siteStyles['site-text-link']} href="#quick-history">{t('View request status')}</a>
     </>}</span>
-    {!waitingInResults && stopButton}
+    {!busy && activeRequest?.technician_count != null && <strong>{ar ? 'عدد الفنيين المطابقين' : 'Matching technicians'} · {activeRequest.technician_count}</strong>}
+    {stopButton}
   </div>
   const locationError = error === 'Pin the visit location before sending your request.'
   const requestError = error && !locationError && <p className={quickRepairStyles['quick-alert']} role="alert">{t(error)}</p>
 
   return <div className={quickRepairStyles['quick-repair']}>
     <header className={quickRepairStyles['quick-hero']}>
-      <div className={quickRepairStyles['quick-hero-icon']}><AdminIcon name="tool" size={28} /></div>
-      <div><h1>{t('Quick repair')}</h1><p>{t(targetId ? 'Confirm the visit location and send your request to the selected technician.' : 'Find technicians who cover your area and have a visit available within the next hour.')}</p></div>
-      <a href="#quick-history">{t('Quick repair requests')}</a>
+      <div className={quickRepairStyles.intro}>
+        <span><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M14 1 3 14h8L9 23l12-14h-8Z" /></svg>{t('Quick repair')}</span>
+        <h1>{ar ? 'عطل مستعجل؟ ' : 'Need a repair? '}<em>{ar ? 'تِكرَم خلال ساعة' : 'Tekram within the hour'}</em></h1>
+        <p>{t(targetId ? 'Confirm the visit location and send your request to the selected technician.' : 'Find technicians who cover your area and have a visit available within the next hour.')}</p>
+        <a href="#quick-history"><AdminIcon name="bookings" size={16} />{t('Quick repair requests')}</a>
+      </div>
     </header>
     {excludedId && state?.previousTechnician && <BookingNotice title={t('Find another technician')}>
       <p role="status">{t('{technician} is busy with another booking. No request was sent.').replace('{technician}', state.previousTechnician)}</p>
@@ -213,15 +240,7 @@ function QuickRepair() {
         <span>{t('Total including quick repair fee')}</span>
         <strong><bdi>{money.format(Number(target.price) + Number(options.data.rapid_fee))}</bdi></strong>
       </div>}
-      <div className={quickRepairStyles['quick-target-actions']}>
-        <button className={`${siteStyles['site-button']} ${quickRepairStyles['quick-target-send']}`} data-site-button="" type="submit" form="quick-form" disabled={!canSend || !options.data}>
-          <AdminIcon name="tool" size={19} />
-          {t(busy ? 'Checking availability…' : 'Send quick repair request to this technician')}
-        </button>
-        {requestBlock}
-        {!options.data && <CustomerQueryState query={options} loading="Loading service areas." error="Could not load service areas." />}
-        {requestError}
-      </div>
+      {!options.data && <CustomerQueryState query={options} loading="Loading service areas." error="Could not load service areas." />}
     </section>}
     {targetId && !target && <CustomerQueryState query={targetQuery} loading="Loading the offer." error="Could not load this service offer." />}
     <div className={quickRepairStyles['quick-main']}>
@@ -230,25 +249,28 @@ function QuickRepair() {
         {!target && <CustomerQueryState query={options} loading="Loading service areas." error="Could not load service areas." />}
         {options.data && (!targetId || target) && <form id="quick-form" ref={form} className={quickRepairStyles['quick-form']} onSubmit={sendRequest} onChange={resetResults} aria-busy={Boolean(busy)}>
           {target && <input type="hidden" name="service_id" value={target.service_id} />}
-          <label>{t('Service')}<select name={target ? undefined : 'service_id'} required defaultValue={target?.service_id ?? params.get('service') ?? ''} disabled={Boolean(busy || target)}>
+          {!target && <RepairTypes services={services} category={category} disabled={busy} choose={name => {
+            setFilter(name)
+            const matching = services.filter(s => s.category === name)
+            setServiceId(matching.length === 1 ? String(matching[0].id) : '')
+            resetResults()
+          }} />}
+          <label>{t('Service')}<select name={target ? undefined : 'service_id'} required value={target?.service_id ?? serviceId} onChange={event => setServiceId(event.target.value)} disabled={Boolean(busy || target)}>
 
             <option value="" disabled>{t('Choose a service')}</option>
             {target && !options.data.services.some(service => service.id === target.service_id) && <option value={target.service_id}>{target.name}</option>}
-            {options.data.services.map(service => <option key={service.id} value={service.id}>{service.name}</option>)}
+            {services.filter(s => target || !category || s.category === category).map(service => <option key={service.id} value={service.id}>{service.name}</option>)}
           </select></label>
           <div className={quickRepairStyles['quick-fields']}>
             <label>{t('Area')}<select name="area" required value={area} onChange={changeArea} disabled={Boolean(busy)}>
               <option value="" disabled>{t('Choose your area')}</option>
               {Object.entries(options.data.areas).map(([value, label]) => <option key={value} value={value}>{language === 'ar' ? value : label}</option>)}
             </select></label>
-            <label>{t('Maximum budget (JOD)')}
-              <input name="max_price" type="number" min=".01" max="99999" step=".01" placeholder="50" defaultValue={target ? (Number(target.price) + Number(options.data.rapid_fee)).toFixed(2) : state?.maxPrice} aria-describedby="quick-budget-help" required disabled={Boolean(busy)} />
+            <label>{target ? t('Total including quick repair fee') : t('Maximum budget (JOD)')}
+              <input name="max_price" type="number" min=".01" max="99999" step=".01" placeholder="50" value={target ? total.toFixed(2) : budget} readOnly={Boolean(target)} onChange={event => setBudget(event.target.value)} aria-describedby="quick-budget-help" required disabled={Boolean(busy)} />
             </label>
           </div>
           <small className={quickRepairStyles['quick-budget-help']} id="quick-budget-help">{t('Includes the quick repair fee.')}</small>
-          {Number(offers ? quotedFee : options.data.rapid_fee) > 0 && <div className={quickRepairStyles['quick-fee']}>
-            <span>{t('Quick repair fee')}</span><strong><bdi>{money.format(offers ? quotedFee : options.data.rapid_fee)}</bdi></strong>
-          </div>}
           <BookingNotice title={t('What happens after you send?')}>
             <p>{t(target ? 'Only the selected technician receives this request. Pay the deposit after acceptance.' : 'Searching sends your request to the closest matching technicians. The first to accept gets the booking. Pay the deposit after acceptance.')}</p>
             {responseMinutes && <p>{t('If nobody accepts within {minutes} minutes, the request expires.').replace('{minutes}', new Intl.NumberFormat(locale).format(responseMinutes))}</p>}
@@ -267,21 +289,33 @@ function QuickRepair() {
           <LocationButton onLocate={pick} disabled={Boolean(busy)} />
           <span data-pinned={Boolean(position)}><AdminIcon name={position ? 'check' : 'pin'} size={17} />{t(position ? 'Visit location pinned' : 'Pin a location to start searching')}</span>
         </div>
-        {!targetId && <button className={`${siteStyles['site-button']} ${quickRepairStyles['quick-search']}`} data-site-button="" type="submit" form="quick-form" disabled={!canSend || !options.data}><AdminIcon name="pin" size={17} />{t(busy ? 'Searching and sending request…' : 'Search and send request')}</button>}
-        {!targetId && requestBlock}
-        {!targetId && requestError}
+        {options.data && (!targetId || target) && <div className={quickRepairStyles.summary} aria-live="polite">
+          <span>{target ? t('Service price') : ar ? 'الحد الأعلى لسعر الخدمة' : 'Service price limit'}<bdi>{total >= fee && total > 0 ? money.format(total - fee) : '—'}</bdi></span>
+          <span>{t('Quick repair fee')}<bdi>{money.format(fee)}</bdi></span>
+          <strong>{target ? t('Total including quick repair fee') : ar ? 'سقف الميزانية شامل الرسوم' : 'Budget including fee'}<bdi>{total > 0 ? money.format(total) : '—'}</bdi></strong>
+        </div>}
+        {requestError}
       </section>
+      {!activeRequest && !busy && (!targetId || target) && <div className={quickRepairStyles.submitBar}>
+        <button className={siteStyles['site-button']} data-site-button="" type="submit" form="quick-form" disabled={!canSend || !options.data}>
+          <AdminIcon name="tool" size={18} />{t(targetId ? 'Send quick repair request to this technician' : 'Search and send request')}
+        </button>
+      </div>}
     </div>
     {targetId && targetQuery.status === 'error' && <section className={quickRepairStyles['quick-card']} aria-live="polite">
       <p>{t('Could not load this service offer.')}</p>
       <QuickRepairAlternatives offerId={targetId} serviceId={target?.service_id} visit={state} />
     </section>}
-    <section className={`${quickRepairStyles['quick-card']} quick-results`} aria-live="polite">
+    {(busy || activeRequest || stoppedId || stopError || accepted) && <section className={quickRepairStyles['quick-card']} aria-live="polite">
       <h2 className={quickRepairStyles['quick-step']} ref={results} tabIndex={-1}><span aria-hidden="true">3</span>{t('Track your quick repair request')}</h2>
       {stoppedId && !activeRequest && !busy && !error && <p role="status">{t('Search stopped')} <bdi>#{stoppedId}</bdi></p>}
       {stopError && <p role="alert" className={quickRepairStyles['quick-alert']}>{t(stopError)}</p>}
-      {waitingInResults && <div className={quickRepairStyles['quick-success']} role="status"><Radar /><span>{t('Request sent. Follow its status under Quick repair requests.')} <bdi>#{receipt.id}</bdi></span>{stopButton}</div>}
-      {!targetId && !busy && !offers && !activeRequest && <p>{t('Technicians who receive the request will appear here, closest first.')}</p>}
+      {requestBlock}
+      {activeRequest && <RepairSteps />}
+      {accepted && <div data-accepted="true">
+        <RepairSteps booking={accepted.booking} />
+        <Link className={siteStyles['site-button']} to={'/profile/bookings?booking=' + accepted.booking_id}>{t('View booking')} #{accepted.booking_id}</Link>
+      </div>}
       {offers && activeRequestId === receipt?.id && <div className={quickRepairStyles['quick-offers']}>{offers.map(offer => <article key={offer.id}>
           {offer.image_url ? <img className={quickRepairStyles['quick-match-icon']} src={offer.image_url} alt="" />
             : <span className={quickRepairStyles['quick-match-icon']}><AdminIcon name="tool" /></span>}
@@ -296,7 +330,7 @@ function QuickRepair() {
             {offer.distance_km != null && <p><bdi>{distance.format(offer.distance_km)}</bdi></p>}
           </div>
         </article>)}</div>}
-    </section>
+    </section>}
     <QuickRepairHistory history={history} onPageChange={page => setParams(previous => { previous.set('page', page); return previous })} money={money} clock={clock} />
   </div>
 }

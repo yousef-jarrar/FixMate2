@@ -1,3 +1,4 @@
+import EmptyIllustration from './EmptyIllustration'
 import ConversationLink from './ConversationLink'
 import bookingActionsStyles from './booking-actions.module.css'
 import recordsStyles from '../admin/shared/records.module.css'
@@ -38,7 +39,7 @@ export default function DashboardNotificationInbox({ inbox, status, retry, error
       <AdminIconAction icon="retry" label="Try again" onClick={retry} />
     </div>}
     {!inbox && status === 'loading' && <p className={vendorActivityStyles['vendor-activity-message']} role="status">{t('Loading notifications.')}</p>}
-    {inbox?.data.length === 0 && <p className={vendorActivityStyles['vendor-activity-message']}>{t(selectedId ? 'This notification is unavailable.' : Object.keys(filters).length ? 'No notifications match your search.' : 'You have no notifications yet.')}</p>}
+    {inbox?.data.length === 0 && <p className={vendorActivityStyles['vendor-activity-message']}><EmptyIllustration type="bell" />{t(selectedId ? 'This notification is unavailable.' : Object.keys(filters).length ? 'No notifications match your search.' : 'You have no notifications yet.')}</p>}
     {inbox?.data.length > 0 && <ul className={vendorActivityStyles['vendor-activity-list']} aria-label={t('Notifications')}>
       {inbox.data.map(item => <li id={'notification-' + item.id} tabIndex={-1} className={`${vendorActivityStyles['vendor-inbox-entry']} ${bookingActionsStyles['notification-focus']}`} key={item.id} data-unread={!item.is_read}>
         <span className={vendorActivityStyles['vendor-activity-icon']}><AdminIcon name={icons[item.type] ?? 'bell'} /></span>

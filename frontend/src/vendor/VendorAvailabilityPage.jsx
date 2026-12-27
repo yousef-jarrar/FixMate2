@@ -86,7 +86,7 @@ export default function VendorAvailabilityPage() {
 
   return (
     <div className={vendorAvailabilityStyles['vendor-availability']}>
-      <header className={vendorAvailabilityStyles['availability-heading']}>
+      <header data-vendor-banner="" className={vendorAvailabilityStyles['availability-heading']}>
         <span className={vendorAvailabilityStyles['availability-heading-icon']} aria-hidden="true"><AdminIcon name="bookings" size={24} /></span>
         <div className={vendorAvailabilityStyles['availability-heading-copy']}><h1>{t('Availability')}</h1><p>{t('Set when customers can book a visit.')}</p></div>
         <div className={vendorAvailabilityStyles['availability-current-date']}>

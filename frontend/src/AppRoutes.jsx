@@ -1,3 +1,4 @@
+import NotFound from './site/NotFound'
 import { lazy } from 'react'
 import { matchPath, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import useAuth from './useAuth'
@@ -22,6 +23,7 @@ const CancellationsPage = lazy(() => import('./admin/finance/CancellationsPage')
 const PaymentDetailsPage = lazy(() => import('./admin/finance/PaymentDetailsPage'))
 const PaymentsPage = lazy(() => import('./admin/finance/PaymentsPage'))
 const RefundsPage = lazy(() => import('./admin/finance/RefundsPage'))
+const FinancialSettings = lazy(() => import('./admin/finance/FinancialSettings'))
 const WalletPage = lazy(() => import('./admin/finance/WalletPage'))
 const UserDetailsPage = lazy(() => import('./admin/users/UserDetailsPage'))
 const UsersPage = lazy(() => import('./admin/users/UsersPage'))
@@ -97,6 +99,7 @@ const adminPages = [
   ['payments', PaymentsPage],
   ['payments/:recordId', PaymentDetailsPage],
   ['admin-wallet', WalletPage],
+  ['financial-settings', FinancialSettings],
   ['admin-cancellations', CancellationsPage],
   ['admin-refunds', RefundsPage],
   ['admin-reviews', ReviewsPage],
@@ -213,9 +216,8 @@ function AppRoutes() {
             <Route key={path} path={`/admin/${path}`} element={<Page onSessionExpired={expireSession} />} />
           ))}
         </Route>
+        <Route path="*" element={<NotFound />} />
       </Route>
-      {/* Redirect unknown paths to the home page */}
-      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )
 }

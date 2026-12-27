@@ -23,3 +23,8 @@ export function dashboardMoney(cents, language) {
 export function areaName(code, translate) {
   return code === 'all' ? translate('All governorates') : translate(map.regions[code]?.name ?? 'Unassigned')
 }
+
+export function totals(daily, start, days) {
+  const step = days / (days === 7 ? 7 : 6)
+  return Array.from({ length:days / step }, (_, i) => seriesTotal(daily, dashboardDate(start, i * step).toISOString().slice(0,10), step))
+}

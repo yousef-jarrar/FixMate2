@@ -33,9 +33,16 @@ class WalletTransaction extends Model
             return null;
         }
 
+        // The posted wallet credit is authoritative, including historical settlements.
+        $commission = round((float) $booking->original_price - (float) $this->amount, 2);
+        $feeCommission = $booking->commissionParts()['rapid'] / 100;
+
         return [
+            'rapid_fee' => $booking->rapid_fee,
+            'fee_commission' => $feeCommission,
+            'service_commission' => round($commission - $feeCommission, 2),
             'service_total' => $booking->original_price,
-            'platform_commission' => round((float) $booking->original_price - (float) $this->amount, 2),
+            'platform_commission' => $commission,
             'technician_net' => $this->amount,
         ];
     }

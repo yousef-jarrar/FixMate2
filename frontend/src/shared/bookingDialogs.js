@@ -5,6 +5,10 @@ export async function bookingAlert(options) {
   const direction = document.documentElement.dir
   return Swal.fire({
     ...options,
+    animation: !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    customClass: { popup: 'tekram-dialog' },
+    confirmButtonColor: options.icon === 'warning' ? '#ab3737' : '#14665c',
+    cancelButtonColor: '#506462',
     didOpen: popup => { popup.dir = direction || 'ltr' },
   })
 }

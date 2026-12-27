@@ -25,18 +25,18 @@ const navigation = [
   ]],
 ]
 
-function VendorSidebar({ onNavigate, brand, mobileLinks }) {
+function VendorSidebar({ onNavigate, brand, mobileLinks, toggle }) {
   const { t } = useSiteLanguage()
   return (
-    <nav id="vendor-sidebar" className={`${adminStyles['dashboard-sidebar']} ${brandStyles['dashboard-sidebar']} ${dashboardThemeStyles['dashboard-sidebar']}`} aria-label={t('Technician workspace')}>
-      {brand}
+    <nav id="vendor-sidebar" data-workspace-nav="" className={`${adminStyles['dashboard-sidebar']} ${brandStyles['dashboard-sidebar']} ${dashboardThemeStyles['dashboard-sidebar']}`} aria-label={t('Technician workspace')}>
+      <div className={dashboardThemeStyles.railHead}>{brand}{toggle}</div>
       {navigation.map(([title, links]) => (
         <div className={adminStyles['dashboard-nav-group']} key={title}>
           {title && <p>{t(title)}</p>}
           {links.map(([label, path, icon]) => (
-            <NavLink key={path} to={path} end onClick={onNavigate}>
+            <NavLink key={path} to={path} title={t(label)} aria-label={t(label)} end onClick={onNavigate}>
               <AdminIcon name={icon} size={18} />
-              {t(label)}
+              <span>{t(label)}</span>
             </NavLink>
           ))}
         </div>
@@ -48,5 +48,5 @@ function VendorSidebar({ onNavigate, brand, mobileLinks }) {
 
 export default function VendorLayout() {
   return <DashboardShell brandTo="/vendor" sidebarId="vendor-sidebar" menuLabel="Technician sections"
-    sidebar={(onNavigate, brand, mobileLinks) => <VendorSidebar onNavigate={onNavigate} brand={brand} mobileLinks={mobileLinks} />} />
+    sidebar={(onNavigate, brand, mobileLinks, toggle) => <VendorSidebar onNavigate={onNavigate} brand={brand} mobileLinks={mobileLinks} toggle={toggle} />} />
 }

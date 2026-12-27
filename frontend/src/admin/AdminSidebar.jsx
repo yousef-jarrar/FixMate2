@@ -25,6 +25,7 @@ const navigation = [
   ]],
   ['Finance', [
     ['Payments', '/admin/payments', 'payments'],
+    ['Financial settings', '/admin/financial-settings', 'settings'],
     ['Wallet', '/admin/admin-wallet', 'wallet'],
   ]],
   ['Communication', [
@@ -34,18 +35,18 @@ const navigation = [
   ]],
 ]
 
-export default function AdminSidebar({ onNavigate, brand, mobileLinks }) {
+export default function AdminSidebar({ onNavigate, brand, mobileLinks, toggle }) {
   const { t } = useAdminLocale()
   return (
-    <nav id="admin-sidebar" className={`${adminStyles['dashboard-sidebar']} ${brandStyles['dashboard-sidebar']} ${dashboardThemeStyles['dashboard-sidebar']}`} aria-label={t('Admin navigation')}>
-      {brand}
+    <nav id="admin-sidebar" data-workspace-nav="" className={`${adminStyles['dashboard-sidebar']} ${brandStyles['dashboard-sidebar']} ${dashboardThemeStyles['dashboard-sidebar']}`} aria-label={t('Admin navigation')}>
+      <div className={dashboardThemeStyles.railHead}>{brand}{toggle}</div>
       {navigation.map(([title, links]) => (
         <div className={adminStyles['dashboard-nav-group']} key={title}>
           {title && <p>{t(title)}</p>}
           {links.map(([label, path, icon]) => (
-            <NavLink key={path} to={path} onClick={onNavigate}>
+            <NavLink key={path} to={path} aria-label={t(label)} title={t(label)} onClick={onNavigate}>
               <AdminIcon name={icon} size={18} />
-              {t(label)}
+              <span>{t(label)}</span>
             </NavLink>
           ))}
         </div>

@@ -18,7 +18,7 @@ const paymentLabels = {
 
 export default function BookingList({ bookings, details, actions, visit, empty, label: listLabel, approvalAwaitsPayment = false, appointment }) {
   const { t } = useAdminLocale()
-  if (bookings.length === 0) return <p className={bookingsStyles['booking-list-empty']}><EmptyIllustration />{t(empty)}</p>
+  if (bookings.length === 0) return <p className={bookingsStyles['booking-list-empty']}><EmptyIllustration type="booking" />{t(empty)}</p>
 
   return (
     <ul className={bookingsStyles['booking-card-list']} aria-label={t(listLabel)}>

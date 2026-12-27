@@ -95,7 +95,7 @@ function CustomerBookingResults({ queryString, hasSearch, onPageChange }) {
     {data && <>
       {data.data.length > 0 ? <ul className={customerBookingsStyles['customer-booking-cards']} aria-label={t('My bookings')}>
         {data.data.map(booking => <CustomerBookingCard key={booking.id} booking={booking} onChanged={retry} />)}
-      </ul> : <p className={customerBookingsStyles['customer-booking-empty']}><EmptyIllustration />{t(hasSearch ? 'No bookings match this search.' : 'You have no bookings yet.')}</p>}
+      </ul> : <p className={customerBookingsStyles['customer-booking-empty']}><EmptyIllustration type="booking" />{t(hasSearch ? 'No bookings match this search.' : 'You have no bookings yet.')}</p>}
       <RecordPagination pagination={data.meta} label="Booking pages" onPageChange={onPageChange} />
     </>}
   </>

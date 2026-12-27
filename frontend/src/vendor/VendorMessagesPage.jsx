@@ -47,8 +47,8 @@ export default function VendorMessagesPage() {
   }
 
   return <section className={styles.workspace}>
-    <header className={styles.top}>
-      <h1>{t('Messages')}</h1>
+    <header data-vendor-banner="" className={styles.top}>
+      <h1><AdminIcon name="messages" size={22} />{t('Messages')}</h1>
       <Link className={styles.action} to="/vendor/messages/new"><AdminIcon name="edit" size={17} />{t('Message administration')}</Link>
     </header>
     <nav className={styles.tabs}>

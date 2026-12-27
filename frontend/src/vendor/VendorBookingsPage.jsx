@@ -1,3 +1,5 @@
+import { notify } from '../shared/interactions'
+import AdminIcon from '../admin/shared/AdminIcon'
 import adminStyles from '../admin/admin.module.css'
 import recordsStyles from '../admin/shared/records.module.css'
 import { useEffect } from 'react'
@@ -23,11 +25,13 @@ const statuses = [
 ]
 
 function VendorBookingActions({ booking, records }) {
-  const { t } = useAdminLocale()
+  const { t, language } = useAdminLocale()
   if (booking.status === 'pending') {
     return <>
       <AdminIconAction icon="check" label="Accept booking" showLabel disabled={records.saving}
-        onClick={() => records.change('patch', booking.id, { status: 'approved' })} />
+        onClick={async () => {
+          if (await records.change('patch', booking.id, { status: 'approved' })) notify(language === 'ar' ? 'تم قبول الطلب' : 'Request accepted')
+        }} />
       <AdminIconAction icon="close" danger label="Decline booking" showLabel disabled={records.saving}
         onClick={() => records.change('patch', booking.id, { status: 'rejected' })} />
     </>
@@ -132,7 +136,7 @@ export default function VendorBookingsPage() {
   }
 
   return <div className={bookingsStyles['booking-list-page']}>
-    <header className={`${bookingsStyles['booking-detail-hero']} ${bookingsStyles['booking-list-hero']}`}><h1>{t('Bookings')}</h1></header>
+    <header data-vendor-banner="" className={`${bookingsStyles['booking-detail-hero']} ${bookingsStyles['booking-list-hero']}`}><h1><AdminIcon name="bookings" size={22} />{t('Bookings')}</h1></header>
     <nav className={bookingsStyles['vendor-bookings-views']} aria-label={t('Booking views')}>
       <Link to={viewLink('current')} aria-current={view === 'current' ? 'page' : undefined}>{t('Current appointments')}</Link>
       <Link to={viewLink('past')} aria-current={view === 'past' ? 'page' : undefined}>{t('Past appointments')}</Link>

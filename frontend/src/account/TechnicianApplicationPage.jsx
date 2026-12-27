@@ -81,7 +81,7 @@ export default function TechnicianApplicationPage() {
         {loadError && <p className={`${authStyles['auth-error']} ${accountEntryStyles['auth-error']}`} role="alert">{loadError}</p>}
         {application && (
           <div role="status">
-            <p><strong>{statusLabels[application.status]}</strong></p>
+            <p><strong>{t(statusLabels[application.status])}</strong></p>
             <p>{application.work_type}</p>
             {application.applied_at && <p>{t("Submitted on")} {application.applied_at}</p>}
           </div>

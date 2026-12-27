@@ -13,6 +13,17 @@ class BookingSetting extends Model
 
     public $timestamps = false;
 
+    public static function rates(bool $lock = false): array
+    {
+        $policy = static::query()->when($lock, fn ($query) => $query->sharedLock())->find(self::BOOKING_POLICY_ID);
+
+        return [
+            'deposit_percentage' => $policy?->deposit_percentage,
+            'service_commission' => $policy?->service_commission ?? 10,
+            'rapid_commission' => $policy?->rapid_commission ?? 30,
+        ];
+    }
+
     public static function setDepositPercentage(int $percentage): void
     {
         static::query()->upsert([
@@ -37,9 +48,9 @@ class BookingSetting extends Model
         return $percentage === null ? null : round((float) $price * $percentage / 100, 2);
     }
 
-    public static function rapidFee(): string
+    public static function rapidFee(bool $lock = false): string
     {
-        return DB::table('rapid_repair_settings')->where('id', self::BOOKING_POLICY_ID)->value('fee') ?? '0.00';
+        return DB::table('rapid_repair_settings')->when($lock, fn ($query) => $query->sharedLock())->where('id', self::BOOKING_POLICY_ID)->value('fee') ?? '0.00';
     }
 
     public static function setRapidFee(string $fee): void

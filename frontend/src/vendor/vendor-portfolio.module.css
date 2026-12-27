@@ -7,10 +7,10 @@
   gap: .9rem 1.2rem;
   min-width: 0;
   padding: clamp(1rem, 2.5cqi, 1.55rem);
-  border: 1px solid #34445e;
+  border: 1px solid var(--tekram-nav-border);
   border-radius: 1rem;
-  background: radial-gradient(ellipse at 0 100%, #2c4162, transparent 65%), #152033;
-  color: #f5f7fc;
+  background: var(--vendor-banner);
+  color: var(--tekram-nav-ink);
 }
 .portfolio-intro { display: flex; align-items: center; flex: 1 1 15rem; gap: .75rem; min-width: 0; }
 .portfolio-banner-icon, .portfolio-upload-icon {
@@ -21,9 +21,9 @@
   aspect-ratio: 1;
   border-radius: .65rem;
 }
-.portfolio-banner-icon { color: #ffce69; background: #ffca6120; border: 1px solid #ffca6155; }
+.portfolio-banner-icon { color: var(--tekram-nav-accent); background: var(--tekram-accent-tint); border: 1px solid var(--tekram-nav-border); }
 [data-dashboard-shell] .portfolio-banner h1 { color: inherit; font-size: clamp(1.45rem, 3.6cqi, 2.2rem); }
-.portfolio-banner p { margin: .28rem 0 0; color: #dce5f4; font-size: .88rem; }
+.portfolio-banner p { margin: .28rem 0 0; color: var(--tekram-nav-muted); font-size: .88rem; }
 [data-dashboard-shell] .portfolio-action {
   display: inline-flex;
   align-items: center;
@@ -119,7 +119,7 @@
 .portfolio-upload > input { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .portfolio-upload > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .portfolio-upload-copy { position: relative; display: grid; justify-items: center; gap: .22rem; max-width: 100%; padding: .5rem .75rem; }
-.portfolio-upload:has(img) .portfolio-upload-copy { background: #101929df; color: #fff; border-radius: .6rem; }
+.portfolio-upload:has(img) .portfolio-upload-copy { background: rgb(9 46 51 / 90%); color: #fff; border-radius: .6rem; }
 .portfolio-upload small { max-width: 100%; overflow-wrap: anywhere; }
 .portfolio-upload-icon { width: 2.2rem; background: var(--fm-accent); color: var(--fm-accent-ink); }
 

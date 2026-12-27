@@ -14,11 +14,11 @@ class CustomerBookings
 {
     public function __construct(private CustomerSchedule $schedule) {}
 
-    public function store(User $customer, string $offerId, array $data, bool $rapid = false, ?CarbonImmutable $onDemandDeadline = null): Booking
+    public function store(User $customer, string $offerId, array $data, bool $rapid = false, ?CarbonImmutable $onDemandDeadline = null, ?array $requestRates = null): Booking
     {
         $vendorId = VendorService::bookable()->findOrFail($offerId)->vendor_id;
 
-        return DB::transaction(function () use ($customer, $offerId, $vendorId, $data, $rapid, $onDemandDeadline) {
+        return DB::transaction(function () use ($customer, $offerId, $vendorId, $data, $rapid, $onDemandDeadline, $requestRates) {
             $participants = User::whereKey([$customer->id, $vendorId])->orderBy('id')->lockForUpdate()->get();
             $owner = $participants->find($customer->id);
             abort_unless($owner?->role === 'customer' && $owner->status === 'active', 403);
@@ -41,6 +41,8 @@ class CustomerBookings
 
             $rapidFee = $data['rapid_fee'] ?? '0.00';
             $total = number_format((float) $offer->price + (float) $rapidFee, 2, '.', '');
+            $rates = $requestRates ?? BookingSetting::rates(lock: true);
+            $depositRate = $rates['deposit_percentage'] ?? BookingSetting::depositPercentage(lock: true);
             $booking = Booking::forceCreate($slot + [
                 'customer_id' => $owner->id,
                 'vendor_service_id' => $offer->id,
@@ -49,7 +51,9 @@ class CustomerBookings
                 'service_description' => $offer->description ?: $service->description ?: '',
                 'original_price' => $total,
                 'rapid_fee' => $rapidFee,
-                'deposit_amount' => BookingSetting::depositForPrice($total),
+                'service_commission' => $rates['service_commission'],
+                'rapid_commission' => $rates['rapid_commission'],
+                'deposit_amount' => $depositRate === null ? null : round((float) $total * $depositRate / 100, 2),
                 'visit_area' => $data['visit_area'],
                 'visit_notes' => $data['visit_notes'] ?? null,
                 'visit_latitude' => $data['visit_latitude'] ?? null,

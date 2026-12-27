@@ -9,8 +9,8 @@
   padding: clamp(.95rem, 2.1vw, 1.45rem);
   margin-block-end: var(--admin-gap);
   border-radius: 1rem;
-  border: 1px solid #425975;
-  background: radial-gradient(ellipse at 25% 145%, var(--tekram-nav-hover), transparent 70%), var(--tekram-nav);
+  border: 1px solid var(--tekram-nav-border);
+  background: var(--vendor-banner);
   color: #fff;
 }
 .vendor-next-visit-icon {
@@ -26,14 +26,14 @@
   color: var(--fm-accent, var(--tekram-primary));
 }
 .vendor-next-visit-copy { flex: 1 1 18rem; min-width: 0; overflow-wrap: anywhere; }
-[data-dashboard-shell] .vendor-next-visit h2 { color: #ffe1a3; font-size: .9rem; font-weight: 750; }
-.vendor-next-visit p { margin: .28rem 0 0; color: #f4f6fb; }
+[data-dashboard-shell] .vendor-next-visit h2 { color: var(--tekram-nav-accent); font-size: .9rem; font-weight: 750; }
+.vendor-next-visit p { margin: .28rem 0 0; color: var(--tekram-nav-ink); }
 .vendor-next-visit .vendor-next-visit-service { font-size: clamp(1.15rem, 2.3vw, 1.55rem); font-weight: 800; }
-.vendor-next-visit-facts { display: flex; align-items: center; flex-wrap: wrap; gap: .3rem .9rem; margin-block-start: .4rem; color: #dce6f6; font-size: .84rem; }
+.vendor-next-visit-facts { display: flex; align-items: center; flex-wrap: wrap; gap: .3rem .9rem; margin-block-start: .4rem; color: var(--tekram-nav-muted); font-size: .84rem; }
 .vendor-next-visit-facts span { display: inline-flex; align-items: center; gap: .28rem; }
 .vendor-next-visit-facts svg { flex: none; }
 .vendor-next-visit-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; }
-.vendor-next-visit [data-admin-status] { background: #273951; color: #e8effa; }
+.vendor-next-visit [data-admin-status] { background: var(--tekram-nav-surface); color: var(--tekram-nav-ink); }
 [data-dashboard-shell] .vendor-next-visit-link {
   display: inline-flex;
   align-items: center;
@@ -47,10 +47,10 @@
   text-decoration: none;
   font-weight: 750;
 }
-[data-dashboard-shell] .vendor-next-visit-link:hover { background: #ffce66; }
-.vendor-next-visit :focus-visible { outline: 2px solid #ffda8d; outline-offset: 3px; }
+[data-dashboard-shell] .vendor-next-visit-link:hover { background: var(--tekram-primary-hover); }
+.vendor-next-visit :focus-visible { outline: 2px solid var(--tekram-nav-accent); outline-offset: 3px; }
 [data-dashboard-shell][dir='rtl'] .vendor-next-visit-link svg { transform: scaleX(-1); }
-.vendor-next-visit .admin-icon-button { color: #f4f6fb; }
+.vendor-next-visit .admin-icon-button { color: var(--tekram-nav-ink); }
 .vendor-overview .comparison-dashboard {
   grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
   grid-template-areas: 'insights insights' 'chart map' 'bookings operations';

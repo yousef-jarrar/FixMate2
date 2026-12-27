@@ -28,7 +28,13 @@ class DispatchController extends Controller
             'areas' => JordanAreas::names(),
             'services' => Service::whereIn('id', VendorService::bookable()->whereHas('vendor.vendorProfile',
                 fn ($profile) => $profile->where('application_status', 'approved'))->select('service_id'))
-                ->orderBy('name')->get(['id', 'name'])->map(fn (Service $service) => ['id' => $service->id, 'name' => __($service->name)]),
+                ->with('category:id,name')->orderBy('name')->get(['id', 'name', 'category_id'])
+                ->map(fn (Service $service) => [
+                    'id' => $service->id,
+                    'name' => __($service->name),
+                    'category' => $service->category?->name,
+                    'category_label' => $service->category ? __($service->category->name) : null,
+                ]),
             'window_hours' => CustomerSchedule::RAPID_WINDOW_HOURS,
             'response_minutes' => Booking::RESPONSE_MINUTES,
             'rapid_fee' => BookingSetting::rapidFee(),
@@ -67,6 +73,9 @@ class DispatchController extends Controller
         $requests = RapidRequest::where('customer_id', $request->user()->id)->whereNull('customer_deleted_at');
         $active = (clone $requests)->whereNull('booking_id')->where('expires_at', '>', now())
             ->latest('id')->first(['id', 'expires_at']);
+        if ($active) {
+            $active->technician_count = $active->offers()->distinct()->count('vendor_id');
+        }
         $records = $requests->with(['service:id,name',
             'booking' => fn ($query) => $query->where('customer_id', $request->user()->id)->with('payment'),
         ])
@@ -93,6 +102,7 @@ class DispatchController extends Controller
 
         return response()->json([
             'id' => $rapid->id,
+            'technician_count' => $matches->pluck('offer.vendor_id')->unique()->count(),
             'expires_at' => $rapid->expires_at,
             'rapid_fee' => $rapid->rapid_fee,
             'data' => $this->offerPreviews($matches, $rapid->rapid_fee),

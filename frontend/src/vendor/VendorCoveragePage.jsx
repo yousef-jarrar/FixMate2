@@ -102,7 +102,7 @@ export default function VendorCoveragePage() {
   const { expireSession } = useAuth()
   const query = useAdminQuery(coverageUrl, expireSession)
   return <>
-    <header className={styles.intro}><span><AdminIcon name="pin" size={27} /></span><div><h1>{t('Service coverage')}</h1><p>{t('Coverage tells customers where you can visit and which quick requests you receive.')}</p></div></header>
+    <header data-vendor-banner="" className={styles.intro}><span><AdminIcon name="pin" size={27} /></span><div><h1>{t('Service coverage')}</h1><p>{t('Coverage tells customers where you can visit and which quick requests you receive.')}</p></div></header>
     {query.status === 'loading' && <p role="status">{t('Loading your coverage.')}</p>}
     {query.httpStatus === 404 ? <p>{t('An approved technician profile is needed to set coverage.')}</p> : (
       query.status === 'error' && <div className={recordsStyles['admin-record-actions']} data-admin-record-actions=""><p role="alert">{t('Could not load coverage.')}</p><AdminIconAction icon="retry" label="Try again" onClick={query.retry} /></div>

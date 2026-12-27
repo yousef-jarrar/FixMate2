@@ -73,6 +73,8 @@ Route::prefix('admin')->name('api.admin.')->middleware([SetLocale::class, 'auth:
     Route::get('bookings', [BookingController::class, 'index'])->name('bookings.index');
     Route::get('bookings/{booking}', [BookingController::class, 'show'])->whereNumber('booking')->withTrashed()->name('bookings.show');
     Route::delete('bookings/{booking}', [BookingController::class, 'destroy'])->whereNumber('booking')->name('bookings.destroy');
+    Route::get('booking-settings/financial', [BookingController::class, 'financialSettings'])->name('booking-settings.financial');
+    Route::put('booking-settings/financial', [BookingController::class, 'updateFinancialSettings'])->name('booking-settings.financial.update');
     Route::put('booking-settings/deposit', [BookingController::class, 'updateDeposit'])->name('booking-settings.deposit');
     Route::put('booking-settings/rapid-fee', [BookingController::class, 'updateRapidFee'])->name('booking-settings.rapid-fee');
     Route::get('services', [ServiceCatalogController::class, 'index'])->name('services.index');

@@ -13,6 +13,7 @@ use App\Models\BookingSetting;
 use App\Services\Admin\AdminBookingPages;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class BookingController extends Controller
 {
@@ -41,11 +42,34 @@ class BookingController extends Controller
         return AdminPageResponse::json(['data' => BookingDetailResource::make($booking)->resolve($request)]);
     }
 
+    public function financialSettings(): JsonResponse
+    {
+        return AdminPageResponse::json(BookingSetting::rates() + ['rapid_fee' => BookingSetting::rapidFee()]);
+    }
+
+    public function updateFinancialSettings(Request $request): JsonResponse
+    {
+        $policy = $request->validate([
+            'deposit_percentage' => ['required', 'integer', 'between:1,100'],
+            'service_commission' => ['required', 'integer', 'between:0,100'],
+            'rapid_commission' => ['required', 'integer', 'between:0,100'],
+            'rapid_fee' => ['required', 'numeric', 'decimal:0,2', 'between:0,99999'],
+        ]);
+        DB::transaction(function () use ($policy) {
+            $fee = $policy['rapid_fee'];
+            unset($policy['rapid_fee']);
+            BookingSetting::query()->upsert([['id' => BookingSetting::BOOKING_POLICY_ID] + $policy], ['id'], array_keys($policy));
+            BookingSetting::setRapidFee((string) $fee);
+        }, 3);
+
+        return $this->financialSettings();
+    }
+
     public function updateDeposit(UpdateBookingDepositRequest $request): JsonResponse
     {
         BookingSetting::setDepositPercentage($request->integer('deposit_percentage'));
 
-        return $this->updated(__('The deposit percentage was saved for unpaid bookings.'));
+        return $this->updated(__('The deposit percentage was saved for new bookings.'));
     }
 
     public function updateRapidFee(Request $request): JsonResponse

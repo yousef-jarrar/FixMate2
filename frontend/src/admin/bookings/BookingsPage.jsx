@@ -2,7 +2,6 @@ import adminStyles from '../admin.module.css'
 import { useAdminLocale } from '../adminLocale'
 import AdminIconAction from '../shared/AdminIconAction'
 import { Link, useSearchParams } from 'react-router-dom'
-import BookingDepositSettings from './BookingDepositSettings'
 import BookingFilters from './BookingFilters'
 import { selectedBookingFilters } from '../../shared/bookingFilters'
 import BookingList from '../../shared/BookingList'
@@ -85,10 +84,7 @@ export default function BookingsPage({ onSessionExpired }) {
         onSubmit={applyFilters}
       />
       {status === 'ready' && view !== 'archived' && (
-        <details className={`${adminStyles['dashboard-panel']} ${bookingsStyles['booking-list-settings']}`} data-dashboard-panel="">
-          <summary>{t('Booking settings')}</summary>
-          <BookingDepositSettings percentage={data.depositPercentage} rapidFee={data.rapidFee} onSessionExpired={onSessionExpired} />
-        </details>
+        <AdminIconAction to="/admin/financial-settings" icon="settings" label="Financial settings" showLabel />
       )}
 
       {status === 'loading' && <p className={adminStyles['dashboard-message']} data-dashboard-message="" role="status">{t('Loading bookings.')}</p>}

@@ -195,10 +195,28 @@ class Booking extends Model
         return in_array($this->currentStatus(), ['approved', 'awaiting_payment'], true) && $this->payment_deadline?->isFuture();
     }
 
+    public function rapidRequest(): HasOne
+    {
+        return $this->hasOne(RapidRequest::class);
+    }
+
+    /** All calculations are in hundredths of a dinar. */
+    public function commissionParts(): array
+    {
+        $total = (int) round((float) $this->original_price * 100);
+        $fee = (int) round((float) $this->rapid_fee * 100);
+        $rapid = intdiv($fee * ($this->rapid_commission ?? 10) + 50, 100);
+        $service = $this->service_commission === null
+            ? intdiv($total * 10 + 50, 100) - $rapid
+            : intdiv(($total - $fee) * $this->service_commission + 50, 100);
+
+        return ['service' => $service, 'rapid' => $rapid];
+    }
+
     public function depositDue(bool $lockPolicy = false): string|float|null
     {
         if ($this->currentStatus() === 'pending' || $this->isAwaitingDeposit()) {
-            return BookingSetting::depositForPrice($this->original_price, $lockPolicy);
+            return $this->deposit_amount ?? BookingSetting::depositForPrice($this->original_price, $lockPolicy);
         }
 
         return $this->deposit_amount;

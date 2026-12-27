@@ -1,3 +1,4 @@
+import EmptyIllustration from '../shared/EmptyIllustration'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import AdminIcon from '../admin/shared/AdminIcon'
@@ -80,7 +81,7 @@ function RecentActivity() {
   return <section className={styles.card}>
     <header><h2>{t('Recent activity')}</h2><Link to="/profile/notifications">{t('View all notifications')}</Link></header>
     <CustomerQueryState query={notices} loading="Loading notifications." error="Could not load notifications." />
-    {notices.data?.data.length === 0 && <p>{t('No notifications yet.')}</p>}
+    {notices.data?.data.length === 0 && <p><EmptyIllustration type="bell" />{t('No notifications yet.')}</p>}
     {notices.data?.data.slice(0, 3).map(notice => {
       const content = <div className={styles.notice} data-unread={!notice.is_read}>
         <strong dir="auto">{notice.title}</strong>

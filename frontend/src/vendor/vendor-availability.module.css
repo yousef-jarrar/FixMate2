@@ -6,12 +6,12 @@
   gap: .85rem;
   margin-block-end: var(--admin-gap);
   padding: clamp(1rem, 2vw, 1.55rem);
-  border: 1px solid #425975;
+  border: 1px solid var(--tekram-nav-border);
   border-radius: 1rem;
-  background: radial-gradient(ellipse at 20% 130%, var(--tekram-nav-hover), transparent 70%), var(--tekram-nav);
+  background: var(--vendor-banner);
 }
-[data-dashboard-shell] .availability-heading h1 { color: #f5f7fc; }
-.availability-heading p { margin: .35rem 0 0; color: #dce6f6; }
+[data-dashboard-shell] .availability-heading h1 { color: var(--tekram-nav-ink); }
+.availability-heading p { margin: .35rem 0 0; color: var(--tekram-nav-muted); }
 .availability-heading-copy { flex: 1 1 12rem; min-width: 0; }
 .availability-current-date {
   display: flex;
@@ -20,11 +20,11 @@
   padding: .45rem .75rem;
   border: 1px solid var(--tekram-nav-border);
   border-radius: .6rem;
-  color: #ffe1a3;
+  color: var(--tekram-nav-accent);
   font-size: .85rem;
   font-weight: 750;
 }
-.availability-current-date small { color: #dce6f6; font-weight: 500; }
+.availability-current-date small { color: var(--tekram-nav-muted); font-weight: 500; }
 .availability-heading-icon {
   display: grid;
   place-items: center;
@@ -34,7 +34,7 @@
   border: 1px solid var(--tekram-nav-border);
   border-radius: .7rem;
   background: var(--tekram-accent-tint);
-  color: #ffca61;
+  color: var(--tekram-nav-accent);
 }
 .availability-week [data-dashboard-panel-heading], .availability-day [data-dashboard-panel-heading] { margin-block-end: .75rem; gap: .45rem .65rem; }
 .availability-week-total { color: var(--muted); font-size: .82rem; }
@@ -98,7 +98,7 @@
   font-weight: 750;
   cursor: pointer;
 }
-.vendor-availability .availability-primary:hover { background: #ffce66; }
+.vendor-availability .availability-primary:hover { background: var(--tekram-primary-hover); }
 .vendor-availability .availability-primary:disabled { opacity: .6; cursor: default; }
 .availability-periods {
   display: grid;

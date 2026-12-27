@@ -13,21 +13,46 @@ class VendorDashboard
 {
     public function summary(int $vendorId): array
     {
+        $now = now(Booking::SCHEDULE_TIMEZONE);
         $bookings = Booking::forVendor($vendorId);
+        $today = (clone $bookings)->where('booking_date', $now->toDateString())
+            ->whereIn('status', ['approved', 'awaiting_payment', 'confirmed', 'paid', 'in_progress', 'completed', 'awaiting_balance'])
+            ->with('payment')->orderBy('start_time')->orderBy('id')->get()
+            ->reject(fn (Booking $visit) => $visit->currentStatus() === 'expired')->values();
+        $working = RecurringAvailability::where('vendor_id', $vendorId)->where('is_active', true)
+            ->where('day_of_week', $now->dayOfWeek)->where('start_time', '<=', $now->toTimeString())
+            ->where('end_time', '>', $now->toTimeString())->exists();
+        $occupied = $today->contains(fn (Booking $visit) => $visit->status === 'in_progress'
+            || (in_array($visit->status, ['paid', 'confirmed'], true)
+                && $visit->start_time <= $now->toTimeString() && $visit->end_time > $now->toTimeString()));
         $statuses = (clone $bookings)->selectRaw('status, COUNT(*) AS total')
             ->groupBy('status')->orderBy('status')->pluck('total', 'status');
         $upcoming = $this->upcomingVisits(clone $bookings);
         $nextVisit = (clone $upcoming)->orderBy('booking_date')->orderBy('start_time')->orderBy('id')
-            ->first(['id', 'service_name', 'booking_date', 'start_time', 'end_time', 'visit_area', 'status', 'payment_deadline']);
+            ->with(['customer:id,first_name,last_name,phone', 'payment'])->first();
 
         return [
             'active_offers' => VendorService::where('vendor_id', $vendorId)->where('status', 'active')->count(),
-            'pending_bookings' => (int) ($statuses['pending'] ?? 0),
+            'pending_bookings' => (clone $bookings)->where('status', 'pending')->blockingSlot()->count(),
+            'work_status' => $occupied ? 'busy' : ($working ? 'working' : 'off'),
+            'today' => $today->map(fn (Booking $visit) => [
+                ...$visit->only(['id', 'start_time', 'end_time']),
+                'booking_date' => $visit->booking_date->toDateString(),
+                'service_name' => __($visit->service_name),
+                'status' => $visit->isAwaitingDeposit() ? 'awaiting_payment' : $visit->participantStatus(),
+                'past' => $visit->end_time <= $now->toTimeString(),
+            ]),
             'upcoming_bookings' => $upcoming->count(),
             'open_quick_requests' => RapidRequest::offeredTo($vendorId)->open()->count(),
             'next_visit' => $nextVisit ? [
                 ...$nextVisit->only(['id', 'start_time', 'end_time']),
                 'service_name' => __($nextVisit->service_name),
+                'customer_name' => trim($nextVisit->customer?->first_name.' '.$nextVisit->customer?->last_name),
+                'can_message' => $nextVisit->canMessageParticipant(),
+                'contact_phone' => $nextVisit->canShareParticipantPhone() ? $nextVisit->customer?->phone : null,
+                'location' => in_array($nextVisit->participantStatus(), ['confirmed', 'paid'], true) ? $nextVisit->visitLocation() : null,
+                'starts_at' => $nextVisit->booking_date->copy()->setTimezone(Booking::SCHEDULE_TIMEZONE)
+                    ->setTimeFromTimeString($nextVisit->start_time)->toIso8601String(),
                 'booking_date' => $nextVisit->booking_date->toDateString(),
                 'visit_area' => $nextVisit->visit_area ? JordanAreas::labels([$nextVisit->visit_area])[0] : null,
                 'status' => $nextVisit->isAwaitingDeposit() ? 'awaiting_payment' : $nextVisit->currentStatus(),

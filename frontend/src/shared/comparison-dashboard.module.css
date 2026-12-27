@@ -176,3 +176,21 @@
   .comparison-bar-track > span { transform-origin:center bottom; animation:grow .55s ease-out; transition:height .36s ease; }
 }
 @keyframes grow { from { transform:scaleY(0); } }
+
+.comparison-map-canvas { position:relative; }
+.preview {
+  position:absolute;
+  inset: .35rem .35rem auto;
+  z-index: 1;
+  pointer-events:none;
+  padding:.4rem;
+  text-align:center;
+  border-radius:.6rem;
+  color:white;
+  background:#10393ef5;
+  font-size:.82rem;
+}
+.comparison-map-canvas path[aria-pressed=true] { stroke:var(--tekram-ink); stroke-width:3; }
+@media (prefers-reduced-motion:no-preference) {
+  .comparison-map-canvas path { transition:fill .2s,stroke .2s; }
+}

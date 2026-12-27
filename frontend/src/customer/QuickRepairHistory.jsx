@@ -1,3 +1,4 @@
+import { RepairSteps } from './QuickRepairSteps'
 import EmptyIllustration from '../shared/EmptyIllustration'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -25,7 +26,7 @@ export function QuickRepairAlternatives({ offerId, serviceId, visit }) {
 }
 
 export default function QuickRepairHistory({ history, onPageChange, money, clock }) {
-  const { t } = useSiteLanguage()
+  const { t, language } = useSiteLanguage()
   const { expireSession } = useAuth()
   const [removing, setRemoving] = useState(null)
   const [feedback, setFeedback] = useState(null)
@@ -95,10 +96,15 @@ export default function QuickRepairHistory({ history, onPageChange, money, clock
               {t(status === 'booked' ? 'Booking created' : status === 'cancelled' ? 'Search stopped' : status === 'declined' ? 'Technician declined' : status === 'expired' ? 'Expired' : 'Waiting for a technician')}
             </span>
           </div>
-          <div className={quickRepairStyles['quick-history-item-details']}>
-            {Number(item.rapid_fee) > 0 && <span>{t('Quick repair fee')} <strong><bdi>{money.format(item.rapid_fee)}</bdi></strong></span>}
+          <details className={quickRepairStyles.more}>
+            <summary>{language === 'ar' ? 'تفاصيل الطلب' : 'Request details'}</summary>
+            {(status === 'pending' || (item.booking && !['expired', 'cancelled', 'rejected', 'refunded'].includes(item.booking.status))) &&
+              <RepairSteps booking={item.booking} />}
+            <div className={quickRepairStyles['quick-history-item-details']}>
+            <span>{t('Quick repair fee')} <strong><bdi>{money.format(item.rapid_fee ?? 0)}</bdi></strong></span>
             {status === 'pending' && <span>{t('Respond by')} <strong><bdi>{clock.format(new Date(item.expires_at))}</bdi></strong></span>}
           </div>
+          </details>
           {status === 'booked' && <div className={quickRepairStyles['quick-history-item-actions']}>
             {item.booking && <CustomerBookingActions booking={item.booking} onChanged={refresh} fromNotification />}
             <Link className={`${siteStyles['site-text-link']} ${techniciansStyles['site-text-link']}`} to={'/profile/bookings?booking=' + item.booking_id}>

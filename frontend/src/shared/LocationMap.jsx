@@ -63,7 +63,7 @@ export default function LocationMap({ position, offers, onPick, areaCenter, pinL
       locations.push(position)
       const caption = document.createElement('span')
       caption.textContent = selectedLabel
-      L.circleMarker(position, { color: '#154c36', radius: 10 }).addTo(markers).bindTooltip(caption)
+      L.circleMarker(position, { color: '#154c36', radius: 10, className: offers?.length ? 'dispatch-pulse' : '' }).addTo(markers).bindTooltip(caption)
     }
     let delay = 0
     for (const offer of offers ?? []) {

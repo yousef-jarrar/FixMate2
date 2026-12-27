@@ -34,7 +34,8 @@ class RapidDispatch
             abort_if(RapidRequest::where('customer_id', $customer->id)->whereNull('booking_id')->where('expires_at', '>', now())->exists(),
                 409, 'You already have an active quick repair request.');
 
-            $fee = BookingSetting::rapidFee();
+            $rates = BookingSetting::rates(lock: true);
+            $fee = BookingSetting::rapidFee(lock: true);
             abort_if((int) round((float) ($data['quoted_rapid_fee'] ?? 0) * 100) !== (int) round((float) $fee * 100),
                 409, 'The quick repair fee changed. Search again to see the new total.');
             unset($data['quoted_rapid_fee']);
@@ -49,7 +50,7 @@ class RapidDispatch
             abort_if($offers->isEmpty(), 409, __('No matching technician is available in this area for the selected budget.'));
 
             unset($data['excluded_offer_id']);
-            $request = RapidRequest::forceCreate($data + [
+            $request = RapidRequest::forceCreate($rates + $data + [
                 'customer_id' => $customer->id, 'expires_at' => now()->addMinutes(Booking::RESPONSE_MINUTES), 'rapid_fee' => $fee,
             ]);
             $request->offers()->attach($offers->pluck('id')->all());
@@ -156,7 +157,9 @@ class RapidDispatch
                 'visit_area' => $request->area,
                 'visit_latitude' => $request->latitude,
                 'visit_longitude' => $request->longitude,
-            ], rapid: true, onDemandDeadline: $onDemandDeadline);
+            ], rapid: true, onDemandDeadline: $onDemandDeadline, requestRates: $request->only([
+                'service_commission', 'rapid_commission', 'deposit_percentage',
+            ]));
             $this->decisions->decide($vendor, (string) $booking->id, 'approved');
             $request->forceFill(['booking_id' => $booking->id])->save();
 

@@ -15,8 +15,9 @@ export default function WalletTable({ rows, includeBookings = false }) {
       ), 'booking'],
     ] : []),
     [t('Type'), entry => <span className={styles.type}>{t(label(entry.transaction_type))}</span>],
-    [t('Service price'), entry => amount(entry.earnings?.service_total)],
-    [t('Platform commission'), entry => amount(entry.earnings?.platform_commission)],
+    [t('Booking total'), entry => amount(entry.earnings?.service_total)],
+    [t('Platform commission'), entry => <>{amount(entry.earnings?.platform_commission)}
+      {entry.earnings?.rapid_fee > 0 && <small style={{ display: 'block' }}>{t('Commission on rush fee')} · {amount(entry.earnings.fee_commission)}</small>}</>],
     [t('Wallet movement'), entry => amount(entry.amount), 'movement'],
     [t('Description'), entry => <span dir="auto">{entry.description || '-'}</span>, 'description'],
     [t('Date'), entry => adminDate(entry.created_at), 'date'],

@@ -94,7 +94,7 @@ class VendorBookings
             if ($status === 'approved') {
                 $this->checkSchedule($booking, $participants);
                 $booking->approved_at = now();
-                $deposit = BookingSetting::depositForPrice($booking->original_price, lock: true);
+                $deposit = $booking->deposit_amount ?? BookingSetting::depositForPrice($booking->original_price, lock: true);
                 abort_if($deposit === null, 409, 'The admin must set the deposit percentage before this booking can be approved.');
                 $booking->deposit_amount = $deposit;
                 $visit = $booking->booking_date->copy()->shiftTimezone(Booking::SCHEDULE_TIMEZONE)
