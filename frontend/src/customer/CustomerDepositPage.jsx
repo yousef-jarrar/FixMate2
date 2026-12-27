@@ -1,9 +1,7 @@
+import TestCard from './TestCard'
 import StripePaymentForm from './StripePaymentForm'
-import adminStyles from '../admin/admin.module.css'
-import bookingNoticeStyles from '../shared/booking-notice.module.css'
 import siteStyles from '../site/site.module.css'
 import techniciansStyles from '../site/technicians.module.css'
-import BookingNotice from '../shared/BookingNotice'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import useAdminQuery from '../admin/useAdminQuery'
@@ -54,14 +52,14 @@ export default function CustomerDepositPage() {
 
   return <div className={checkoutStyles['payment-page']}>
     <Link className={`${siteStyles['site-text-link']} ${techniciansStyles['site-text-link']}`} to={bookingLink}>{t('My bookings')}</Link>
-    <header className={`${checkoutStyles['payment-heading']} ${bookingNoticeStyles['payment-heading']}`}>
+    <header className={checkoutStyles['payment-heading']}>
       <h1>{t(balance ? 'Pay the remaining balance' : 'Confirm booking and pay')}</h1>
-      <BookingNotice><p>{t(balance ? 'Pay the remaining amount after the visit is complete.' : 'Pay the deposit to confirm the booking.')}</p></BookingNotice>
+      <p>{t(balance ? 'Pay the remaining amount after the visit is complete.' : 'Pay the deposit to confirm the booking.')}</p>
     </header>
     <CustomerQueryState query={query} loading="Loading bookings." error="Could not load your bookings." />
     {query.status === 'ready' && !booking && <p role="status">{t('Booking unavailable.')}</p>}
     {booking && <div className={checkoutStyles['payment-grid']} aria-busy={busy}>
-      <section className={`${adminStyles['dashboard-panel']} ${checkoutStyles['payment-panel']}`} data-dashboard-panel="">
+      <section className={checkoutStyles['payment-panel']}>
         <h2>{t('Booking summary')}</h2>
         <dl className={checkoutStyles['payment-summary']}>
           <div><dt>{t('Service')}</dt><dd dir="auto">{booking.service_name}</dd></div>
@@ -75,8 +73,9 @@ export default function CustomerDepositPage() {
           {balance ? <div><dt>{t('Paid deposit')}</dt><dd><bdi>{money.format(booking.paid_deposit_amount ?? 0)}</bdi></dd></div>
             : booking.deposit_amount !== null && <div><dt>{t('Remaining after deposit')}</dt><dd><bdi>{money.format(booking.balance_due)}</bdi></dd></div>}
         </dl>
+        {canPay && <div className={checkoutStyles.preview}><TestCard busy={busy} /></div>}
       </section>
-      <section className={`${adminStyles['dashboard-panel']} ${checkoutStyles['payment-panel']}`} data-dashboard-panel="">
+      <section className={checkoutStyles['payment-panel']}>
         <h2>{t('Payment confirmation')}</h2>
         <div className={checkoutStyles['payment-amount']}><span>{t(balance ? 'Remaining balance' : 'Deposit')}</span>
           <strong>{payableAmount === null ? '—' : <bdi>{money.format(payableAmount)}</bdi>}</strong>

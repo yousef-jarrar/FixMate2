@@ -230,7 +230,7 @@ export default function HomeTour({ resume, categories = [] }) {
   }
 
   return (
-    <section className={styles.tour} ref={track} aria-labelledby="site-home-title">
+    <section className={`${siteStyles['site-wrap']} ${styles.tour}`} ref={track} aria-labelledby="site-home-title">
       <div className={styles.panel} ref={panel} data-stage={stage} onPointerMove={move}
         onPointerLeave={e => { e.currentTarget.style.removeProperty('--turn'); e.currentTarget.style.removeProperty('--tilt') }}>
         <div className={styles.grid}>

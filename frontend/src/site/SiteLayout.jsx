@@ -169,7 +169,7 @@ export default function SiteLayout() {
       {header}
       <main id="site-main" tabIndex={-1}>
         <Suspense fallback={isHome ? <div className={siteStyles['site-home-loading']}>
-          <div className={siteStyles['site-hero']}><span className={`${homeSectionsStyles['site-sr-label']} ${siteStyles['site-sr-label']}`} role="status">{t('Loading.')}</span></div>
+          <div className={`${siteStyles['site-wrap']} ${siteStyles['site-hero']}`}><span className={`${homeSectionsStyles['site-sr-label']} ${siteStyles['site-sr-label']}`} role="status">{t('Loading.')}</span></div>
         </div> : <RouteLoading />}><Outlet context={home} /><RouteScroll /></Suspense>
       </main>
       <footer className={`${brandStyles['site-footer']} ${siteStyles['site-footer']}`}>

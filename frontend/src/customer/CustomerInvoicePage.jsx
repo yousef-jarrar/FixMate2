@@ -35,9 +35,9 @@ export default function CustomerInvoicePage() {
     {booking?.deposit_paid_at && <article className={checkoutStyles['invoice-paper']}>
       <header className={checkoutStyles['invoice-head']}>
         <div><h1><BrandLockup size={42} /></h1><p>{t('Booking invoice')}</p></div>
-        <div><h2>{t('Invoice')}</h2><p><bdi>SH-{String(booking.id).padStart(6, '0')}</bdi></p>
+        <div><p><bdi>SH-{String(booking.id).padStart(6, '0')}</bdi></p>
           <p>{date.format(new Date(booking.deposit_paid_at))}</p>
-          <strong>{t(booking.payment_status === 'refunded' ? 'Refunded' : remaining > 0 ? 'Partially paid' : 'Paid in full')}</strong>
+          <strong className={checkoutStyles.status}>{t(booking.payment_status === 'refunded' ? 'Refunded' : remaining > 0 ? 'Partially paid' : 'Paid in full')}</strong>
         </div>
       </header>
       <div className={checkoutStyles['invoice-content']}>
@@ -58,11 +58,10 @@ export default function CustomerInvoicePage() {
           <div><dt>{t('Paid deposit')}</dt><dd><bdi>{money.format(booking.paid_deposit_amount ?? 0)}</bdi></dd></div>
           {booking.balance_paid_at && <div><dt>{t('Balance payment')} <bdi>{date.format(new Date(booking.balance_paid_at))}</bdi></dt>
             <dd><bdi>{money.format(balancePaid)}</bdi></dd></div>}
-          <div><dt>{t('Total paid')}</dt><dd><bdi>{money.format(paid)}</bdi></dd></div>
+          <div className={checkoutStyles.paid}><dt>{t('Total paid')}</dt><dd><bdi>{money.format(paid)}</bdi></dd></div>
           {remaining > 0 && <div><dt>{t('Remaining balance')}</dt><dd><bdi>{money.format(remaining)}</bdi></dd></div>}
           {booking.payment_status === 'refunded' && <div><dt>{t('Demo refund')}</dt><dd><bdi>{money.format(Number(booking.refund_amount ?? 0))}</bdi></dd></div>}
         </dl>
-        <p className={checkoutStyles['invoice-note']}>{t('Test card payment. No real money is charged.')}</p>
         {booking.can_pay_balance && <Link className={`${customerStyles['customer-action']} ${checkoutStyles['invoice-pay']}`} data-customer-action="" to={path + '/pay?phase=balance'}>{t('Pay the remaining balance')}</Link>}
       </div>
     </article>}

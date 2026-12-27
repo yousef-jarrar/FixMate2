@@ -54,7 +54,7 @@ export default function CustomerOfferPage() {
             {offer.description && <p dir="auto">{offer.description}</p>}
           </aside>
           <CustomerBookingForm key={offer.id} offer={offer} visit={visit}
-            availableDates={details.available_dates} firstDate={details.first_date} lastDate={details.last_date} nextAvailableDate={details.next_available_date} updating={query.status === 'loading'} refreshOffer={query.retry} />
+            availableDates={details.available_dates} firstDate={details.first_date} updating={query.status === 'loading'} refreshOffer={query.retry} />
         </div>
       )}
     </div>

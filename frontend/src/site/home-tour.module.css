@@ -8,7 +8,8 @@
   display: grid;
   grid-template-rows: 1fr auto;
   min-height: calc(100svh - 6.8rem);
-  padding: 1.6rem max(5.5vw, (100% - 86rem)/2) 1rem;
+  padding: 1.6rem 4% 1rem;
+  border-radius: clamp(1rem, 2vw, 1.6rem);
   background: radial-gradient(ellipse at 33% 44%, color-mix(in srgb,var(--glow) 51%,transparent),transparent 59%),
     linear-gradient(120deg,#103e43,#06262d 78%);
   color: #fffaf2;

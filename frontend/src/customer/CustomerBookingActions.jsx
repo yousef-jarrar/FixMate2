@@ -68,8 +68,7 @@ export default function CustomerBookingActions({ booking, onChanged, fromNotific
     </>}
     {booking.status === 'expired' && <small>{t(deadline ? 'The deposit payment window ended.' : 'The booking request expired.')}</small>}
     {canComplete && <div className={bookingActionsStyles['booking-icon-row']}>
-      <AdminIconAction icon="check" label={t('Confirm visit')} disabled={busy} onClick={() => act('complete')} />
-      <small>{t('Confirm visit')}</small>
+      <AdminIconAction icon="check" showLabel label={t('Confirm visit')} disabled={busy} onClick={() => act('complete')} />
     </div>}
     {!fromNotification && booking.customer_completed && !booking.technician_completed && <small>{t('Waiting for technician completion confirmation.')}</small>}
     {booking.can_pay_balance && <div className={bookingActionsStyles['booking-icon-row']}>
@@ -93,7 +92,7 @@ export default function CustomerBookingActions({ booking, onChanged, fromNotific
       </form>
       : <AdminIconAction icon="refunds" label={t('Request a refund')} showLabel disabled={busy} onClick={() => setRequestingRefund(true)} />)}
     {!fromNotification && booking.status === 'objection_pending' && <small>{t('Your refund request is awaiting review.')}</small>}
-    {booking.payment_status && <AdminIconAction icon="applications" label={t('View invoice')} to={'/profile/bookings/' + booking.id + '/invoice'} />}
+    {booking.payment_status && <AdminIconAction icon="applications" showLabel label={t('View invoice')} to={'/profile/bookings/' + booking.id + '/invoice'} />}
     {booking.balance_paid_at && <small>{t('Remaining balance paid')} · <bdi>{booking.balance_paid_amount} {t('JOD')}</bdi></small>}
     {booking.can_cancel && <AdminIconAction className={bookingActionsStyles['booking-cancel']} icon="cancellations" label={t('Cancel booking')} danger disabled={busy} onClick={async () => {
       const message = booking.refunds_deposit_on_cancel === null ? 'Cancel this booking?'

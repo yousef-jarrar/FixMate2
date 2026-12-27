@@ -63,7 +63,7 @@ export default function DashboardShell({ brandTo, sidebarId, menuLabel, sidebar 
     <button type="button" className={dashboardThemeStyles.railToggle} onClick={toggleSidebar}
       aria-expanded={expanded} aria-controls={sidebarId} title={toggleLabel} aria-label={mobileWorkspace ? undefined : toggleLabel}>
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="m12 6-6 6 6 6m6-12-6 6 6 6" />
+        <path d="M15 5l-7 7 7 7" />
       </svg>
       {mobileWorkspace && (vendor ? (language === 'ar' ? 'أقسام الفني' : 'Technician menu') : t(menuLabel))}
     </button>

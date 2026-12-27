@@ -53,7 +53,7 @@
 
 .site-header { --brand-light-ink: var(--tekram-nav-ink); position: sticky; top: 0; z-index: 400; padding-block: .55rem; background: var(--site-bg); color: var(--tekram-nav-ink); }
 /* Keep the logo on the left and account controls on the right in both languages. */
-.site-header .site-header-inner { direction: ltr; display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; gap: clamp(.65rem, 1.3vw, 1rem); align-items: center; width: min(1424px, calc(100% - 2 * var(--hero-frame-edge) - 1rem)); min-block-size: 58px; padding: 5px .7rem; border: 1px solid #ffffff30; border-radius: .9rem; background: var(--tekram-nav); }
+.site-header .site-header-inner { direction: ltr; display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; gap: clamp(.65rem, 1.3vw, 1rem); align-items: center; min-block-size: 58px; padding: 5px .7rem; border: 1px solid #ffffff30; border-radius: .9rem; background: var(--tekram-nav); }
 .site-brand { display: inline-flex; align-items: center; width: fit-content; font-size: 1.24rem; font-weight: 800; letter-spacing: -.05em; }
 .site-navigation, .site-auth, .site-footer nav { display: flex; align-items: center; gap: clamp(.65rem, 2vw, 1.55rem); font-size: .85rem; font-weight: 700; }
 .site-navigation { min-inline-size: 0; }
@@ -92,8 +92,7 @@
 [data-site-shell] .site-text-link { display: inline-flex; align-items: center; gap: .35rem; color: var(--tekram-link); font-size: .88rem; font-weight: 750; }
 [data-site-shell] .site-text-link:hover { text-decoration: underline; }
 
-[data-site-shell] { --hero-frame-edge: clamp(.55rem, 2.1vw, 2rem); }
-.site-hero { position: relative; isolation: isolate; overflow: hidden; width: min(92rem, calc(100% - 2 * var(--hero-frame-edge))); margin-inline: auto; border-radius: clamp(1rem, 2vw, 1.8rem); background: var(--tekram-nav); color: #fff; }
+.site-hero { position: relative; isolation: isolate; overflow: hidden; border-radius: clamp(1rem, 2vw, 1.8rem); background: var(--tekram-nav); color: #fff; }
 .site-home-loading { min-height: 100svh; }
 .site-home-loading .site-hero { min-height: calc(clamp(30rem, 44vw, 41rem) + 4rem); }
 .site-home-loading .site-sr-label { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
@@ -418,7 +417,7 @@
 }
 
 @media (max-width: 22rem) {
-  .site-header .site-header-inner { width: calc(100% - .9rem); padding-inline: .4rem; gap: .35rem; }
+  .site-header .site-header-inner { padding-inline: .4rem; gap: .35rem; }
 }
 
 [data-site-shell][data-home-theme='dark'] .site-button { background: var(--tekram-gradient); }

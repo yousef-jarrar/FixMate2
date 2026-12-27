@@ -1,4 +1,3 @@
-import VisitCalendar from './VisitCalendar'
 import BookingNotice from '../shared/BookingNotice'
 import useSiteLanguage from '../shared/useSiteLanguage'
 import { useState } from 'react'
@@ -15,19 +14,27 @@ import styles from './booking-visit.module.css'
 import siteStyles from '../site/site.module.css'
 import techniciansStyles from '../site/technicians.module.css'
 
-export default function CustomerBookingForm({ offer, visit, availableDates, firstDate, lastDate, nextAvailableDate, updating, refreshOffer }) {
-  const { t } = useSiteLanguage()
+export default function CustomerBookingForm({ offer, visit, availableDates = [], firstDate, updating, refreshOffer }) {
+  const { t, language } = useSiteLanguage()
+  const ar = language === 'ar'
+  const weekday = new Intl.DateTimeFormat(language + '-JO', { weekday: 'long', timeZone: 'UTC' })
+  const shortDate = new Intl.DateTimeFormat(language + '-JO', { day: 'numeric', month: 'numeric', timeZone: 'UTC' })
+  // firstDate comes from Laravel in Amman time. Count seven calendar days including today.
+  const weekEnd = Date.parse(firstDate) + 7 * 86400000
+  const days = availableDates.filter(day => day >= firstDate && Date.parse(day) < weekEnd)
+  const areas = [...new Set(offer.areas)]
+  const initialArea = [visit?.neighborhood, visit?.area].find(area => areas.includes(area)) ?? ''
   const { expireSession } = useAuth()
   const navigate = useNavigate()
   const { clearVisit } = useVisitDraft()
-  const [date, setDate] = useState(nextAvailableDate ?? firstDate)
+  const [chosenDate, setDate] = useState(null)
+  const date = days.includes(chosenDate) ? chosenDate : days[0]
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [position, setPosition] = useState(visit?.position ?? null)
-  const validDate = date && date >= firstDate && date <= lastDate
-  const availability = useAdminQuery(validDate ? bookingUrls.availability(offer.id, date) : null, expireSession)
+  const availability = useAdminQuery(date ? bookingUrls.availability(offer.id, date) : null, expireSession)
   const hasAppointment = availability.status === 'ready' && availability.data.data.length > 0
-  const canSubmit = hasAppointment && !saving && !updating
+  const canSubmit = Boolean(date) && hasAppointment && !saving && !updating
 
   function changeDate(value) {
     setDate(value)
@@ -72,14 +79,22 @@ export default function CustomerBookingForm({ offer, visit, availableDates, firs
     <section className={styles.panel} aria-labelledby="customer-booking-heading">
       <h2 id="customer-booking-heading">{t('Visit details')}</h2>
       <form className={styles.form} onSubmit={submit} aria-busy={saving}>
-        {availableDates && <VisitCalendar first={firstDate} last={lastDate} dates={availableDates}
-          selected={date} onSelect={changeDate} disabled={saving || updating} />}
         <div className={styles.fields}>
-          <div className={styles.field}>
-            <label htmlFor="visit-date">{t('Visit day')}</label>
-            <input id="visit-date" type="date" min={firstDate} max={lastDate} value={date} disabled={saving} required
-              aria-describedby="visit-date-hint" onChange={event => changeDate(event.target.value)} />
-            <p id="visit-date-hint" className={styles.hint}>{t('Choose a visit day. We’ll assign the first available appointment on that day and show it in My bookings.')}</p>
+          <div className={styles.dayField}>
+            <h3 id="visit-day-label">{t('Visit day')}</h3>
+            {days.length ? <>
+              <div className={styles.days} role="group" aria-labelledby="visit-day-label">
+                {days.map(day => {
+                  const value = new Date(day)
+                  return <button type="button" key={day} aria-pressed={date === day}
+                    disabled={saving || updating} onClick={() => changeDate(day)}>
+                    {weekday.format(value)}
+                    <time dateTime={day}>{shortDate.format(value)}</time>
+                  </button>
+                })}
+              </div>
+              <p className={styles.hint}>{t('Choose a visit day. We’ll assign the first available appointment on that day and show it in My bookings.')}</p>
+            </> : <p role="status">{ar ? 'ما في مواعيد متاحة خلال الأيام السبعة القادمة.' : 'No appointments available in the next seven days.'}</p>}
             <div className={styles.availability}>
               <CustomerQueryState query={availability} loading="Checking available times." error="Could not load available times." />
               {availability.status === 'ready' && !hasAppointment && <p role="status">{t('No appointments on this date. Choose another day.')}</p>}
@@ -87,9 +102,14 @@ export default function CustomerBookingForm({ offer, visit, availableDates, firs
           </div>
           <div className={styles.field}>
             <label htmlFor="visit-area">{t('Neighborhood or area')}</label>
-            <input id="visit-area" name="visit_area" defaultValue={visit?.neighborhood || visit?.area || ''} maxLength={100} disabled={saving} required />
+            {areas.length ? (
+              <select id="visit-area" name="visit_area" defaultValue={initialArea} disabled={saving} required>
+                <option value="" disabled>{ar ? 'اختر الحي أو المنطقة' : 'Choose a neighborhood or area'}</option>
+                {areas.map(area => <option key={area} value={area}>{area}</option>)}
+              </select>
+            ) : <input id="visit-area" name="visit_area" defaultValue={visit?.neighborhood || visit?.area || ''} maxLength={100} disabled={saving} required />}
           </div>
-          <div className={[styles.field, styles.notes].join(' ')}>
+          <div className={styles.field}>
             <label htmlFor="visit-notes">{t('Visit notes (optional)')}</label>
             <textarea id="visit-notes" name="visit_notes" rows={3} maxLength={255} disabled={saving} />
           </div>

@@ -289,18 +289,20 @@ function QuickRepair() {
           <LocationButton onLocate={pick} disabled={Boolean(busy)} />
           <span data-pinned={Boolean(position)}><AdminIcon name={position ? 'check' : 'pin'} size={17} />{t(position ? 'Visit location pinned' : 'Pin a location to start searching')}</span>
         </div>
+      </section>
+      <div className={quickRepairStyles.checkoutRow}>
         {options.data && (!targetId || target) && <div className={quickRepairStyles.summary} aria-live="polite">
           <span>{target ? t('Service price') : ar ? 'الحد الأعلى لسعر الخدمة' : 'Service price limit'}<bdi>{total >= fee && total > 0 ? money.format(total - fee) : '—'}</bdi></span>
           <span>{t('Quick repair fee')}<bdi>{money.format(fee)}</bdi></span>
           <strong>{target ? t('Total including quick repair fee') : ar ? 'سقف الميزانية شامل الرسوم' : 'Budget including fee'}<bdi>{total > 0 ? money.format(total) : '—'}</bdi></strong>
         </div>}
+        {!activeRequest && !busy && (!targetId || target) && <div className={quickRepairStyles.submitBar}>
+          <button className={siteStyles['site-button']} data-site-button="" type="submit" form="quick-form" disabled={!canSend || !options.data}>
+            <AdminIcon name="tool" size={18} />{t(targetId ? 'Send quick repair request to this technician' : 'Search and send request')}
+          </button>
+        </div>}
         {requestError}
-      </section>
-      {!activeRequest && !busy && (!targetId || target) && <div className={quickRepairStyles.submitBar}>
-        <button className={siteStyles['site-button']} data-site-button="" type="submit" form="quick-form" disabled={!canSend || !options.data}>
-          <AdminIcon name="tool" size={18} />{t(targetId ? 'Send quick repair request to this technician' : 'Search and send request')}
-        </button>
-      </div>}
+      </div>
     </div>
     {targetId && targetQuery.status === 'error' && <section className={quickRepairStyles['quick-card']} aria-live="polite">
       <p>{t('Could not load this service offer.')}</p>

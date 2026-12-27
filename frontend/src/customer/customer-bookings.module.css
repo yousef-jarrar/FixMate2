@@ -78,8 +78,44 @@
   .customer-booking-details-body dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .customer-booking-appointment { grid-column: 1 / -1; }
 }
-.customer-booking-next { border-block-start: 1px solid var(--line); padding-block-start: .5rem; }
-.customer-booking-next h3 { font-size: .86rem; margin: 0; }
-.customer-booking-next .booking-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.customer-booking-next { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem; border-block-start: 1px solid var(--line); padding-block-start: .5rem; }
+.customer-booking-next h3 { flex-basis: 100%; font-size: .86rem; margin: 0; }
+.customer-booking-next .booking-actions { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .customer-booking-next .booking-actions :is(form, [role=alert]) { flex-basis: 100%; }
 .customer-booking-empty { padding: .75rem; margin: 0; border-radius: .6rem; background: var(--admin-field); }
+
+[data-site-shell] .customer-booking-next :is([data-customer-action], a[href^="tel:"], [data-action-icon]:has(span)) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  max-width: 100%;
+  height: auto;
+  min-height: 44px;
+  gap: .4rem;
+  padding: .45rem .8rem;
+  border-radius: .7rem;
+  font-size: .84rem;
+  font-weight: 700;
+  line-height: 1.35;
+  white-space: normal;
+  text-decoration: none;
+  background: var(--site-panel);
+  border: 1px solid var(--site-line);
+  color: var(--site-ink);
+}
+[data-site-shell] .customer-booking-next > [data-customer-action] {
+  background: #10393e;
+  color: white;
+  border-color: #10393e;
+}
+[data-site-shell] .customer-booking-next a[href^="tel:"] {
+  color: var(--tekram-teal);
+  background: var(--tekram-soft);
+}
+[data-site-shell] .customer-booking-next [data-action-icon="check"]:has(span) {
+  background: var(--tekram-primary);
+  color: var(--tekram-on-primary);
+  border-color: transparent;
+}
+[data-site-shell] .customer-booking-next :is(a, button):hover { border-color: var(--tekram-primary); }

@@ -3,14 +3,11 @@ import { loadStripe } from '@stripe/stripe-js/pure'
 import { preparePayment, confirmPayment } from '../api/payments'
 import useSiteLanguage from '../shared/useSiteLanguage'
 import useAuth from '../useAuth'
-import BookingNotice from '../shared/BookingNotice'
-import TestCard from './TestCard'
 import styles from './checkout.module.css'
 import customerStyles from './customer.module.css'
-import records from '../admin/shared/records.module.css'
-import availability from '../vendor/vendor-availability.module.css'
 
 const key = import.meta.env.VITE_STRIPE_KEY
+const billingCountry = 'JO'
 let stripePromise
 
 export default function StripePaymentForm({ bookingId, phase, amount, formatted, secondsLeft, onPaid, busy, setBusy }) {
@@ -19,7 +16,6 @@ export default function StripePaymentForm({ bookingId, phase, amount, formatted,
   const ar = language === 'ar'
   const mount = useRef(null)
   const gateway = useRef(null)
-  const [quote, setQuote] = useState(null)
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
   const [ready, setReady] = useState(false)
@@ -33,11 +29,10 @@ export default function StripePaymentForm({ bookingId, phase, amount, formatted,
     }
     async function setup() {
       if (!key?.startsWith('pk_test_')) return failed()
-      stripePromise ??= loadStripe(key)
+      stripePromise ??= loadStripe(key, { developerTools: { assistant: { enabled: false } } })
       const [stripe, intent] = await Promise.all([stripePromise, preparePayment(bookingId, phase, amount, signal)])
       if (signal.aborted) return
       if (!stripe) return failed()
-      setQuote(intent)
       if (['requires_capture', 'succeeded'].includes(intent.status)) {
         if (await confirmPayment(bookingId, intent.intent) && !signal.aborted) onPaid()
         return
@@ -47,7 +42,12 @@ export default function StripePaymentForm({ bookingId, phase, amount, formatted,
         locale: ar ? 'ar' : 'en',
         appearance: { theme: 'stripe', variables: { colorPrimary: '#123a40', borderRadius: '10px', fontSizeBase: '16px' } },
       })
-      payment = elements.create('payment', { layout: { type: 'accordion', defaultCollapsed: false }, wallets: { link: 'never', applePay: 'never', googlePay: 'never' } })
+      payment = elements.create('payment', {
+        layout: { type: 'accordion', defaultCollapsed: false },
+        wallets: { link: 'never', applePay: 'never', googlePay: 'never' },
+        defaultValues: { billingDetails: { address: { country: billingCountry } } },
+        fields: { billingDetails: { address: { country: 'never' } } },
+      })
       gateway.current = { stripe, elements }
       payment.on('ready', () => { if (!signal.aborted) setReady(true) })
       payment.on('loaderror', failed)
@@ -74,7 +74,10 @@ export default function StripePaymentForm({ bookingId, phase, amount, formatted,
     try {
       const result = await stripe.confirmPayment({
         elements, redirect: 'if_required',
-        confirmParams: { return_url: window.location.href },
+        confirmParams: {
+          return_url: window.location.href,
+          payment_method_data: { billing_details: { address: { country: billingCountry } } },
+        },
       })
       if (result.error) {
         setError(result.error.message || t('Try again'))
@@ -91,16 +94,13 @@ export default function StripePaymentForm({ bookingId, phase, amount, formatted,
     }
   }
 
-  return <form onSubmit={pay} className={records['admin-record-form'] + ' ' + availability['admin-record-form'] + ' ' + styles['payment-form']}>
-    <BookingNotice><p>{ar ? 'دفع تجريبي عبر Stripe بالدولار. لن تُخصم أموال حقيقية.' : 'Stripe test payment in USD. No real money will be charged.'}
-      {quote && <> <bdi>{(quote.usd_cents / 100).toFixed(2)} USD</bdi> <bdi>(1 USD = 0.709 JOD)</bdi></>}</p></BookingNotice>
-    <TestCard busy={busy} />
+  return <form onSubmit={pay} className={styles['payment-form']}>
+    <p>{ar ? 'بلد الفوترة' : 'Billing country'} · <strong>{ar ? 'الأردن' : 'Jordan'}</strong></p>
     <div ref={mount} className={styles.stripe} />
     {!ready && !error && <p role="status">{t('Loading…')}</p>}
     {error && <p role="alert">{error}</p>}
     {error && !ready ? <button type="button" className={styles['payment-submit']} onClick={() => {
       setError('')
-      setQuote(null)
       setAttempt(n => n + 1)
     }}>{t('Try again')}</button> :
       <button type="submit" className={customerStyles['customer-action'] + ' ' + styles['payment-submit']} data-customer-action="" disabled={busy || !ready}>
